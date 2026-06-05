@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔试高频题 · 自测</title>
+    <style>
+        :root {
+            --bg: #f5f5f0; --surface: #ffffff; --card: #ffffff; --border: #e0ddd8;
+            --text: #2c2c2a; --text-dim: #6b6b63; --accent: #6c5ce7;
+            --correct: #00a86b; --wrong: #d63031; --code-bg: #f0efe9;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.75; padding: 2rem 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        .header { text-align:center; padding:1.5rem 1rem 1rem; }
+        .header h1 { font-size:1.8rem; font-weight:700; color:var(--accent); }
+        .header p { color:var(--text-dim); font-size:.95rem; margin-top:.3rem; }
+
+        .progress-bar {
+            background: var(--surface); border:1px solid var(--border); border-radius:10px;
+            padding:.8rem 1.2rem; margin-bottom:1.5rem; display:flex; justify-content:space-between;
+            align-items:center; font-size:.9rem; box-shadow:0 1px 3px rgba(0,0,0,.04);
+        }
+        .progress-bar .score { color:var(--accent); font-weight:700; font-size:1rem; }
+        .progress-bar .reset-btn {
+            background:none; border:1px solid var(--border); border-radius:6px;
+            padding:.3rem .8rem; cursor:pointer; font-size:.82rem; color:var(--text-dim);
+            transition:all .15s;
+        }
+        .progress-bar .reset-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+        .card {
+            background:var(--card); border-radius:12px; padding:1.4rem 1.6rem;
+            margin-bottom:1.2rem; border:1px solid var(--border);
+            box-shadow:0 1px 3px rgba(0,0,0,.04);
+            display:none;
+        }
+        .card.active { display:block; }
+        .card .q-label {
+            font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--text-dim); margin-bottom:.3rem;
+        }
+        .card .q-topic {
+            font-size:.7rem; font-weight:600; padding:.1rem .5rem; border-radius:30px;
+            background:#e8e6f7; color:var(--accent); display:inline-block; margin-bottom:.6rem;
+        }
+        .card .q-text {
+            font-size:1rem; font-weight:600; margin-bottom:1rem; line-height:1.6;
+        }
+        .card .options { display:flex; flex-direction:column; gap:.4rem; }
+        .card .options label {
+            display:flex; align-items:center; gap:.5rem; padding:.5rem .7rem;
+            border:1px solid var(--border); border-radius:8px; cursor:pointer;
+            font-size:.9rem; transition:all .15s;
+        }
+        .card .options label:hover { border-color:var(--accent); background:rgba(108,92,231,.03); }
+        .card .options input[type="radio"] { accent-color:var(--accent); flex-shrink:0; }
+        .card .options label.selected { border-color:var(--accent); background:rgba(108,92,231,.06); }
+        .card .options label.correct { border-color:var(--correct); background:rgba(0,168,107,.06); }
+        .card .options label.wrong { border-color:var(--wrong); background:rgba(214,48,49,.06); }
+
+        .card .feedback {
+            margin-top:.8rem; padding:.6rem .8rem; border-radius:8px; font-size:.88rem;
+            display:none; line-height:1.6;
+        }
+        .card .feedback.show { display:block; }
+        .card .feedback.correct-fb { background:rgba(0,168,107,.08); border-left:3px solid var(--correct); }
+        .card .feedback.wrong-fb { background:rgba(214,48,49,.08); border-left:3px solid var(--wrong); }
+        .card .feedback .exp { color:var(--text-dim); margin-top:.3rem; font-size:.85rem; }
+
+        .btn-row { display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap; }
+        .btn {
+            padding:.5rem 1.2rem; border-radius:8px; border:none; cursor:pointer;
+            font-size:.88rem; font-weight:600; transition:all .15s;
+        }
+        .btn-primary { background:var(--accent); color:#fff; }
+        .btn-primary:hover { opacity:.85; }
+        .btn-primary:disabled { opacity:.35; cursor:not-allowed; }
+        .btn-next { background:var(--code-bg); color:var(--text); border:1px solid var(--border); }
+        .btn-next:hover { border-color:var(--accent); }
+
+        .result-screen {
+            display:none; background:var(--card); border-radius:12px; padding:2rem;
+            border:1px solid var(--border); text-align:center; margin-bottom:1.5rem;
+        }
+        .result-screen.show { display:block; }
+        .result-screen h2 { font-size:1.3rem; margin-bottom:.6rem; }
+        .result-screen .big-score { font-size:3rem; font-weight:700; color:var(--accent); margin:.5rem 0; }
+        .result-screen .detail { color:var(--text-dim); font-size:.9rem; margin-bottom:1rem; }
+        .result-screen .mistake-list { text-align:left; max-width:500px; margin:0 auto; }
+        .result-screen .mistake-list li { padding:.3rem 0; font-size:.88rem; color:var(--text-dim); }
+        .result-screen .mistake-list li .q-title { color:var(--text); }
+
+        @media (max-width:600px) {
+            body { padding:1rem .6rem; }
+            .card { padding:1rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>笔试高频题 · 自测</h1>
+    <p>每题做完点「确认」，看解析；再点「下一题」继续</p>
+</div>
+
+<div class="progress-bar">
+    <span>进度 <span id="done">0</span> / <span id="total">30</span></span>
+    <span class="score" id="scoreDisplay">正确 0</span>
+    <button class="reset-btn" onclick="resetQuiz()">重新开始</button>
+</div>
+
+<div id="quizContainer"></div>
+
+<div class="result-screen" id="resultScreen">
+    <h2>全部完成！</h2>
+    <div class="big-score" id="finalScore">0/30</div>
+    <div class="detail" id="finalDetail"></div>
+    <div id="mistakeList" class="mistake-list"></div>
+    <button class="btn btn-primary" onclick="resetQuiz()" style="margin-top:1rem">再测一次</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+    // ---- 第1题 ArrayList vs LinkedList ----
+    {
+        id:"q1", topic:"ArrayList vs LinkedList",
+        q:'ArrayList 和 LinkedList 的主要区别是什么？',
+        opts:[
+            'LinkedList 内存占用比 ArrayList 小',
+            'ArrayList 是线程安全的，LinkedList 不是',
+            'ArrayList 随机访问快，LinkedList 增删（非首尾）相对快',
+            'LinkedList 底层是数组实现的'
+        ],
+        ans:2,
+        exp:'C 对。ArrayList 内存连续，get(i) 是 O(1)；LinkedList 增删只需改指针 O(1)。A 错在 LinkedList 节点有前驱后继指针，内存更大；B 两者都非线程安全；D LinkedList 是双向链表。'
+    },
+    // ---- 第2题 HashMap ----
+    {
+        id:"q2", topic:"HashMap 红黑树",
+        q:'HashMap 中，链表长度达到多少且数组长度至少为多少时，链表会转为红黑树？',
+        opts:[
+            '长度 ≥ 6，数组 ≥ 32',
+            '长度 ≥ 8，数组 ≥ 64',
+            '长度 ≥ 10，数组 ≥ 128',
+            '长度 ≥ 8，数组 ≥ 32'
+        ],
+        ans:1,
+        exp:'B。链表长度 ≥ 8 且数组长度 ≥ 64 时转为红黑树。阈值 8 来自泊松分布（概率极低），要求数组 ≥ 64 是希望优先扩容分散数据而非树化。'
+    },
+    // ---- 第3题 堆 vs 栈 ----
+    {
+        id:"q3", topic:"堆 vs 栈",
+        q:'关于堆和栈的说法，正确的是？',
+        opts:[
+            '栈中的数据生命周期比堆中的长',
+            '栈由开发人员手动申请和释放',
+            '栈用于存储局部变量和方法调用，堆用于存储对象实例',
+            '栈的存储空间通常远大于堆'
+        ],
+        ans:2,
+        exp:'C。栈存局部变量和方法调用帧，方法执行完立即出栈，生命周期短；堆存对象实例，GC 管理。栈空间远小于堆（KB~MB vs GB）。'
+    },
+    // ---- 第4题 String 常量池 ----
+    {
+        id:"q4", topic:"String 常量池",
+        q:'String s1 = "abc"; String s2 = "abc"; s1 == s2 的结果是？',
+        opts:[
+            'true，指向常量池中同一个对象',
+            '编译报错',
+            'false，== 比较内存地址，是两个对象',
+            '不确定，取决于 JVM 版本'
+        ],
+        ans:0,
+        exp:'A。字符串字面量由 JVM 放入常量池，s1 和 s2 指向常量池中同一个对象，== 比较地址为 true。如果是 new String("abc") 才是 false。'
+    },
+    // ---- 第5题 Guideline ----
+    {
+        id:"q5", topic:"ConstraintLayout Guideline",
+        q:'关于 Guideline 的描述，正确的是？',
+        opts:[
+            '可用于辅助定位，运行时可通过代码动态移动',
+            '会增加布局嵌套层级，导致渲染变慢',
+            '是对用户可见的辅助线，可设背景色',
+            '只能设置垂直方向'
+        ],
+        ans:0,
+        exp:'A。Guideline 是虚拟辅助线，默认不可见，可动态改变位置（setGuidelineBegin/End/Percent）。轻量级，不增加嵌套，有水平和垂直两种方向。'
+    },
+    // ---- 第6题 RecyclerView ----
+    {
+        id:"q6", topic:"RecyclerView 复用",
+        q:'关于 RecyclerView 复用机制，正确的是？',
+        opts:[
+            'RecyclerView 只存在一个缓存池',
+            'onBindViewHolder 每次都会 new ViewHolder',
+            '不同 viewType 共用同一个缓存池',
+            '会优先从 attached scrap 中取 View'
+        ],
+        ans:3,
+        exp:'D。四级缓存：Scrap → Cache → ViewCacheExtension → RecycledViewPool。Scrap 最快（仍在 RecyclerView 中）。不同 viewType 各自独立缓存。'
+    },
+    // ---- 第7题 TCP 三次握手 ----
+    {
+        id:"q7", topic:"TCP 三次握手",
+        q:'TCP 三次握手中，第三次握手的主要作用是？',
+        opts:[
+            '建立连接',
+            '告知客户端服务器在线',
+            '防止历史连接请求干扰',
+            '传输首个业务数据'
+        ],
+        ans:2,
+        exp:'C。防止失效的 SYN 报文建立错误连接。如果没有第三次握手，旧的 SYN 可能让服务端误建连接。第三次握手让客户端能发送 RST 拒绝旧连接。'
+    },
+    // ---- 第8题 排序 ----
+    {
+        id:"q8", topic:"排序算法",
+        q:'下列排序算法中，平均和最坏时间复杂度都是 O(n log n) 的是？',
+        opts:[
+            '快速排序',
+            '冒泡排序',
+            '归并排序',
+            '插入排序'
+        ],
+        ans:2,
+        exp:'C。归并排序分治策略，拆分 log n 层，每层合并 O(n)，任何情况下都是 O(n log n)。快排最坏 O(n²)。'
+    },
+    // ---- 第9题 LaunchMode ----
+    {
+        id:"q9", topic:"LaunchMode",
+        q:'以下关于 SingleTop 的说法，正确的是？',
+        opts:[
+            '如果栈内有实例，会将其移动到栈顶并复用',
+            '如果该 Activity 已在栈顶，则复用（回调 onNewIntent）；不在栈顶则创建新实例',
+            'SingleTop 的 Activity 只能位于栈顶',
+            'SingleTop 的 Activity 所在栈只能有它一个实例'
+        ],
+        ans:1,
+        exp:'B。SingleTop 只判断栈顶：在栈顶就复用，不在就创建新实例。"移动到栈顶"是 SingleTask 的特性。'
+    },
+    // ---- 第10题 触摸事件 ----
+    {
+        id:"q10", topic:"触摸事件分发",
+        q:'以下哪个方法是 ViewGroup 独有的，用于判断是否拦截触摸事件？',
+        opts:[
+            'dispatchTouchEvent()',
+            'onInterceptTouchEvent()',
+            'onTouchEvent()',
+            'onTouch()'
+        ],
+        ans:1,
+        exp:'B。onInterceptTouchEvent() 只有 ViewGroup 有，返回 true 拦截事件不再传给子 View。dispatchTouchEvent 和 onTouchEvent 所有 View 都有。onTouch 是 Listener。'
+    },
+    // ---- 第11题 View绘制 ----
+    {
+        id:"q11", topic:"View 绘制流程",
+        q:'invalidate() 会触发 View 绘制流程中的哪些阶段？',
+        opts:[
+            '仅 Draw 阶段',
+            'Measure + Layout + Draw',
+            '仅 Measure 阶段',
+            'Layout + Draw'
+        ],
+        ans:0,
+        exp:'A。invalidate() 只触发 draw 阶段（onDraw），不重新 measure 和 layout。requestLayout() 才会触发完整的 measure + layout + draw。'
+    },
+    // ---- 第12题 内存泄漏 ----
+    {
+        id:"q12", topic:"内存泄漏",
+        q:'以下哪个场景不会导致 Activity 内存泄漏？',
+        opts:[
+            '非静态内部类 Handler 发送延迟消息',
+            '单例持有 Activity Context',
+            '在 onDestroy 中反注册 EventBus',
+            '匿名内部类 Runnable 被 static 线程池持有'
+        ],
+        ans:2,
+        exp:'C。反注册 EventBus 是释放资源，不会泄漏。A：Handler 延迟消息时 Activity 已销毁仍被持有；B：单例生命周期比 Activity 长；D：静态线程池持有外部引用。'
+    },
+    // ---- 第13题 快排 ----
+    {
+        id:"q13", topic:"快速排序",
+        q:'快排最坏时间复杂度 O(n²) 发生在什么情况？',
+        opts:[
+            '数组中所有元素都相等',
+            '数组完全有序且每次都选最值作 pivot',
+            '数组中元素全部逆序且随机选 pivot',
+            '数组长度为奇数'
+        ],
+        ans:1,
+        exp:'B。数组已有序（或逆序）+ 每次都选第一个/最后一个元素作 pivot → 分区极度不均，递归深度 n，总 O(n²)。用三数取中或随机 pivot 可避免。'
+    },
+    // ---- 第14题 双重校验锁 ----
+    {
+        id:"q14", topic:"双重校验锁单例",
+        q:'双重校验锁单例中，实例变量必须用哪个关键字修饰？',
+        opts:[
+            'synchronized',
+            'volatile',
+            'final',
+            'static'
+        ],
+        ans:1,
+        exp:'B。volatile 禁止指令重排。new Singleton() 分为 ①分配内存 ②初始化 ③引用赋值，②③可能被重排，导致其他线程拿到未初始化的对象。volatile 禁止此重排。'
+    },
+    // ---- 第15题 归并排序 ----
+    {
+        id:"q15", topic:"归并排序",
+        q:'归并排序的空间复杂度是？',
+        opts:[
+            'O(1)',
+            'O(log n)',
+            'O(n)',
+            'O(n²)'
+        ],
+        ans:2,
+        exp:'C。归并排序需要 O(n) 的辅助数组来合并两个有序子数组（不能原地合并），这是它相对快排的主要缺点。'
+    },
+    // ---- 第16题 冒泡排序 ----
+    {
+        id:"q16", topic:"冒泡排序",
+        q:'加了 swapped 优化的冒泡排序，最好情况下时间复杂度是？',
+        opts:[
+            'O(n)',
+            'O(n²)',
+            'O(log n)',
+            'O(n log n)'
+        ],
+        ans:0,
+        exp:'A。数组已有序时，第一轮没有发生任何交换，swapped = false，break 退出，只遍历一次 O(n)。不加优化时最好也是 O(n²)。'
+    },
+    // ---- 第17题 插入排序 ----
+    {
+        id:"q17", topic:"插入排序",
+        q:'以下哪个场景插入排序最合适？',
+        opts:[
+            '100 万个随机数排序',
+            '基本有序的小数组（如几十个元素）',
+            '链表数据排序',
+            '需要稳定排序且数据量极大'
+        ],
+        ans:1,
+        exp:'B。数据量小或基本有序时，插入排序内层 while 很少执行，效率接近 O(n)。大数据量用 O(n log n) 的排序。'
+    },
+    // ---- 第18题 算法 ----
+    {
+        id:"q18", topic:"算法实战",
+        q:'删除数组中指定元素的"双指针"算法中，慢指针 write 的作用是？',
+        opts:[
+            '遍历整个数组',
+            '指向下一个要删除的元素',
+            '指向下一个可以放保留元素的位置',
+            '记录数组长度'
+        ],
+        ans:2,
+        exp:'C。write 指向"下一个可以放保留字符的位置"，只有快指针读到的保留字符才会被写入 write 位置，然后 write++。最后 write 到末尾填 0。'
+    },
+    // ---- 第19题 Hash 冲突 ----
+    {
+        id:"q19", topic:"Hash 冲突",
+        q:'HashMap 中多个 key 算到同一个数组下标时，用什么结构存储？',
+        opts:[
+            '数组',
+            '链表（长度超过 8 转红黑树）',
+            '队列',
+            '栈'
+        ],
+        ans:1,
+        exp:'B。HashMap 用链地址法：冲突时用链表存储多个节点。当链表 ≥ 8 且数组 ≥ 64 时转为红黑树以提升查询性能。'
+    },
+    // ---- 第20题 JRE/JDK/JVM ----
+    {
+        id:"q20", topic:"JRE / JDK / JVM",
+        q:'关于 JRE、JDK、JVM 的关系，正确的是？',
+        opts:[
+            'JVM = JDK + JRE',
+            'JDK = JRE + 开发工具（javac 等），JRE = JVM + 核心类库',
+            'JRE 包含 JDK',
+            'JDK 只能运行程序，不能开发'
+        ],
+        ans:1,
+        exp:'B。JDK = JRE + 开发工具（javac、jar、javadoc 等），JRE = JVM + 核心类库。写代码装 JDK，只运行装 JRE。'
+    },
+    // ---- 第21题 Kotlin ----
+    {
+        id:"q21", topic:"Kotlin 与 Java",
+        q:'以下关于 Kotlin 的说法，正确的是？',
+        opts:[
+            'Kotlin 依赖 Java 才能运行',
+            'Kotlin 有自己的编译器，直接编译成 JVM 字节码',
+            'Kotlin 不能调用 Java 类库',
+            'Kotlin 只能开发 Android'
+        ],
+        ans:1,
+        exp:'B。Kotlin 编译器 kotlinc 直接将 .kt 编译成字节码，不依赖 Java。Kotlin/JVM 可以和 Java 互相调用，Kotlin/Native 还能编译成机器码（iOS 等）。'
+    },
+    // ---- 第22题 padding vs margin ----
+    {
+        id:"q22", topic:"padding vs margin",
+        q:'padding 和 margin 的根本区别是？',
+        opts:[
+            'padding 在边框外，margin 在边框内',
+            'padding 在边框内（有背景色），margin 在边框外（透明）',
+            '两者没有区别',
+            'padding 只能用 dp，margin 只能用 px'
+        ],
+        ans:1,
+        exp:'B。padding 在边框内部，会撑大背景区域；margin 在边框外部，透明，用来控制元素间的距离，且相邻 margin 会重叠（取较大值）。'
+    },
+    // ---- 第23题 bit vs byte ----
+    {
+        id:"q23", topic:"bit vs byte",
+        q:'1 Byte 等于多少 bit？',
+        opts:[
+            '4',
+            '8',
+            '16',
+            '32'
+        ],
+        ans:1,
+        exp:'B。1 Byte = 8 bits。大写 B 表示字节（Byte），小写 b 表示位（bit）。100 Mbps 的理论下载速度是 100 ÷ 8 = 12.5 MB/s。'
+    },
+    // ---- 第24题 HashMap 扩容 ----
+    {
+        id:"q24", topic:"HashMap 扩容",
+        q:'HashMap 默认负载因子（load factor）是多少？',
+        opts:[
+            '0.5',
+            '0.75',
+            '1.0',
+            '0.25'
+        ],
+        ans:1,
+        exp:'B。默认负载因子 0.75，是时间和空间的平衡选择。太高（如 1）则冲突增多，太低（如 0.5）则浪费空间。扩容阈值 = 数组长度 × 0.75。'
+    },
+    // ---- 第25题 事件序列 ----
+    {
+        id:"q25", topic:"触摸事件序列",
+        q:'一次完整的触摸事件序列由哪些事件组成？',
+        opts:[
+            '1 个 ACTION_DOWN + N 个 ACTION_MOVE + 1 个 ACTION_UP',
+            '只有 ACTION_DOWN',
+            '任意个 ACTION_DOWN + 1 个 ACTION_UP',
+            '1 个 ACTION_DOWN + 1 个 ACTION_MOVE + 1 个 ACTION_UP'
+        ],
+        ans:0,
+        exp:'A。一次触摸 = 1 个 DOWN + 0~N 个 MOVE + 1 个 UP。系统保证同一序列事件发给同一个 View（由 DOWN 返回 true 的 View 决定）。'
+    },
+    // ---- 第26题 Activity 任务栈 ----
+    {
+        id:"q26", topic:"Activity 任务栈",
+        q:'SingleInstance 启动模式的特点是？',
+        opts:[
+            '栈顶复用',
+            '栈内唯一，复用时会清除上方的 Activity',
+            '独占一个任务栈，该栈只能有这个 Activity',
+            '每次启动都创建新实例'
+        ],
+        ans:2,
+        exp:'C。SingleInstance 独占一个任务栈，该栈只能有这个 Activity。其他应用启动它时也会进入这个独立栈，不会和调用者共用栈。'
+    },
+    // ---- 第27题 View 测量 ----
+    {
+        id:"q27", topic:"MeasureSpec",
+        q:'MeasureSpec 有哪几种模式？',
+        opts:[
+            'EXACTLY、AT_MOST、UNSPECIFIED',
+            'FIXED、WRAP_CONTENT、MATCH_PARENT',
+            'MIN、MAX、EXACT',
+            'LARGE、MEDIUM、SMALL'
+        ],
+        ans:0,
+        exp:'A。三种模式：EXACTLY（确定大小）、AT_MOST（最大不超过）、UNSPECIFIED（无限制）。父 View 通过 MeasureSpec 把约束传给子 View。'
+    },
+    // ---- 第28题 稳定性 ----
+    {
+        id:"q28", topic:"排序稳定性",
+        q:'以下哪个排序算法是稳定的？',
+        opts:[
+            '快速排序',
+            '归并排序',
+            '堆排序',
+            '选择排序'
+        ],
+        ans:1,
+        exp:'B。归并排序是稳定排序（相等元素不交换顺序）。快排和选择排序是不稳定的，堆排序也是不稳定的。'
+    },
+    // ---- 第29题 TCP ----
+    {
+        id:"q29", topic:"TCP 报文",
+        q:'TCP 报文中，RST 标志位的作用是？',
+        opts:[
+            '发起连接',
+            '确认收到数据',
+            '强制重置连接',
+            '关闭连接'
+        ],
+        ans:2,
+        exp:'C。RST（Reset）强制断开连接。SYN 发起连接，ACK 确认收到，FIN 正常关闭。三次握手中第三次握手发现是旧连接时发送 RST。'
+    },
+    // ---- 第30题 算法2 ----
+    {
+        id:"q30", topic:"算法复杂度",
+        q:'删除数组中指定字符的"双指针"算法，时间和空间复杂度分别是？',
+        opts:[
+            'O(n²), O(n)',
+            'O(n), O(1)',
+            'O(n log n), O(n)',
+            'O(n), O(n)'
+        ],
+        ans:1,
+        exp:'B。一次遍历 O(n)，原地修改不生成新数组 O(1)。双指针是数组原地操作的经典技巧。'
+    }
+];
+
+let current = 0;
+let correct = 0;
+let answers = [];
+const total = questions.length;
+
+function render() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'card' + (i === current ? ' active' : '');
+        card.id = 'card-' + i;
+
+        let optsHtml = q.opts.map((o, j) => {
+            const label = String.fromCharCode(65 + j);
+            return `<label id="opt-${i}-${j}" onclick="select(${i}, ${j})">
+                <input type="radio" name="q${i}" value="${j}">
+                <span><strong>${label}.</strong> ${o}</span>
+            </label>`;
+        }).join('');
+
+        card.innerHTML = `
+            <span class="q-topic">${q.topic}</span>
+            <div class="q-label">第 ${i+1} 题 / 共 ${total} 题</div>
+            <div class="q-text">${q.q}</div>
+            <div class="options">${optsHtml}</div>
+            <div class="feedback" id="fb-${i}"></div>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="confirm-${i}" onclick="confirm(${i})">确认</button>
+                <button class="btn btn-next" id="next-${i}" onclick="next()" style="display:none">下一题 →</button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+    updateProgress();
+}
+
+function select(qIdx, optIdx) {
+    const labels = document.querySelectorAll(`#card-${qIdx} .options label`);
+    labels.forEach((l, i) => {
+        l.classList.toggle('selected', i === optIdx);
+        l.querySelector('input').checked = (i === optIdx);
+    });
+}
+
+function confirm(i) {
+    const selected = document.querySelector(`#card-${i} .options input:checked`);
+    if (!selected) return;
+
+    const chosen = parseInt(selected.value);
+    const q = questions[i];
+    const fb = document.getElementById('fb-' + i);
+    const labels = document.querySelectorAll(`#card-${i} .options label`);
+
+    // disable all radio
+    document.querySelectorAll(`#card-${i} .options input`).forEach(r => r.disabled = true);
+    document.getElementById('confirm-' + i).disabled = true;
+
+    const isCorrect = chosen === q.ans;
+    labels.forEach((l, j) => {
+        if (j === q.ans) l.classList.add('correct');
+        if (j === chosen && !isCorrect) l.classList.add('wrong');
+    });
+
+    if (isCorrect) {
+        correct++;
+        fb.className = 'feedback show correct-fb';
+        fb.innerHTML = '<strong>✅ 回答正确！</strong>';
+    } else {
+        fb.className = 'feedback show wrong-fb';
+        const label = String.fromCharCode(65 + chosen);
+        const correctLabel = String.fromCharCode(65 + q.ans);
+        fb.innerHTML = `<strong>❌ 回答错误</strong>（你选了 ${label}，正确答案是 ${correctLabel}）`;
+    }
+    fb.innerHTML += `<div class="exp">📖 ${q.exp}</div>`;
+
+    answers[i] = { chosen, correct: isCorrect };
+    document.getElementById('next-' + i).style.display = 'inline-block';
+    updateProgress();
+}
+
+function next() {
+    if (current < total - 1) {
+        document.getElementById('card-' + current).classList.remove('active');
+        current++;
+        document.getElementById('card-' + current).classList.add('active');
+        document.getElementById('card-' + current).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+        showResult();
+    }
+}
+
+function updateProgress() {
+    const done = answers.filter(a => a !== undefined).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('scoreDisplay').textContent = `正确 ${correct}`;
+}
+
+function showResult() {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultScreen').classList.add('show');
+    document.getElementById('finalScore').textContent = `${correct} / ${total}`;
+
+    const pct = Math.round(correct / total * 100);
+    let comment = '';
+    if (pct >= 90) comment = '🏆 非常扎实，可以自信面试了！';
+    else if (pct >= 70) comment = '💪 基础不错，查漏补缺再巩固一下';
+    else if (pct >= 50) comment = '📖 需要系统复习，薄弱点还不少';
+    else comment = '🔥 建议从头再过一遍精讲内容';
+    document.getElementById('finalDetail').textContent = `正确率 ${pct}% · ${comment}`;
+
+    const mistakes = document.getElementById('mistakeList');
+    mistakes.innerHTML = '';
+    const wrongs = [];
+    questions.forEach((q, i) => {
+        if (answers[i] && !answers[i].correct) {
+            wrongs.push({ idx: i, q: q });
+        }
+    });
+    if (wrongs.length > 0) {
+        const h = document.createElement('div');
+        h.style.cssText = 'font-weight:700;margin:.6rem 0 .3rem;text-align:left;font-size:.9rem';
+        h.textContent = '❌ 需要复习的题目：';
+        mistakes.appendChild(h);
+        const ul = document.createElement('ul');
+        wrongs.forEach(w => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="q-title">${w.idx+1}. [${w.q.topic}]</span> ${w.q.q}`;
+            ul.appendChild(li);
+        });
+        mistakes.appendChild(ul);
+    }
+}
+
+function resetQuiz() {
+    current = 0;
+    correct = 0;
+    answers = [];
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('resultScreen').classList.remove('show');
+    render();
+}
+
+render();
+</script>
+</body>
+</html>
