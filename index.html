@@ -41,18 +41,6 @@
     color: rgba(255,255,255,0.85); font-size: 15px;
     margin-top: 8px; position: relative;
   }
-  .hero .stats {
-    display: flex; justify-content: center; gap: 24px;
-    margin-top: 20px; position: relative;
-  }
-  .hero .stats .stat-item {
-    background: rgba(255,255,255,0.15);
-    backdrop-filter: blur(8px);
-    border-radius: 12px; padding: 12px 20px;
-    text-align: center;
-  }
-  .hero .stats .stat-num { font-size: 22px; font-weight: 700; color: #fff; }
-  .hero .stats .stat-label { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
 
   /* ===== Section ===== */
   .section { margin-bottom: 32px; }
@@ -63,7 +51,6 @@
     margin-bottom: 16px;
     display: flex; align-items: center; gap: 8px;
   }
-  .section-title .icon { font-size: 20px; }
   .section-title .badge {
     background: #4a7cf7; color: #fff; font-size: 11px;
     padding: 2px 10px; border-radius: 20px; margin-left: 8px;
@@ -105,9 +92,7 @@
   }
   .card .card-tag.study     { background: #e8f5e9; color: #2e7d32; }
   .card .card-tag.quiz      { background: #fff3e0; color: #e65100; }
-  .card .card-tag.guide     { background: #e3f2fd; color: #1565c0; }
   .card .card-tag.android   { background: #f3e5f5; color: #7b1fa2; }
-  .card .card-tag.hot       { background: #fce4ec; color: #c62828; }
 
   .card .card-title {
     font-size: 16px; font-weight: 600; color: #1a1a2e;
@@ -123,7 +108,6 @@
     border-top: 1px solid #f0f0f0;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .card .card-meta .card-size { color: #bbb; }
   .card .card-arrow {
     color: #4a7cf7; font-size: 18px;
     transition: transform 0.2s;
@@ -139,15 +123,6 @@
   .card.featured .card-title { font-size: 18px; }
   .card.featured .card-desc { font-size: 14px; }
 
-  /* ===== Raw Text Link ===== */
-  .raw-link {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 12px; color: #999; text-decoration: none;
-    padding: 2px 8px; border-radius: 4px;
-    transition: all 0.2s;
-  }
-  .raw-link:hover { background: #f5f5f5; color: #666; }
-
   /* ===== Footer ===== */
   .footer {
     text-align: center; padding: 32px 0 16px;
@@ -162,8 +137,6 @@
   @media (max-width: 640px) {
     .hero { padding: 36px 20px 28px; border-radius: 0 0 24px 24px; }
     .hero h1 { font-size: 24px; }
-    .hero .stats { flex-wrap: wrap; gap: 12px; }
-    .hero .stats .stat-item { padding: 10px 16px; flex: 1; min-width: 80px; }
     .card-grid { grid-template-columns: 1fr; }
     .card.featured { grid-column: 1; }
   }
@@ -174,30 +147,15 @@
 <div class="container">
   <!-- ===== Hero ===== -->
   <div class="hero">
-    <h1>&#x1F4DA; 面试复习资料库</h1>
-    <p>收集整理的面经、技术指南与刷题工具 — 逐题精讲，持续更新</p>
-    <div class="stats">
-      <div class="stat-item">
-        <div class="stat-num" id="studyCount">0</div>
-        <div class="stat-label">精讲面经</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" id="quizCount">0</div>
-        <div class="stat-label">刷题测验</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" id="guideCount">0</div>
-        <div class="stat-label">技术指南</div>
-      </div>
-    </div>
+    <h1>&#x1F4DA; 面试面经精讲</h1>
+    <p>Android &middot; Java &middot; 计算机网络 &middot; 数据结构 — 逐题详解，持续更新</p>
   </div>
 
   <!-- ===== 0611 Android 面经（置顶推荐） ===== -->
   <div class="section">
     <div class="section-title">
-      <span class="icon">&#x1F525;</span>
-      今日推荐
-      <span class="badge">NEW</span>
+      &#x1F525; 0611 Android 面经
+      <span class="badge">最新</span>
     </div>
     <div class="card-grid">
       <a href="0611%E9%9D%A2%E7%BB%8Fandroid-%E7%AD%94%E6%A1%88%E7%89%88.html" class="card featured">
@@ -222,24 +180,13 @@
           <span class="card-arrow">&#x2192;</span>
         </div>
       </a>
-
-      <a href="0611%E9%9D%A2%E7%BB%8Fandroid-%E9%A2%98%E7%9B%AE%E7%89%88.txt" class="card" style="background:#fafafa;">
-        <span class="card-tag" style="background:#ececec;color:#666;">原始题目</span>
-        <div class="card-title">0611 面经 · 题目版</div>
-        <div class="card-desc">仅含面试题目的文本文件，适合快速过题或打印。</div>
-        <div class="card-meta">
-          <span>纯文本</span>
-          <span class="card-arrow">&#x2192;</span>
-        </div>
-      </a>
     </div>
   </div>
 
   <!-- ===== 0609 面经 ===== -->
   <div class="section">
     <div class="section-title">
-      <span class="icon">&#x1F4D6;</span>
-      0609 通用面经
+      &#x1F4D6; 0609 通用面经
     </div>
     <div class="card-grid">
       <a href="0609%E9%9D%A2%E7%BB%8F-%E7%AD%94%E6%A1%88%E7%89%88.html" class="card">
@@ -261,24 +208,13 @@
           <span class="card-arrow">&#x2192;</span>
         </div>
       </a>
-
-      <a href="0609%E9%9D%A2%E7%BB%8F-%E9%97%AE%E9%A2%98%E7%89%88.txt" class="card" style="background:#fafafa;">
-        <span class="card-tag" style="background:#ececec;color:#666;">原始题目</span>
-        <div class="card-title">0609 面经 · 问题版</div>
-        <div class="card-desc">面试题目列表，适合快速浏览。</div>
-        <div class="card-meta">
-          <span>纯文本</span>
-          <span class="card-arrow">&#x2192;</span>
-        </div>
-      </a>
     </div>
   </div>
 
   <!-- ===== 0604 面经 ===== -->
   <div class="section">
     <div class="section-title">
-      <span class="icon">&#x1F4D8;</span>
-      0604 面经
+      &#x1F4D8; 0604 面经
     </div>
     <div class="card-grid">
       <a href="0604-index.html" class="card">
@@ -300,106 +236,6 @@
           <span class="card-arrow">&#x2192;</span>
         </div>
       </a>
-
-      <div>
-        <a href="0604%E9%9D%A2%E7%BB%8F-%E5%9B%9E%E7%AD%94%E7%89%88.txt" class="raw-link">&#x1F4DD; 回答版.txt</a>
-        <a href="0604%E9%9D%A2%E7%BB%8F-%E9%A2%98%E7%9B%AE%E7%89%88.txt" class="raw-link">&#x1F4DD; 题目版.txt</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== 技术指南 ===== -->
-  <div class="section">
-    <div class="section-title">
-      <span class="icon">&#x1F527;</span>
-      技术指南
-    </div>
-    <div class="card-grid">
-      <a href="okhttp-restful-guide.html" class="card">
-        <span class="card-tag guide">网络</span>
-        <div class="card-title">OkHttp &amp; RESTful API 指南</div>
-        <div class="card-desc">OkHttp 核心用法、拦截器链、连接池、RESTful 设计规范与最佳实践。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="retrofit-guide.html" class="card">
-        <span class="card-tag guide">网络</span>
-        <div class="card-title">Retrofit 使用指南</div>
-        <div class="card-desc">Retrofit 注解详解、Converter 定制、与 OkHttp 集成、错误处理策略。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="rxjava-guide.html" class="card">
-        <span class="card-tag guide">异步</span>
-        <div class="card-title">RxJava 操作符详解</div>
-        <div class="card-desc">常用操作符图鉴、线程调度、背压策略、与 LiveData/协程对比。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="glide_viewpager_summary.html" class="card">
-        <span class="card-tag guide">UI</span>
-        <div class="card-title">Glide &amp; ViewPager 总结</div>
-        <div class="card-desc">Glide 图片加载缓存策略、ViewPager 懒加载与 Fragment 生命周期联动。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="map-api-guide.html" class="card">
-        <span class="card-tag guide">地图</span>
-        <div class="card-title">地图 API 开发指南</div>
-        <div class="card-desc">高德/百度地图集成、定位、Marker、POI 搜索、路线规划等。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="mqtt-guide.html" class="card">
-        <span class="card-tag guide">通信</span>
-        <div class="card-title">MQTT 协议与接入指南</div>
-        <div class="card-desc">MQTT 协议原理、Android 端 Eclipse Paho 集成、QoS 等级、保活与重连。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="git-build-guide.html" class="card">
-        <span class="card-tag guide">工具</span>
-        <div class="card-title">Git 构建与协作指南</div>
-        <div class="card-desc">Git 工作流、分支策略、冲突解决、CI/CD 构建配置实践。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="payment.html" class="card">
-        <span class="card-tag guide">支付</span>
-        <div class="card-title">支付接入笔记</div>
-        <div class="card-desc">微信/支付宝支付接入流程、回调处理、订单状态机。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ===== 其他资源 ===== -->
-  <div class="section">
-    <div class="section-title">
-      <span class="icon">&#x1F4CB;</span>
-      其他资源
-    </div>
-    <div class="card-grid">
-      <a href="histogram_equalization.html" class="card">
-        <span class="card-tag guide">算法</span>
-        <div class="card-title">直方图均衡化</div>
-        <div class="card-desc">图像处理算法详解：原理、公式推导、Android 实现代码。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="%E9%9D%A2%E8%AF%95%E9%97%AE%E9%A2%98%E5%BA%93.md" class="card" style="background:#fafafa;">
-        <span class="card-tag" style="background:#ececec;color:#666;">文档</span>
-        <div class="card-title">面试问题库 (Markdown)</div>
-        <div class="card-desc">完整面试问题清单 Markdown 文件，可用于检索和整理。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
-
-      <a href="%E7%AE%80%E5%8E%86-0604.pdf" class="card" style="background:#fafafa;">
-        <span class="card-tag" style="background:#ececec;color:#666;">PDF</span>
-        <div class="card-title">简历 0604 版</div>
-        <div class="card-desc">个人简历 PDF 版本。</div>
-        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
-      </a>
     </div>
   </div>
 
@@ -409,22 +245,6 @@
     &middot; 持续更新 &middot; 祝面试顺利 &#x1F680;
   </div>
 </div>
-
-<script>
-  // Auto-count resources
-  function countAll() {
-    let study = 0, quiz = 0, guide = 0;
-    document.querySelectorAll('.card-tag').forEach(t => {
-      if (t.classList.contains('study')  || t.classList.contains('android')) study++;
-      else if (t.classList.contains('quiz'))  quiz++;
-      else if (t.classList.contains('guide')) guide++;
-    });
-    document.getElementById('studyCount').textContent = study;
-    document.getElementById('quizCount').textContent = quiz;
-    document.getElementById('guideCount').textContent = guide;
-  }
-  countAll();
-</script>
 
 </body>
 </html>

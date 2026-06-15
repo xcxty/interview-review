@@ -1,0 +1,22 @@
+# 个人资料
+简历-*.pdf
+
+# 原始题目/回答文本（线上只展示 HTML 精讲版）
+*面经-题目版.txt
+*面经-问题版.txt
+*面经-回答版.txt
+
+# 技术指南（非面经系列，不上线）
+git-build-guide.html
+glide_viewpager_summary.html
+histogram_equalization.html
+map-api-guide.html
+mqtt-guide.html
+okhttp-restful-guide.html
+payment.html
+retrofit-guide.html
+rxjava-guide.html
+面试问题库.md
+
+# 地图模块
+map-module/
