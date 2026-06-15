@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直方图均衡化 & CLAHE 原理详解</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; padding: 40px 20px; }
+.container { max-width: 1000px; margin: 0 auto; }
+h1 { text-align: center; font-size: 28px; margin-bottom: 8px; color: #1a1a2e; }
+.subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 14px; }
+
+.card { background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.card h2 { font-size: 20px; color: #1a1a2e; margin-bottom: 16px; padding-left: 12px; border-left: 4px solid #4361ee; }
+.card h3 { font-size: 16px; color: #4361ee; margin: 20px 0 10px; }
+
+.chart-box { background: #f8f9ff; border-radius: 12px; padding: 24px; margin: 16px 0; overflow-x: auto; text-align: center; }
+.chart-box canvas { max-width: 100%; border-radius: 4px; }
+.chart-label { text-align: center; font-size: 13px; color: #888; margin-top: 6px; }
+
+.flow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+.flow .step { background: #4361ee; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; text-align: center; min-width: 80px; }
+.flow .arrow { color: #4361ee; font-size: 22px; font-weight: bold; }
+
+.compare-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+.compare-table th { background: #4361ee; color: #fff; padding: 12px 16px; text-align: left; }
+.compare-table td { padding: 12px 16px; border-bottom: 1px solid #e8e8e8; }
+.compare-table tr:nth-child(even) { background: #f8f9ff; }
+.compare-table tr:hover { background: #eef0ff; }
+
+.formula { background: #1a1a2e; color: #fff; padding: 16px 24px; border-radius: 10px; font-family: 'Courier New', monospace; font-size: 15px; margin: 12px 0; text-align: center; letter-spacing: 1px; }
+.formula .hl { color: #f7b731; }
+
+.note { background: #fff8e1; border-left: 4px solid #f7b731; padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; color: #6d5a00; }
+.note.green { background: #e8f5e9; border-left-color: #4caf50; color: #1b5e20; }
+.note.blue { background: #e3f2fd; border-left-color: #4361ee; color: #1a237e; }
+
+.grid-demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; max-width: 320px; margin: 16px auto; }
+.grid-demo div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #fff; border-radius: 4px; }
+.grid-demo .b1 { background: #4a6cf7; } .grid-demo .b2 { background: #6c63ff; }
+.grid-demo .b3 { background: #7b68ee; } .grid-demo .b4 { background: #836fff; }
+.grid-demo .b5 { background: #3d5af1; } .grid-demo .b6 { background: #5a4fcf; }
+.grid-demo .b7 { background: #6b5bce; } .grid-demo .b8 { background: #7c6bdd; }
+.grid-demo .b9 { background: #2e4ae0; } .grid-demo .b10 { background: #4a3fbf; }
+.grid-demo .b11 { background: #5a4abe; } .grid-demo .b12 { background: #6a5ace; }
+.grid-demo .b13 { background: #1f3ad0; } .grid-demo .b14 { background: #3a2faf; }
+.grid-demo .b15 { background: #4a3aae; } .grid-demo .b16 { background: #5a4abe; }
+
+.interpolation { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin: 16px 0; }
+.interpolation .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #ddd; border: 2px solid #4361ee; width: 200px; }
+.interpolation .grid-4 div { background: #fff; padding: 16px; text-align: center; font-size: 13px; }
+.interpolation .grid-4 .c1 { background: #e8f5e9; } .interpolation .grid-4 .c2 { background: #c8e6c9; }
+.interpolation .grid-4 .c3 { background: #a5d6a7; } .interpolation .grid-4 .c4 { background: #81c784; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>两种直方图均衡化方法详解</h1>
+<p class="subtitle">普通直方图均衡化 (HE) vs 对比度受限自适应直方图均衡化 (CLAHE)</p>
+
+<!-- 01 -->
+<div class="card">
+<h2>01 为什么要做亮度增强？</h2>
+<p style="margin-bottom:12px;line-height:1.8">地库弱光场景下，车外摄像头拍摄的画面亮度集中在低灰度区间，人眼几乎看不到细节：</p>
+<div class="chart-box">
+  <canvas id="histDark" width="540" height="200"></canvas>
+  <div class="chart-label">地库弱光图像的直方图：亮度集中在 0~80 之间</div>
+</div>
+<p style="line-height:1.8">直方图均衡化通过"拉伸"亮度分布，让原本挤在暗区的像素扩散到整个 0~255 范围，暗部细节变得可见。</p>
+</div>
+
+<!-- 02 -->
+<div class="card">
+<h2>02 普通直方图均衡化 (HE)</h2>
+
+<div class="flow">
+  <div class="step">① 统计直方图<br>hist[256]</div>
+  <div class="arrow">→</div>
+  <div class="step">② 计算 CDF<br>累积分布</div>
+  <div class="arrow">→</div>
+  <div class="step">③ 像素映射<br>CDF → newPixel</div>
+</div>
+
+<h3>① 统计直方图</h3>
+<p style="margin-bottom:8px;line-height:1.8">遍历每个像素，统计亮度值 0~255 各自出现的次数：</p>
+<div class="chart-box">
+  <canvas id="histBefore" width="540" height="180"></canvas>
+  <div class="chart-label">原始图像直方图（横轴=亮度 0~255，纵轴=像素数）</div>
+</div>
+
+<h3>② 计算累积分布函数 (CDF)</h3>
+<p style="margin-bottom:8px;line-height:1.8">把直方图从左到右累加——CDF[i] = 从 0 到 i 的像素总数：</p>
+<div class="chart-box">
+  <canvas id="cdfCurve" width="540" height="180"></canvas>
+  <div class="chart-label">CDF 曲线（从 0 单调递增到总像素数）</div>
+</div>
+
+<h3>③ 像素映射</h3>
+
+<div class="formula">newPixel = round( <span class="hl">255 / totalPixels</span> × CDF[oldPixel] )</div>
+
+<div style="margin:16px 0;padding:16px 20px;background:#f0f4ff;border-radius:10px;font-size:14px;line-height:1.8">
+<strong style="color:#4361ee">公式解读：</strong>
+<ul style="margin:8px 0 0 20px">
+  <li><b>CDF[oldPixel]</b> = 亮度 ≤ oldPixel 的像素总数（累积值）</li>
+  <li><b>CDF[oldPixel] / totalPixels</b> = ≤ oldPixel 的像素占比（范围 0~1）</li>
+  <li><b>× 255</b> = 把占比映射到 0~255 灰度范围</li>
+</ul>
+</div>
+
+<div style="margin:16px 0;padding:16px 20px;background:#fff8e1;border-radius:10px;font-size:14px;line-height:1.8">
+<strong style="color:#f7b731">举个例子（假设图片有 10,000 个像素）：</strong>
+<table style="margin:8px 0 0 0;border-collapse:collapse;width:100%">
+<tr style="border-bottom:1px solid #e0d5a0">
+  <th style="padding:6px 12px;text-align:left;font-size:13px">oldPixel</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">hist[i]</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">CDF[i]</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">公式</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">newPixel</th>
+</tr>
+<tr style="border-bottom:1px solid #eee">
+  <td style="padding:6px 12px;font-family:monospace">40（暗）</td>
+  <td style="padding:6px 12px;font-family:monospace">200</td>
+  <td style="padding:6px 12px;font-family:monospace">600</td>
+  <td style="padding:6px 12px;font-family:monospace">255/10000 × 600</td>
+  <td style="padding:6px 12px;font-family:monospace;color:#4caf50;font-weight:bold">15 → 拉了</td>
+</tr>
+<tr style="border-bottom:1px solid #eee">
+  <td style="padding:6px 12px;font-family:monospace">30（更暗）</td>
+  <td style="padding:6px 12px;font-family:monospace">300</td>
+  <td style="padding:6px 12px;font-family:monospace">400</td>
+  <td style="padding:6px 12px;font-family:monospace">255/10000 × 400</td>
+  <td style="padding:6px 12px;font-family:monospace;color:#4caf50;font-weight:bold">10 → 拉了</td>
+</tr>
+<tr style="border-bottom:1px solid #eee">
+  <td style="padding:6px 12px;font-family:monospace">80</td>
+  <td style="padding:6px 12px;font-family:monospace">50</td>
+  <td style="padding:6px 12px;font-family:monospace">4800</td>
+  <td style="padding:6px 12px;font-family:monospace">255/10000 × 4800</td>
+  <td style="padding:6px 12px;font-family:monospace;color:#4361ee;font-weight:bold">122</td>
+</tr>
+<tr>
+  <td style="padding:6px 12px;font-family:monospace">200（亮）</td>
+  <td style="padding:6px 12px;font-family:monospace">10</td>
+  <td style="padding:6px 12px;font-family:monospace">9500</td>
+  <td style="padding:6px 12px;font-family:monospace">255/10000 × 9500</td>
+  <td style="padding:6px 12px;font-family:monospace;color:#e74c3c;font-weight:bold">242（变化小）</td>
+</tr>
+</table>
+<div style="margin-top:8px;font-size:13px;color:#888">
+<strong>关键：</strong>暗区像素多（hist 高）→ CDF 增长快 → newPixel 变化幅度大（被大幅拉亮）。<br>
+亮区像素少（hist 低）→ CDF 增长慢 → newPixel 变化幅度小（几乎不变）。<br>
+<b>这就是"拉伸暗区、压缩亮区"的本质。</b>
+</div>
+</div>
+
+<div class="chart-box">
+  <canvas id="mappingCurve" width="540" height="200"></canvas>
+  <div class="chart-label">映射曲线（横轴=输入亮度，纵轴=输出亮度，红色虚线 y=x 为不处理时的对照）</div>
+</div>
+
+<div class="chart-box">
+  <canvas id="histAfter" width="540" height="180"></canvas>
+  <div class="chart-label">均衡化后的直方图：分布被拉伸，占满整个亮度范围</div>
+</div>
+
+<div style="margin:16px 0;padding:16px 20px;background:#fff0f0;border-left:4px solid #e74c3c;border-radius:6px;font-size:14px;line-height:1.8">
+<strong style="color:#e74c3c">普通 HE 的两个问题：</strong><br>
+1. <b>噪声放大：</b>暗区中原本极小的亮度差异（如 5 和 6）被映射成 50 和 90——噪点被一起拉亮，变成明显的颗粒。<br>
+2. <b>亮区过曝：</b>如果画面中既有地库阴影（暗）又有车灯照射区（亮），亮区像素少、CDF 增长极慢，映射后亮区细节被压缩损失。
+</div>
+</div>
+
+<!-- 03 -->
+<div class="card">
+<h2>03 CLAHE 的三个改进</h2>
+
+<h3>改进一：分块处理</h3>
+<p style="margin-bottom:8px;line-height:1.8">把图像分成 8×8 或 16×16 个小块，每块独立做直方图均衡化：</p>
+<div class="chart-box" style="text-align:center">
+  <div class="grid-demo">
+    <div class="b1">①</div><div class="b2">②</div><div class="b3">③</div><div class="b4">④</div>
+    <div class="b5">⑤</div><div class="b6">⑥</div><div class="b7">⑦</div><div class="b8">⑧</div>
+    <div class="b9">⑨</div><div class="b10">⑩</div><div class="b11">⑪</div><div class="b12">⑫</div>
+    <div class="b13">⑬</div><div class="b14">⑭</div><div class="b15">⑮</div><div class="b16">⑯</div>
+  </div>
+  <div class="chart-label">阴影区和车灯照射区各自独立均衡化，互不影响</div>
+</div>
+
+<h3>改进二：对比度受限（Clipping）</h3>
+<p style="margin-bottom:8px;line-height:1.8">某亮度值出现特别多时（如大片同色墙面），CDF 曲线会变陡→微小的亮度差异被过度放大→噪声变成颗粒。CLAHE 设置裁剪阈值 clipLimit，超过部分均匀分摊到所有 bin：</p>
+
+<div style="margin:16px 0;padding:16px 20px;background:#f0f4ff;border-radius:10px;font-size:14px;line-height:1.8">
+<strong style="color:#4361ee">Clipping 公式：</strong>
+<div class="formula" style="margin:12px 0;font-size:13px">
+clipped = Σ max(0, hist[i] − clipLimit) &nbsp;&nbsp;&nbsp; addPerBin = clipped / 256<br><br>
+<span class="hl">hist'[i] = min(hist[i], clipLimit) + addPerBin</span>
+</div>
+<ul style="margin:8px 0 0 20px">
+  <li>把每个 bin 中超过 clipLimit 的部分<b>截断</b>（红色部分）</li>
+  <li>所有截断量加起来，<b>平均分配到 256 个 bin</b>（绿色小箭头）</li>
+  <li>这样 CDF 曲线不会出现陡峭的"阶梯"，<b>对比度放大被限制</b></li>
+</ul>
+</div>
+
+<div style="margin:16px 0;padding:16px 20px;background:#fff8e1;border-radius:10px;font-size:14px;line-height:1.8">
+<strong style="color:#f7b731">举个例子（clipLimit = 100，共 256 个 bin）：</strong>
+<table style="margin:8px 0 0 0;border-collapse:collapse;width:100%">
+<tr style="border-bottom:1px solid #e0d5a0">
+  <th style="padding:6px 12px;text-align:left;font-size:13px"></th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">bin[50]</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">bin[100]</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">bin[150]</th>
+  <th style="padding:6px 12px;text-align:left;font-size:13px">其余 253 个 bin</th>
+</tr>
+<tr style="border-bottom:1px solid #eee">
+  <td style="padding:6px 12px">原始 hist</td>
+  <td style="padding:6px 12px;font-family:monospace">30</td>
+  <td style="padding:6px 12px;font-family:monospace"><b style="color:#e74c3c">180（超标80）</b></td>
+  <td style="padding:6px 12px;font-family:monospace">60</td>
+  <td style="padding:6px 12px;font-family:monospace">各约 20~50</td>
+</tr>
+<tr>
+  <td style="padding:6px 12px">裁剪后 hist'</td>
+  <td style="padding:6px 12px;font-family:monospace">30 + 0.3</td>
+  <td style="padding:6px 12px;font-family:monospace"><b style="color:#4caf50">100 + 0.3</b></td>
+  <td style="padding:6px 12px;font-family:monospace">60 + 0.3</td>
+  <td style="padding:6px 12px;font-family:monospace">原值 + 0.3</td>
+</tr>
+</table>
+<div style="margin-top:8px;font-size:13px;color:#888">
+超出的 80 被截断 → clipped = 80 → addPerBin = 80/256 ≈ 0.3 → 每个 bin 增加 0.3<br>
+原来 180 的 bin 降为 100.3，CDF 曲线不再陡峭，对比度放大被抑制。
+</div>
+</div>
+<div class="chart-box">
+  <canvas id="clipDemo" width="600" height="200"></canvas>
+  <div class="chart-label">左侧为原始直方图（一个 bin 过高），右侧为裁剪后（红色部分被均匀分配）</div>
+</div>
+
+<h3>改进三：双线性插值消除块边界</h3>
+<p style="margin-bottom:8px;line-height:1.8">分块处理会产生块之间的亮度突变（马赛克）。每个像素取其邻近 4 个块的 CDF 映射值做加权平均：</p>
+<div class="chart-box" style="text-align:center">
+  <div class="interpolation">
+    <div>
+      <div class="grid-4">
+        <div class="c1">块①<br><small>CDF₁</small></div>
+        <div class="c2">块②<br><small>CDF₂</small></div>
+        <div class="c3">块③<br><small>CDF₃</small></div>
+        <div class="c4">块④<br><small>CDF₄</small></div>
+      </div>
+    </div>
+    <svg width="220" height="120" viewBox="0 0 220 120">
+      <text x="10" y="22" font-size="14" fill="#333">Pixel最终值 =</text>
+      <text x="10" y="46" font-size="13" fill="#4361ee">  CDF₁ × w₁  +</text>
+      <text x="10" y="66" font-size="13" fill="#6c63ff">  CDF₂ × w₂  +</text>
+      <text x="10" y="86" font-size="13" fill="#5a4fcf">  CDF₃ × w₃  +</text>
+      <text x="10" y="106" font-size="13" fill="#4a3fbf">  CDF₄ × w₄</text>
+    </svg>
+  </div>
+  <div class="chart-label">越靠近哪个块，该块权重越大。过渡平滑无马赛克</div>
+</div>
+</div>
+
+<!-- 04 -->
+<div class="card">
+<h2>04 两种方法对比</h2>
+<table class="compare-table">
+<thead><tr><th>对比项</th><th>普通 HE</th><th>CLAHE</th></tr></thead>
+<tbody>
+<tr><td>处理范围</td><td>整张图一条 CDF 曲线</td><td>分块处理，每块独立 CDF</td></tr>
+<tr><td>对比度限制</td><td>无限制，噪声可能放大</td><td>clipLimit 裁剪，噪声可控</td></tr>
+<tr><td>块边界</td><td>无分块，不存在</td><td>双线性插值消除</td></tr>
+<tr><td>地库弱光</td><td>暗部变亮，但噪点明显</td><td>暗部变亮，噪点控制好</td></tr>
+<tr><td>大光比场景</td><td>亮部容易过曝</td><td>亮部和暗部细节都保留</td></tr>
+<tr><td>计算量</td><td>低（一次全局映射）</td><td>较高（每块统计+插值）</td></tr>
+</tbody>
+</table>
+<div class="note blue"><strong>项目选择：</strong>地库弱光推荐 CLAHE（clipLimit=40）；车机算力有限时，普通 HE + 降噪也够用。</div>
+</div>
+
+<!-- 05 -->
+<div class="card">
+<h2>05 C++ 实现流程</h2>
+<div class="flow">
+  <div class="step">YUV帧<br>byte[]</div>
+  <div class="arrow">→</div>
+  <div class="step">取Y通道<br>前W×H字节</div>
+  <div class="arrow">→</div>
+  <div class="step">统计+裁剪<br>hist[256]</div>
+  <div class="arrow">→</div>
+  <div class="step">CDF映射</div>
+  <div class="arrow">→</div>
+  <div class="step">输出增强帧</div>
+</div>
+<p style="margin-top:16px;line-height:1.8;font-size:14px">对应 JNI 函数 <code>claheEnhance()</code>，每帧处理约 <b>5~15ms</b>（1080P），满足视频实时性。</p>
+</div>
+
+</div>
+
+<script>
+// ==================== 工具函数 ====================
+function drawHistogram(ctx, w, h, data, color, labelAxis) {
+    const padL = 50, padR = 20, padT = 20, padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const bins = data.length;
+    const barW = plotW / bins;
+    const maxVal = Math.max(...data) * 1.1;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 背景
+    ctx.fillStyle = '#f8f9ff';
+    ctx.fillRect(0, 0, w, h);
+
+    // 边框
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Y 轴标签
+    ctx.fillStyle = '#999';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('0', padL - 6, padT + plotH + 4);
+    ctx.fillText(Math.round(maxVal).toLocaleString(), padL - 6, padT + 10);
+
+    // X 轴标签
+    ctx.textAlign = 'center';
+    ctx.fillText('0', padL, padT + plotH + 18);
+    ctx.fillText('255', padL + plotW, padT + plotH + 18);
+
+    // 柱子
+    for (let i = 0; i < bins; i++) {
+        const barH = (data[i] / maxVal) * plotH;
+        const x = padL + i * barW;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, Math.max(barW - 1, 1), barH);
+    }
+
+    if (labelAxis) {
+        ctx.fillStyle = '#666';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('亮度', padL + plotW / 2, h - 4);
+        ctx.save();
+        ctx.translate(14, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('像素数', 0, 0);
+        ctx.restore();
+    }
+}
+
+function drawLineChart(ctx, w, h, data, color, label) {
+    const padL = 50, padR = 20, padT = 20, padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const len = data.length;
+    const maxVal = Math.max(...data) * 1.05;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#f8f9ff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    ctx.fillStyle = '#999';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('0', padL - 6, padT + plotH + 4);
+    ctx.fillText(Math.round(maxVal).toLocaleString(), padL - 6, padT + 10);
+    ctx.textAlign = 'center';
+    ctx.fillText('0', padL, padT + plotH + 18);
+    ctx.fillText('255', padL + plotW, padT + plotH + 18);
+
+    // 画曲线
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+        const x = padL + (i / len) * plotW;
+        const y = padT + plotH - (data[i] / maxVal) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 填充渐变
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+        const x = padL + (i / len) * plotW;
+        const y = padT + plotH - (data[i] / maxVal) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, color + '40');
+    grad.addColorStop(1, color + '05');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    if (label) {
+        ctx.fillStyle = '#666';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, padL + plotW / 2, h - 4);
+    }
+}
+
+// ==================== 生成模拟数据 ====================
+function makeDarkHist() {
+    // 模拟暗图：峰值在 30~60，拖尾到 140
+    const data = new Array(256).fill(0);
+    for (let i = 0; i < 256; i++) {
+        if (i < 80) data[i] = Math.exp(-((i - 35) ** 2) / 400) * 5000 + Math.random() * 200;
+        else data[i] = Math.exp(-((i - 35) ** 2) / 2000) * 300 + Math.random() * 50;
+    }
+    return data.map(v => Math.round(v));
+}
+
+function makeBalancedHist() {
+    // 模拟均衡化后的直方图：比较平坦
+    const data = new Array(256).fill(0);
+    for (let i = 0; i < 256; i++) {
+        data[i] = 800 + Math.random() * 400;
+    }
+    return data.map(v => Math.round(v));
+}
+
+function computeCDF(hist) {
+    const cdf = new Array(256);
+    let sum = 0;
+    for (let i = 0; i < 256; i++) {
+        sum += hist[i];
+        cdf[i] = sum;
+    }
+    return cdf;
+}
+
+function computeMapping(cdf, total) {
+    const map = new Array(256);
+    const cdfMin = cdf.find(v => v > 0);
+    const denom = total - cdfMin;
+    for (let i = 0; i < 256; i++) {
+        map[i] = denom > 0 ? Math.round((cdf[i] - cdfMin) / denom * 255) : 0;
+    }
+    return map;
+}
+
+// ==================== 绘制所有图表 ====================
+
+// 1. 暗图直方图
+const histData = makeDarkHist();
+{
+    const c = document.getElementById('histDark').getContext('2d');
+    drawHistogram(c, 540, 200, histData, '#4361ee', true);
+}
+
+// 2. 均衡化前直方图
+{
+    const c = document.getElementById('histBefore').getContext('2d');
+    drawHistogram(c, 540, 180, histData, '#4361ee', true);
+}
+
+// 3. CDF 曲线
+const cdf = computeCDF(histData);
+const total = cdf[255];
+{
+    const c = document.getElementById('cdfCurve').getContext('2d');
+    drawLineChart(c, 540, 180, cdf, '#e74c3c', '');
+}
+
+// 4. 映射曲线
+const mapping = computeMapping(cdf, total);
+{
+    const c = document.getElementById('mappingCurve').getContext('2d');
+    // 画参考线 y=x
+    const padL = 50, padR = 20, padT = 20, padB = 30, plotW = 470, plotH = 150;
+    const ctx = c;
+    drawLineChart(c, 540, 200, mapping, '#4caf50', '');
+    ctx.strokeStyle = '#ccc';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#999';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('y=x（不处理）', padL + plotW - 90, padT + 14);
+}
+
+// 5. 均衡化后直方图
+{
+    const c = document.getElementById('histAfter').getContext('2d');
+    drawHistogram(c, 540, 180, makeBalancedHist(), '#4caf50', true);
+}
+
+// 6. CLAHE 裁剪演示
+{
+    const ctx = document.getElementById('clipDemo').getContext('2d');
+    const w = 600, h = 200;
+    const padL = 20, padR = 20, padT = 30, padB = 30;
+    const plotW = (w - padL - padR - 40) / 2;
+    const plotH = h - padT - padB;
+    const clipLimit = 100;
+
+    // 模拟直方图
+    const raw = [10, 15, 25, 40, 65, 180, 65, 40, 25, 15, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1];
+    const maxRaw = Math.max(...raw) * 1.15;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#f8f9ff';
+    ctx.fillRect(0, 0, w, h);
+
+    function drawHalf(offsetX, data, title, maxH, showClip) {
+        const barW = plotW / data.length * 0.7;
+        const gap = plotW / data.length * 0.3;
+
+        ctx.fillStyle = '#333';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, offsetX + plotW / 2, 20);
+
+        ctx.strokeStyle = '#ddd';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(offsetX, padT, plotW, plotH);
+
+        for (let i = 0; i < data.length; i++) {
+            const x = offsetX + i * (barW + gap) + gap / 2;
+            let barH = (data[i] / maxH) * plotH;
+            if (showClip && data[i] > clipLimit) {
+                const clipH = (clipLimit / maxH) * plotH;
+                const excessH = barH - clipH;
+                ctx.fillStyle = '#f7b731';
+                ctx.fillRect(x, padT + plotH - clipH, barW, clipH);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(x, padT + plotH - clipH - excessH, barW, excessH);
+            } else {
+                ctx.fillStyle = '#4361ee';
+                ctx.fillRect(x, padT + plotH - barH, barW, barH);
+            }
+        }
+
+        // clipLimit 虚线
+        if (showClip) {
+            const clipY = padT + plotH - (clipLimit / maxH) * plotH;
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(offsetX, clipY);
+            ctx.lineTo(offsetX + plotW, clipY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#e74c3c';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('clipLimit', offsetX + 4, clipY - 4);
+        }
+
+        // 分配箭头
+        if (showClip) {
+            ctx.fillStyle = '#4caf50';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            for (let i = 1; i < data.length - 1; i++) {
+                if (i % 3 === 0) {
+                    const x = offsetX + i * (barW + gap) + gap / 2 + barW / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x, padT + 2);
+                    ctx.lineTo(x - 4, padT + plotH);
+                    ctx.strokeStyle = '#4caf50';
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+            ctx.fillText('← 超出部分均匀分配到所有 bin', offsetX + plotW / 2, h - 6);
+        }
+    }
+
+    drawHalf(15, raw, '裁剪前：有一个 bin 过高', maxRaw, false);
+    drawHalf(30 + plotW + 10, raw, '裁剪后：超出部分被均匀分配', maxRaw, true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android 面经 0611 - 精讲版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;background:#f5f6fa;color:#1a1a2e;padding:20px}
+.container{max-width:900px;margin:0 auto}
+h1{font-size:26px;color:#1a1a2e;margin-bottom:4px;text-align:center}
+.subtitle{font-size:14px;color:#666;text-align:center;margin-bottom:24px}
+.toolbar{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.toolbar .bar-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-right:8px}
+.toolbar button{padding:6px 14px;border:1px solid #d9d9d9;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#333;transition:all .2s}
+.toolbar button:hover{background:#f0f4ff;border-color:#4a7cf7}
+.toolbar button.active{background:#4a7cf7;color:#fff;border-color:#4a7cf7}
+.toolbar .shortcut{font-size:11px;color:#999;margin-left:4px}
+.toolbar .clear-btn{color:#e55;border-color:#f5c6cb}
+.toolbar .clear-btn:hover{background:#fff0f0}
+.progress-wrap{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.progress-label{font-size:13px;color:#666;margin-bottom:6px;display:flex;justify-content:space-between}
+.progress-bar{height:10px;border-radius:5px;background:#eee;display:flex;overflow:hidden}
+.progress-bar .seg{height:100%;transition:width .3s}
+.progress-bar .seg.mastered{background:#52c41a}
+.progress-bar .seg.flagged{background:#faad14}
+.progress-bar .seg.unreviewed{background:#e8e8e8}
+.progress-legend{display:flex;gap:16px;margin-top:6px;font-size:12px;color:#666}
+.progress-legend span{display:flex;align-items:center;gap:4px}
+.progress-legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.index-panel{background:#fff;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden}
+.index-header{background:#f0f4ff;padding:12px 16px;font-weight:600;font-size:14px;color:#1a1a2e;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.index-header:hover{background:#e8edff}
+.index-body{display:none;padding:12px 16px;max-height:400px;overflow-y:auto}
+.index-body.show{display:block}
+.index-item{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;gap:8px;align-items:center;transition:background .15s}
+.index-item:hover{background:#f0f4ff}
+.index-item .idx-num{color:#4a7cf7;font-weight:700;min-width:32px;font-size:12px}
+.index-item .idx-text{color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.index-item .idx-status{font-size:11px;margin-left:auto}
+.qa-block{background:#fff;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:all .2s;position:relative}
+.qa-block.mastered{border-left:4px solid #52c41a}
+.qa-block.flagged{border:2px solid #faad14;box-shadow:0 0 0 1px #faad14}
+.qa-block.hidden{display:none}
+.qa-header{background:#f0f4ff;border-left:4px solid #4a7cf7;border-radius:12px 12px 0 0;padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;position:relative}
+.qa-block.mastered .qa-header{background:#f0fff4;border-left-color:#52c41a}
+.qa-block.flagged .qa-header{background:#fffbe6;border-left-color:#faad14}
+.qa-num{color:#4a7cf7;font-weight:700;font-size:15px;min-width:36px}
+.qa-question{color:#1a1a2e;font-weight:600;font-size:15px;flex:1}
+.qa-actions{display:flex;gap:4px;opacity:0;transition:opacity .2s}
+.qa-header:hover .qa-actions{opacity:1}
+.qa-actions button{width:28px;height:28px;border:1px solid #d9d9d9;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.qa-actions button:hover{background:#f0f4ff;border-color:#4a7cf7}
+.qa-actions .mastered-btn.active{background:#52c41a;color:#fff;border-color:#52c41a}
+.qa-actions .flagged-btn.active{background:#faad14;color:#fff;border-color:#faad14}
+.qa-body{padding:20px;display:none}
+.qa-block.expanded .qa-body{display:block}
+.qa-note-wrap{padding:0 20px 16px;display:none}
+.qa-note-wrap.show{display:block}
+.qa-note-wrap textarea{width:100%;min-height:60px;border:1px solid #d9d9d9;border-radius:8px;padding:10px;font-size:13px;resize:vertical;font-family:inherit}
+.qa-note-wrap textarea:focus{outline:none;border-color:#4a7cf7}
+.concept-box{background:#f0f9ff;border-left:4px solid #1890ff;border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.7;color:#1a1a2e}
+.concept-box .c-title{font-weight:700;color:#1890ff;font-size:15px}
+.concept-box b{color:#096dd9}
+.tech-box{background:#f9f0ff;border-left:4px solid #722ed1;border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.7;color:#1a1a2e}
+.tech-box .t-title{font-weight:700;color:#722ed1;font-size:15px}
+.tech-box b{color:#531dab}
+.code-explain{background:#fff3e0;border-left:4px solid #ff9800;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.7;color:#1a1a2e}
+.code-explain .ce-title{font-weight:700;color:#e65100;font-size:14px}
+.code-explain .line-explain{display:block;padding:2px 0}
+.highlight-box{background:#fff8e1;border-left:4px solid #ffc107;border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.7;color:#1a1a2e}
+.highlight-box .h-title{font-weight:700;color:#f57f17;font-size:15px}
+.followup{background:#f8fff4;border-left:4px solid #52c41a;border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.7;color:#1a1a2e}
+.followup .followup-title{font-weight:700;color:#389e0d;font-size:15px;margin-bottom:8px}
+.followup .followup-item{margin-bottom:8px;padding-left:8px;border-left:2px solid #b7eb8f}
+.followup .followup-item b{color:#135200}
+.followup-answer{color:#333}
+.diagram{background:#f6f8fa;border:1px solid #e1e4e8;border-radius:8px;padding:16px;margin-bottom:14px;font-family:"Cascadia Code","Fira Code","JetBrains Mono",Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto;color:#24292f}
+.table-wrap{overflow-x:auto;margin-bottom:14px}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:14px}
+.table-wrap th,.table-wrap td{border:1px solid #e8e8e8;padding:10px 12px;text-align:left}
+.table-wrap th{background:#f0f4ff;color:#1a1a2e;font-weight:600}
+.table-wrap tr:nth-child(even){background:#fafafa}
+.code-block{background:#1e1e2e;border-radius:8px;padding:16px;margin-bottom:8px;font-family:"Cascadia Code","Fira Code","JetBrains Mono",Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre;overflow-x:auto;color:#cdd6f4;tab-size:4}
+.code-block .comment{color:#6c7086;font-style:italic}
+.code-block .keyword{color:#cba6f7;font-weight:600}
+.code-block .string{color:#a6e3a1}
+.code-block .type{color:#89b4fa}
+.code-block .annotation{color:#f9e2af}
+.code-block .num{color:#fab387}
+.inline-code{background:#f0f0f0;color:#d63384;border-radius:4px;padding:2px 6px;font-family:"Cascadia Code","Fira Code",Consolas,monospace;font-size:13px}
+.section-header{font-size:20px;font-weight:700;color:#1a1a2e;margin:32px 0 16px;padding:12px 16px;background:linear-gradient(135deg,#f0f4ff,#fff);border-radius:10px;border-left:4px solid #4a7cf7}
+.hl-text{background:#fff3bf;border-radius:3px;padding:1px 2px;cursor:pointer}
+.hl-text:hover{background:#ffec99}
+#floatBtn{display:none;position:fixed;z-index:9999;padding:6px 12px;background:#4a7cf7;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(74,124,247,.4);transition:all .2s}
+#floatBtn:hover{background:#3a6af0}
+.filter-info{padding:40px;text-align:center;color:#999;font-size:15px;display:none}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+<h1>Android 面试精讲</h1>
+<p class="subtitle">0611 面经 · 逐题详解 · 内置学习工具</p>
+<div class="toolbar">
+  <span class="bar-title">筛选：</span>
+  <button onclick="filterAll()" class="active" id="filter-all">全部 <span class="shortcut">1</span></button>
+  <button onclick="filterMastered()" id="filter-mastered">已掌握 <span class="shortcut">2</span></button>
+  <button onclick="filterFlagged()" id="filter-flagged">待复习 <span class="shortcut">3</span></button>
+  <button onclick="filterUnreviewed()" id="filter-unreviewed">未学习 <span class="shortcut">4</span></button>
+  <span style="flex:1"></span>
+  <button class="clear-btn" onclick="clearAll()">清除记录</button>
+</div>
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>学习进度</span>
+    <span id="progress-text">0%</span>
+  </div>
+  <div class="progress-bar" id="progress-bar">
+    <div class="seg mastered" id="prog-mastered" style="width:0%"></div>
+    <div class="seg flagged" id="prog-flagged" style="width:0%"></div>
+    <div class="seg unreviewed" id="prog-unreviewed" style="width:100%"></div>
+  </div>
+  <div class="progress-legend">
+    <span><span class="dot" style="background:#52c41a"></span>已掌握:<span id="count-mastered">0</span></span>
+    <span><span class="dot" style="background:#faad14"></span>待复习:<span id="count-flagged">0</span></span>
+    <span><span class="dot" style="background:#e8e8e8"></span>未学习:<span id="count-unreviewed">0</span></span>
+  </div>
+</div>
+<div class="index-panel">
+  <div class="index-header" onclick="this.nextElementSibling.classList.toggle('show')">
+    <span>题目索引</span>
+    <span id="index-toggle">展开</span>
+  </div>
+  <div class="index-body" id="index-body"></div>
+</div>
+
+<!-- ==================== Q1 ==================== -->
+<div class="qa-block expanded" data-q="Q1">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q1</span>
+    <span class="qa-question">MVC 和 MVVM 架构的区别</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" title="标记已掌握" onclick="toggleMastered('Q1')">&#10003;</button>
+      <button class="flagged-btn" title="标记待复习" onclick="toggleFlagged('Q1')">&#9873;</button>
+      <button title="添加笔记" onclick="toggleNote('Q1')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 MVC 和 MVVM</span><br>
+      <b>MVC</b> = 把代码分成三份：Model（数据）、View（界面）、Controller（控制器）。Controller 直接操作 View，View 和 Model 耦合严重，项目大了 Activity/Fragment 里代码爆炸。<br>
+      <b>MVVM</b> = 也用三份：Model（数据）、View（界面）、ViewModel（数据持有者）。ViewModel 通过 LiveData/StateFlow 驱动 View 更新，View 和 Model 完全解耦，ViewModel 不持有 View 引用，生命周期安全。
+    </div>
+    <div class="tech-box">
+      <span class="t-title">专业解释</span><br>
+      <b>MVC（Model-View-Controller）</b><br>
+      Model：数据层 + 业务逻辑。View：XML 布局 + Activity/Fragment 的 UI 逻辑。Controller：在 Android 中 Activity/Fragment 既当 View 又当 Controller，导致耦合严重，难以测试。<br><br>
+      <b>MVVM（Model-View-ViewModel）</b><br>
+      Model：数据层（Repository、Room、Retrofit）。View：Activity/Fragment + XML，只做 UI 渲染。ViewModel：持有 UI 状态，通过 LiveData/Flow 暴露数据，不持有 View 引用。数据驱动 UI，自动感知生命周期。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>对比项</th><th>MVC</th><th>MVVM</th></tr>
+        <tr><td>通信方式</td><td>Controller 直接操作 View</td><td>ViewModel 通过数据驱动 View（观察者模式）</td></tr>
+        <tr><td>View 引用</td><td>Controller 持有 View 引用</td><td>ViewModel 不持有 View 引用</td></tr>
+        <tr><td>生命周期</td><td>不感知，易内存泄漏</td><td>感知，自动清理</td></tr>
+        <tr><td>可测试性</td><td>差（依赖 Android 组件）</td><td>好（ViewModel 纯 Java/Kotlin）</td></tr>
+        <tr><td>代码维护</td><td>Activity 容易膨胀上千行</td><td>职责清晰，易于拆分</td></tr>
+        <tr><td>数据双向</td><td>不支持</td><td>支持（DataBinding）</td></tr>
+      </table>
+    </div>
+    <div class="code-block">// ===== MVC 风格：Activity 即 Controller 又当 View =====
+public class LoginActivity extends AppCompatActivity {
+    private EditText etUser;        <span class="comment">// View 引用</span>
+    private EditText etPass;        <span class="comment">// View 引用</span>
+    private LoginModel model;       <span class="comment">// Model 引用</span>
+
+    <span class="keyword">protected void</span> onCreate(Bundle b) {
+        setContentView(R.layout.activity_login);
+        etUser = findViewById(R.id.etUser);         <span class="comment">// 初始化 View</span>
+        etPass = findViewById(R.id.etPass);
+        model = <span class="keyword">new</span> LoginModel();                    <span class="comment">// 初始化 Model</span>
+
+        findViewById(R.id.btnLogin).setOnClickListener(v -> {
+            <span class="type">String</span> user = etUser.getText().toString();
+            <span class="type">String</span> pass = etPass.getText().toString();
+            <span class="type">boolean</span> ok = model.login(user, pass);     <span class="comment">// Controller 调 Model</span>
+            <span class="keyword">if</span> (ok) {
+                Toast.makeText(<span class="keyword">this</span>, "成功", 0).show();  <span class="comment">// Controller 直接操作 View</span>
+            }
+        });
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MVC 写法中 LoginActivity 既负责 UI 初始化（findViewById），又负责业务逻辑（调 model.login），还负责结果展示（Toast）。所有代码塞在 Activity 里，没有分层，难以单元测试。</span>
+    </div>
+    <div class="code-block">// ===== MVVM 风格：ViewModel 通过 LiveData 驱动 UI =====
+<span class="comment">// ----- ViewModel 层（不持有任何 View 引用） -----</span>
+<span class="keyword">public class</span> <span class="type">LoginViewModel</span> <span class="keyword">extends</span> <span class="type">ViewModel</span> {
+    <span class="keyword">private final</span> MutableLiveData&lt;<span class="type">Boolean</span>&gt; loginResult = <span class="keyword">new</span> MutableLiveData&lt;&gt;();
+    <span class="keyword">private final</span> <span class="type">LoginRepository</span> repo = <span class="keyword">new</span> LoginRepository();
+
+    <span class="keyword">public</span> LiveData&lt;<span class="type">Boolean</span>&gt; getLoginResult() { <span class="keyword">return</span> loginResult; }
+
+    <span class="keyword">public void</span> login(<span class="type">String</span> user, <span class="type">String</span> pass) {
+        <span class="type">boolean</span> ok = repo.login(user, pass);
+        loginResult.setValue(ok);       <span class="comment">// 只改变数据，不碰 View</span>
+    }
+}
+
+<span class="comment">// ----- View 层（Activity 只做 UI 观察） -----</span>
+<span class="keyword">public class</span> <span class="type">LoginActivity</span> <span class="keyword">extends</span> <span class="type">AppCompatActivity</span> {
+    <span class="keyword">private</span> LoginViewModel viewModel;
+
+    <span class="keyword">protected void</span> onCreate(Bundle b) {
+        setContentView(R.layout.activity_login);
+        viewModel = <span class="keyword">new</span> ViewModelProvider(<span class="keyword">this</span>).get(LoginViewModel.class);
+
+        viewModel.getLoginResult().observe(<span class="keyword">this</span>, ok -> {   <span class="comment">// 观察数据变化</span>
+            <span class="keyword">if</span> (ok) Toast.makeText(<span class="keyword">this</span>, "成功", 0).show();
+        });
+
+        findViewById(R.id.btnLogin).setOnClickListener(v -> {
+            <span class="type">String</span> user = etUser.getText().toString();
+            viewModel.login(user, pass);        <span class="comment">// 委托给 ViewModel，不关心结果怎么展示</span>
+        });
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MVVM 将登录逻辑全部放到 LoginViewModel 中，Activity 只调用 viewModel.login() 并观察 loginResult。ViewModel 通过 LiveData.setValue() 通知 Activity，Activity 自动更新 UI。职责分离，ViewModel 可独立单元测试。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：MVVM 中 ViewModel 为什么会自动感知生命周期？</b><span class="followup-answer">ViewModel 内部使用 ViewModelStore，在 Activity 配置变更（旋转屏幕）时不会被销毁，而是存储在 NonConfigurationInstances 中。Activity 重建后拿到同一个 ViewModel 实例。LiveData.observe() 传入 LifecycleOwner，当 Lifecycle 处于 DESTROYED 时自动取消注册。</span></div>
+      <div class="followup-item"><b>问：MVC 和 MVP 的区别？</b><span class="followup-answer">MVP 用 Presenter 代替 Controller，Presenter 通过接口与 View 交互，View 和 Model 完全解耦。但 Presenter 仍需持有 View 接口引用，且每个页面需要定义 IView 接口，造成接口爆炸。MVVM 用数据驱动彻底消除了 View 引用。</span></div>
+      <div class="followup-item"><b>问：MVVM 中多个 ViewModel 之间需要通信怎么办？</b><span class="followup-answer">可以通过共享 ViewModel（作用域设为 Activity）、EventBus、或者使用 SharedFlow 等跨作用域方案。推荐共享 ViewModel，它天然感知生命周期且无需反注册。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q1">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q1',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q2 ==================== -->
+<div class="qa-block expanded" data-q="Q2">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q2</span>
+    <span class="qa-question">onSaveInstanceState 的应用场景，数据存在哪里，何时触发</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q2')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q2')">&#9873;</button>
+      <button onclick="toggleNote('Q2')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 onSaveInstanceState</span><br>
+      <b>onSaveInstanceState</b> = Activity 在可能被杀死之前给你最后一次保存数据的机会。比如旋转屏幕、按 Home 键后被系统回收。存的数据放到一个 <b>Bundle</b> 里，Activity 重建后通过 <b>onCreate(Bundle)</b> 或 <b>onRestoreInstanceState(Bundle)</b> 取回来。<br>
+      <b>重点</b>：它只在非用户主动退出时触发（比如按返回键不触发），而且只能存简单的键值对（Bundle 限制）。
+    </div>
+    <div class="tech-box">
+      <span class="t-title">专业解释</span><br>
+      onSaveInstanceState 是 Activity 生命周期的回调，在 Activity 可能被系统销毁但用户预期它还在时调用（如屏幕旋转、后台被回收）。数据以 Bundle 形式存在系统维护的一个 Map 中（ActivityRecord.icicle），序列化为字节数组存储在进程的 ActivityManagerService 端。<br><br>
+      <b>触发时机</b>：onPause() 之后、onStop() 之前。<br>
+      <b>不会触发的情况</b>：用户按返回键 finish()、主动调用 finish()、异常 crash。
+    </div>
+    <div class="diagram">Activity 销毁重建流程（旋转屏幕为例）：
+
+  正常状态                    配置变更（如旋转）
+     |                             |
+     |--- onPause() ---------------|
+     |--- onSaveInstanceState() ----|  &lt;-- 此处保存数据到 Bundle
+     |--- onStop() -----------------|
+     |--- onDestroy() --------------|
+     |                             |
+     |========= Activity 重建 =======|
+     |                             |
+     |--- onCreate(Bundle) --------|  &lt;-- Bundle 不为 null（含之前保存的数据）
+     |--- onStart() ---------------|
+     |--- onRestoreInstanceState() -|  &lt;-- 专门恢复状态
+     |--- onResume() ---------------|</div>
+    <div class="code-block"><span class="comment">// ===== 保存和恢复 Activity 状态 =====</span>
+<span class="keyword">public class</span> <span class="type">MainActivity</span> <span class="keyword">extends</span> <span class="type">AppCompatActivity</span> {
+    <span class="keyword">private</span> <span class="type">int</span> counter = 0;
+
+    <span class="keyword">protected void</span> onSaveInstanceState(<span class="type">Bundle</span> outState) {
+        <span class="keyword">super</span>.onSaveInstanceState(outState);
+        outState.putInt(<span class="string">"counter"</span>, counter);       <span class="comment">// 把 counter 存到 Bundle</span>
+    }
+
+    <span class="keyword">protected void</span> onCreate(<span class="type">Bundle</span> savedInstanceState) {
+        <span class="keyword">super</span>.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        <span class="keyword">if</span> (savedInstanceState != <span class="keyword">null</span>) {
+            counter = savedInstanceState.getInt(<span class="string">"counter"</span>, 0);  <span class="comment">// 取回之前存的数据</span>
+        }
+    }
+
+    <span class="keyword">protected void</span> onRestoreInstanceState(<span class="type">Bundle</span> savedInstanceState) {
+        <span class="keyword">super</span>.onRestoreInstanceState(savedInstanceState);
+        counter = savedInstanceState.getInt(<span class="string">"counter"</span>, 0);
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">onSaveInstanceState 在系统准备销毁前存入 counter。onCreate 中判断 savedInstanceState 是否为空（非空表示重建），从中取出 counter。onRestoreInstanceState 是另一种恢复时机，在 onStart 之后调用。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：onSaveInstanceState 和 ViewModel 都能保存数据，怎么选？</b><span class="followup-answer">onSaveInstanceState 适合保存少量序列化数据（如文本输入框内容），适合配置变更+进程被杀。ViewModel 适合保存大量 UI 状态，配置变更时存活，但进程被杀后丢失（可配合 SavedStateHandle 解决）。最佳实践：ViewModel + onSaveInstanceState 配合使用。</span></div>
+      <div class="followup-item"><b>问：保存的数据有多大限制？</b><span class="followup-answer">Binder 事务缓冲区限制约 1MB。如果 Bundle 太大（含 Bitmap 等），会抛出 TransactionTooLargeException。所以只存轻量键值对。</span></div>
+      <div class="followup-item"><b>问：Fragment 有 onSaveInstanceState 吗？</b><span class="followup-answer">有，Fragment 也有 onSaveInstanceState(Bundle)，行为类似。Fragment 还支持 setRetainInstance(true) 在配置变更时保留实例（API 26+ 已弃用，改用 ViewModel）。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q2">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q2',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q3 ==================== -->
+<div class="qa-block expanded" data-q="Q3">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q3</span>
+    <span class="qa-question">LifecycleOwner 是什么，有什么用</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q3')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q3')">&#9873;</button>
+      <button onclick="toggleNote('Q3')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 LifecycleOwner</span><br>
+      <b>LifecycleOwner</b> = 一个接口，表示这个东西有生命周期。Activity 和 Fragment 默认实现了它。有了它，其他组件就能安全地观察它的生命周期事件，不用担心在 Activity 销毁后还在操作 UI。<br>
+      <b>Lifecycle</b> = 生命周期状态机，包含 INITIALIZED、CREATED、STARTED、RESUMED、DESTROYED 等状态。<br>
+      最经典的用途：LiveData.observe() 需要传入一个 LifecycleOwner，LiveData 知道什么时候该发通知、什么时候该自动清理。
+    </div>
+    <div class="tech-box">
+      <span class="t-title">专业解释</span><br>
+      LifecycleOwner 是 Jetpack 核心组件，单一方法 <span class="inline-code">getLifecycle()</span> 返回 <span class="inline-code">Lifecycle</span> 对象。Lifecycle 使用 <span class="inline-code">LifecycleRegistry</span> 维护状态机。<br><br>
+      <b>状态</b>：INITIALIZED &rarr; CREATED &rarr; STARTED &rarr; RESUMED（正向），DESTROYED（终结）。<br>
+      <b>事件</b>：ON_CREATE、ON_START、ON_RESUME、ON_PAUSE、ON_STOP、ON_DESTROY。
+    </div>
+    <div class="diagram">Lifecycle 状态机：
+
+  INITIALIZED
+       |
+       |--- ON_CREATE
+       v
+    CREATED
+       |
+       |--- ON_START
+       v
+    STARTED
+       |
+       |--- ON_RESUME
+       v
+    RESUMED  &lt;----------&gt; STARTED (ON_PAUSE)
+       |                       |
+       |                       |--- ON_STOP
+       |                       v
+       |                    CREATED
+       |                       |
+       |                       |--- ON_DESTROY
+       |                       v
+       |                    DESTROYED
+       |_______________________|</div>
+    <div class="code-block"><span class="comment">// ===== 自定义 LifecycleOwner =====</span>
+<span class="keyword">public class</span> <span class="type">MyLifecycleOwner</span> <span class="keyword">implements</span> <span class="type">LifecycleOwner</span> {
+    <span class="keyword">private final</span> <span class="type">LifecycleRegistry</span> lifecycleRegistry = <span class="keyword">new</span> LifecycleRegistry(<span class="keyword">this</span>);
+
+    <span class="keyword">public void</span> start() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
+    }
+    <span class="keyword">public void</span> destroy() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY);
+    }
+    <span class="keyword">public</span> Lifecycle getLifecycle() { <span class="keyword">return</span> lifecycleRegistry; }
+}
+
+<span class="comment">// ===== 使用 LifecycleObserver 监听生命周期 =====</span>
+<span class="keyword">public class</span> <span class="type">MyLocationListener</span> <span class="keyword">implements</span> <span class="type">LifecycleObserver</span> {
+    @OnLifecycleEvent(Lifecycle.Event.ON_START)
+    <span class="keyword">public void</span> startLocate() { <span class="comment">// 开始定位</span> }
+
+    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+    <span class="keyword">public void</span> stopLocate() { <span class="comment">// 停止定位，防止泄漏</span> }
+}
+
+<span class="comment">// 在 Activity 中注册</span>
+getLifecycle().addObserver(<span class="keyword">new</span> MyLocationListener());</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MyLifecycleOwner 用 LifecycleRegistry 管理状态，手动 start()/destroy() 时内部派发对应事件。MyLocationListener 用 @OnLifecycleEvent 注解标记需要感知生命周期的方法，一句 addObserver 就完成注册。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Lifecycle 的工作原理是什么？</b><span class="followup-answer">Activity 的 LifecycleOwner 由 ReportFragment 或 AppCompatActivity 实现。生命周期变化时调 LifecycleRegistry.handleLifecycleEvent()，内部遍历 mObservers 列表，通过 Callback 接口通知每个 Observer。用弱引用和状态枚举确保线程安全和事件顺序。</span></div>
+      <div class="followup-item"><b>问：Lifecycle 和 LiveData 的关系？</b><span class="followup-answer">LiveData 内部持有 LifecycleOwner 引用，observe() 时注册回调。当 LifecycleOwner 处于 DESTROYED 时 LiveData 自动移除观察者；处于 STARTED/RESUMED 时活跃才派发数据。这就是为什么旋转屏幕不会崩溃。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q3">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q3',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q4 ==================== -->
+<div class="qa-block expanded" data-q="Q4">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q4</span>
+    <span class="qa-question">Activity 和 Fragment 的区别</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q4')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q4')">&#9873;</button>
+      <button onclick="toggleNote('Q4')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Activity vs Fragment</span><br>
+      <b>Activity</b> = 一个屏幕页面，是 Android 应用的窗口容器，有自己的生命周期和窗口管理。<br>
+      <b>Fragment</b> = Activity 内部的子页面模块，可以理解为一个迷你 Activity。Fragment 必须嵌入在 Activity 中才能显示，有自己的生命周期但受宿主 Activity 控制。<br>
+      把 Activity 当做一个画框，Fragment 就是画框里的画片。一个画框可以放多幅画片，画片也可以切换。
+    </div>
+    <div class="code-block"><span class="comment">// ===== Fragment 生命周期对比 Activity =====</span>
+<span class="comment">// Activity.onStart()</span>
+<span class="comment">//   +-- Fragment.onAttach()     -- 绑定到 Activity</span>
+<span class="comment">//   +-- Fragment.onCreate()     -- Fragment 创建</span>
+<span class="comment">//   +-- Fragment.onCreateView() -- 创建视图</span>
+<span class="comment">//   +-- Fragment.onViewCreated()-- 视图创建完成，可 findViewById</span>
+<span class="comment">//   +-- Fragment.onStart()      -- 可见</span>
+<span class="comment">//   +-- Fragment.onResume()     -- 可交互</span>
+<span class="comment">// Activity.onResume()</span>
+
+<span class="comment">// ===== Fragment 典型用法 =====</span>
+getSupportFragmentManager().beginTransaction()
+    .add(R.id.container, <span class="keyword">new</span> <span class="type">MyFragment</span>(), <span class="string">"tag_my"</span>)
+    .addToBackStack(<span class="string">"my"</span>)                             <span class="comment">// 加入回退栈</span>
+    .commit();</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">Fragment 生命周期比 Activity 多出 onAttach/onDetach（绑定/解绑宿主）和 onCreateView/onViewCreated（创建/初始化视图）。Fragment 通过 FragmentManager.beginTransaction 进行增删改查，addToBackStack 让 Fragment 支持回退。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：用 add 还是 replace 有什么区别？</b><span class="followup-answer">add 是把 Fragment 叠加到容器上（旧的还在），replace 是把容器清空再添加。add 适合 Tab 切换，replace 适合页面跳转。add 时注意 Fragment 叠加可能导致内存问题。</span></div>
+      <div class="followup-item"><b>问：Fragment 之间的通信方式？</b><span class="followup-answer">1) 共享 ViewModel（推荐） 2) Fragment 结果 API（setFragmentResult） 3) 通过 Activity 做中介 4) EventBus。共享 ViewModel 是最佳实践。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q4">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q4',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q5 ==================== -->
+<div class="qa-block expanded" data-q="Q5">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q5</span>
+    <span class="qa-question">Handler 是什么，原理是</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q5')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q5')">&#9873;</button>
+      <button onclick="toggleNote('Q5')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Handler 机制</span><br>
+      <b>Handler</b> = 一个跨线程通信的工具。子线程不能更新 UI，于是把更新 UI 的任务装进 Message，通过 Handler 发到主线程的消息队列（MessageQueue）中排队，主线程的 <b>Looper</b> 不断从队列里取任务执行。<br>
+      三个核心角色：<br>
+      <b>Handler</b> = 发件人 + 收件人（发送消息和处理消息）<br>
+      <b>MessageQueue</b> = 信箱（消息排队的地方）<br>
+      <b>Looper</b> = 邮递员（不断从信箱取信交给 Handler 处理）
+    </div>
+    <div class="tech-box">
+      <span class="t-title">专业解释</span><br>
+      Handler 是 Android 消息机制核心，用于跨线程通信。每个 Handler 绑定一个 Looper 和 MessageQueue。Looper 通过 <span class="inline-code">loop()</span> 死循环从 MessageQueue 取 Message，dispatch 到 Handler 的 <span class="inline-code">handleMessage()</span>。<br><br>
+      主线程在 ActivityThread.main() 中自动 Looper.prepareMainLooper() + Looper.loop()。子线程需手动 prepare + loop。
+    </div>
+    <div class="diagram">Handler 消息机制：
+
+  子线程                          主线程
+     |                              |
+     |-- handler.sendMessage() ---->|
+     |     (Message 入队)          |
+     |                              |
+     |                          [MessageQueue]
+     |                              | (排队)
+     |                          [Looper.loop()]
+     |                              | (死循环取消息)
+     |                          handler.handleMessage()
+     |                              | (在主线程执行)
+     |                          UI 更新
+
+  消息队列内部（单链表，按时间排序）：
+  msg1 --next--> msg2 --next--> msg3 --next--> null</div>
+    <div class="code-block"><span class="comment">// ===== Handler 基本用法 =====</span>
+<span class="keyword">private final</span> <span class="type">Handler</span> handler = <span class="keyword">new</span> <span class="type">Handler</span>(Looper.getMainLooper()) {
+    @Override
+    <span class="keyword">public void</span> handleMessage(@NonNull <span class="type">Message</span> msg) {
+        <span class="keyword">if</span> (msg.what == 1) {
+            textView.setText((<span class="type">String</span>) msg.obj);   <span class="comment">// 已经主线程，可更新 UI</span>
+        }
+    }
+};
+
+<span class="keyword">public void</span> startWork() {
+    <span class="keyword">new</span> <span class="type">Thread</span>(() -> {
+        <span class="type">String</span> result = doHeavyWork();              <span class="comment">// 子线程耗时操作</span>
+        <span class="type">Message</span> msg = handler.obtainMessage(1, result); <span class="comment">// 复用 Message</span>
+        handler.sendMessage(msg);                       <span class="comment">// 入队等主线程处理</span>
+    }).start();
+}
+
+<span class="comment">// ===== 子线程 Handler（需手动 Looper.prepare） =====</span>
+<span class="keyword">new</span> <span class="type">Thread</span>(() -> {
+    Looper.prepare();                                 <span class="comment">// 初始化 Looper 和 MessageQueue</span>
+    <span class="type">Handler</span> threadHandler = <span class="keyword">new</span> <span class="type">Handler</span>(Looper.myLooper()) {
+        @Override <span class="keyword">public void</span> handleMessage(@NonNull <span class="type">Message</span> msg) {
+            Log.d(<span class="string">"TAG"</span>, <span class="string">"处理："</span> + msg.obj);
+        }
+    };
+    Looper.loop();                                    <span class="comment">// 开启循环，否则收不到消息</span>
+}).start();</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">主线程 Handler 需绑定 Looper.getMainLooper()，子线程通过 handler.obtainMessage() 复用 Message 避免 new。子线程创建 Handler 必须三步：Looper.prepare() -&gt; new Handler -&gt; Looper.loop()，缺少 loop() 消息队列永远不会被消费。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Handler 内存泄漏怎么解决？</b><span class="followup-answer">非静态内部类 Handler 持有外部 Activity 的隐式引用。解决：1) 声明为 static 内部类 + WeakReference 2) Activity onDestroy 时 handler.removeCallbacksAndMessages(null) 清除所有消息。</span></div>
+      <div class="followup-item"><b>问：HandlerThread 是什么？</b><span class="followup-answer">HandlerThread 是 Android 封装好的带 Looper 的子线程，在 run() 中自动 prepare 和 loop。常用于顺序处理任务的场景（如 IO 写入队列）。getLooper() 获取 Looper 给 Handler 用。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q5">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q5',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q6 ==================== -->
+<div class="qa-block expanded" data-q="Q6">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q6</span>
+    <span class="qa-question">子线程和主线程的通信方法有哪些</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q6')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q6')">&#9873;</button>
+      <button onclick="toggleNote('Q6')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解线程间通信</span><br>
+      Android 主线程（UI 线程）才能操作 UI。子线程做了耗时操作想把结果告诉 UI，就需要跨线程通信。<br>
+      <b>Handler</b> = 底层机制<br>
+      <b>runOnUiThread</b> = Activity 简便方法<br>
+      <b>View.post</b> = 更简单，View 自带<br>
+      <b>AsyncTask</b> = 已弃用<br>
+      <b>LiveData</b> = 自动感知生命周期<br>
+      <b>RxJava/Kotlin 协程</b> = 响应式/结构化并发
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>方法</th><th>原理</th><th>优点</th><th>缺点</th></tr>
+        <tr><td>Handler</td><td>Looper + MessageQueue</td><td>底层灵活可控</td><td>代码较复杂</td></tr>
+        <tr><td>Activity.runOnUiThread()</td><td>封装 Handler</td><td>一行代码</td><td>需 Activity 引用</td></tr>
+        <tr><td>View.post()</td><td>View 内部 Handler</td><td>不需 Looper</td><td>需 View 引用</td></tr>
+        <tr><td>LiveData.postValue()</td><td>Handler 分发</td><td>生命周期感知</td><td>限 Jetpack</td></tr>
+        <tr><td>RxJava observeOn(AndroidSchedulers.mainThread())</td><td>Handler 调度</td><td>链式调用</td><td>学习曲线陡</td></tr>
+        <tr><td>Kotlin 协程 withContext(Dispatchers.Main)</td><td>协程调度器</td><td>同步写法异步</td><td>需 Kotlin</td></tr>
+      </table>
+    </div>
+    <div class="code-block"><span class="comment">// 1. Handler</span>
+<span class="type">Handler</span> handler = <span class="keyword">new</span> <span class="type">Handler</span>(Looper.getMainLooper());
+handler.post(() -> textView.setText(result));
+
+<span class="comment">// 2. runOnUiThread</span>
+runOnUiThread(() -> textView.setText(result));
+
+<span class="comment">// 3. View.post</span>
+textView.post(() -> textView.setText(result));
+
+<span class="comment">// 4. LiveData</span>
+viewModel.data.observe(<span class="keyword">this</span>, data -> textView.setText(data));
+
+<span class="comment">// 5. RxJava</span>
+Observable.fromCallable(() -> doHeavyWork())
+    .subscribeOn(Schedulers.io())
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(result -> textView.setText(result));</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">Handler 是最底层机制；runOnUiThread 和 View.post 都是 Handler 的封装；LiveData 是 Jetpack 提倡的响应式方案；RxJava 通过链式调用优雅切换线程调度器。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：View.post 的原理？为什么能拿到 View 宽高？</b><span class="followup-answer">View.post 把 Runnable 加入到 View 关联的 Handler 消息队列。View 的 Handler 在 ViewRootImpl 创建时初始化，此时 View 已 layout 完成。而 onCreate 中直接 getWidth 为 0 是因为还未布局。所以 View.post 的 Runnable 执行时已有宽高。</span></div>
+      <div class="followup-item"><b>问：协程为什么比 Handler 更适合？</b><span class="followup-answer">协程用同步写法写异步代码，没有回调嵌套。withContext(Dispatchers.Main) 直接在协程体内切回主线程，像单线程一样顺序执行，且自动支持取消和结构化并发。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q6">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q6',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q7 ==================== -->
+<div class="qa-block expanded" data-q="Q7">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q7</span>
+    <span class="qa-question">Context 有哪几种，区别是</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q7')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q7')">&#9873;</button>
+      <button onclick="toggleNote('Q7')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Context</span><br>
+      <b>Context</b> = 应用的上下文环境，全功能入口。通过它可以访问资源、启动 Activity、获取系统服务。<br>
+      <b>Activity Context</b> = 和 Activity 生命周期绑定，Dialog 和 Toast 必须用它。<br>
+      <b>Application Context</b> = 和应用进程绑定，生命周期和应用一样长，适合全局单例。<br>
+      <b>Service Context</b> 和 <b>BroadcastReceiver Context</b> 各有范围。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>类型</th><th>生命周期</th><th>显示 Dialog</th><th>启动 Activity</th><th>加载布局</th></tr>
+        <tr><td>Application</td><td>进程存活期间</td><td>否</td><td>需 NEW_TASK</td><td>否（缺主题）</td></tr>
+        <tr><td>Activity</td><td>创建到销毁</td><td>是</td><td>是（标准模式）</td><td>是</td></tr>
+        <tr><td>Service</td><td>创建到销毁</td><td>否</td><td>需 NEW_TASK</td><td>否</td></tr>
+        <tr><td>BroadcastReceiver</td><td>onReceive 期间</td><td>否</td><td>需 NEW_TASK</td><td>否</td></tr>
+      </table>
+    </div>
+    <div class="code-block"><span class="comment">// ===== 不同 Context 使用场景 =====</span>
+<span class="comment">// 1. Activity Context（适合作 UI 操作）</span>
+<span class="type">AlertDialog</span> dialog = <span class="keyword">new</span> <span class="type">AlertDialog</span>.Builder(<span class="keyword">this</span>).create();
+
+<span class="comment">// 2. Application Context（适合全局单例）</span>
+<span class="type">Context</span> appContext = getApplicationContext();
+<span class="type">MySingleton</span>.getInstance(appContext).doSomething();
+
+<span class="comment">// 3. 从非 Activity Context 启动 Activity</span>
+<span class="type">Intent</span> intent = <span class="keyword">new</span> <span class="type">Intent</span>(appContext, TargetActivity.class);
+intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);   <span class="comment">// 必须！</span>
+appContext.startActivity(intent);
+
+<span class="comment">// ===== 单例用 Application Context 防泄漏 =====</span>
+<span class="keyword">private</span> MySingleton(<span class="type">Context</span> ctx) {
+    <span class="keyword">this</span>.context = ctx.getApplicationContext();  <span class="comment">// 不持有 Activity</span>
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">AlertDialog.Builder 必须用 Activity Context（需要 token 和主题）。全局单例必须用 Application Context 避免阻止 Activity 回收。从非 Activity Context 启动 Activity 必须加 FLAG_ACTIVITY_NEW_TASK。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：为什么 Dialog 不能用 Application Context？</b><span class="followup-answer">Dialog 需要 window token 来附着窗口，token 由 WindowManager 分配与 Activity 绑定。Application Context 没有 window token，会报 BadTokenException。</span></div>
+      <div class="followup-item"><b>问：Context 数量怎么算？</b><span class="followup-answer">Context 数量 = Activity 个数 + Service 个数 + Application 个数（1 个）。每个 Activity 和 Service 对应一个 ContextImpl 实例。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q7">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q7',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q8 ==================== -->
+<div class="qa-block expanded" data-q="Q8">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q8</span>
+    <span class="qa-question">RecyclerView 是什么，原理是</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q8')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q8')">&#9873;</button>
+      <button onclick="toggleNote('Q8')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 RecyclerView</span><br>
+      <b>RecyclerView</b> = 高效展示大量列表数据的组件。核心思想是回收复用：屏幕上可见的 item 有限，上下滑动时将划出屏幕的 View 回收并重新绑定数据。<br>
+      <b>Adapter</b> = 数据到 View 的转换器<br>
+      <b>ViewHolder</b> = 缓存 View 的容器，避免重复 findViewById<br>
+      <b>LayoutManager</b> = 决定排列方式（纵向、横向、网格）<br>
+      <b>ItemDecoration</b> = 装饰器（分割线、间距）
+    </div>
+    <div class="tech-box">
+      <span class="t-title">专业解释</span><br>
+      回收复用的三层缓存：<br>
+      1. <b>AttachedScrap</b>：屏幕可见范围内的 ViewHolder，紧邻复用<br>
+      2. <b>Cache</b>：最近移出屏幕的（默认 2 个），数据有效无需重新绑定<br>
+      3. <b>RecycledViewPool</b>：超出 Cache 的放入池中，需重新 onBind
+    </div>
+    <div class="diagram">RecyclerView 回收复用：
+
+  屏幕可见区域
+  +-------------------------+
+  |  Item 0   <- 滑动上去  |  -> 移出屏幕 -> 回收池
+  |  Item 1                 |
+  |  Item 2   <- 现在位置   |
+  |  (空白)   <- 需要显示   |  -> 从回收池取 ViewHolder -> onBind
+  +-------------------------+
+
+  缓存层级：
+  +---------------+
+  | AttachedScrap |  <- 最优先，attach 状态直接复用
+  +---------------+
+  | Cache (2个)   |  <- 刚移出，数据仍有效，无需重新绑定
+  +---------------+
+  | 回收池 (池)   |  <- 默认 5 个同类型 ViewHolder，必须重新 onBind
+  +---------------+</div>
+    <div class="code-block"><span class="comment">// ===== ViewHolder =====</span>
+<span class="keyword">public class</span> <span class="type">MyViewHolder</span> <span class="keyword">extends</span> <span class="type">RecyclerView.ViewHolder</span> {
+    <span class="type">TextView</span> tvName;
+    <span class="keyword">public</span> MyViewHolder(@NonNull <span class="type">View</span> itemView) {
+        <span class="keyword">super</span>(itemView);
+        tvName = itemView.findViewById(R.id.tvName);  <span class="comment">// 只一次 findViewById</span>
+    }
+}
+
+<span class="comment">// ===== Adapter =====</span>
+<span class="keyword">public class</span> <span class="type">MyAdapter</span> <span class="keyword">extends</span> <span class="type">RecyclerView.Adapter</span>&lt;<span class="type">MyViewHolder</span>&gt; {
+    <span class="keyword">private final</span> <span class="type">List</span>&lt;<span class="type">User</span>&gt; data;
+
+    @Override
+    <span class="keyword">public</span> <span class="type">MyViewHolder</span> onCreateViewHolder(@NonNull <span class="type">ViewGroup</span> parent, <span class="keyword">int</span> viewType) {
+        <span class="type">View</span> v = LayoutInflater.from(parent.getContext())
+            .inflate(R.layout.item_user, parent, <span class="keyword">false</span>);
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="type">MyViewHolder</span>(v);
+    }
+
+    @Override
+    <span class="keyword">public void</span> onBindViewHolder(@NonNull <span class="type">MyViewHolder</span> h, <span class="keyword">int</span> pos) {
+        h.tvName.setText(data.get(pos).name);         <span class="comment">// 绑定数据</span>
+    }
+
+    @Override <span class="keyword">public int</span> getItemCount() { <span class="keyword">return</span> data.size(); }
+}
+
+<span class="comment">// ===== 使用 =====</span>
+recyclerView.setLayoutManager(<span class="keyword">new</span> <span class="type">LinearLayoutManager</span>(<span class="keyword">this</span>));
+recyclerView.setAdapter(<span class="keyword">new</span> <span class="type">MyAdapter</span>(dataList));</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MyViewHolder 在构造函数中一次性 findViewById，避免每次绑定数据都查找。MyAdapter 三个核心方法：onCreateViewHolder 创建 ViewHolder，onBindViewHolder 绑定数据，getItemCount 返回数据总量。最后设置 LayoutManager 和 Adapter。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：RecyclerView 怎么优化性能？</b><span class="followup-answer">1) setHasFixedSize(true) 2) onBindViewHolder 不做耗时操作 3) DiffUtil 局部刷新 4) 图片用 Glide 复用 5) Prefetch 预取下一帧 item。</span></div>
+      <div class="followup-item"><b>问：RecyclerView 和 ListView 的区别？</b><span class="followup-answer">1) RecyclerView 强制 ViewHolder 模式 2) LayoutManager 灵活布局 3) ItemAnimator 管理动画 4) 支持局部刷新 5) 缓存层级更精细。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q8">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q8',this.value)"></textarea>
+  </div>
+</div>
+<!-- ==================== Q9 ==================== -->
+<div class="qa-block expanded" data-q="Q9">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q9</span>
+    <span class="qa-question">Android 屏幕适配是怎么实现的</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q9')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q9')">&#9873;</button>
+      <button onclick="toggleNote('Q9')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解屏幕适配</span><br>
+      Android 设备屏幕尺寸差异巨大。适配目标：同一布局在各种屏幕上都正常显示。<br>
+      <b>dp（密度无关像素）</b> = 1dp 在不同密度设备上物理尺寸大致相同。<br>
+      <b>sp（缩放无关像素）</b> = 类似 dp，但随用户字体设置变化，用于文字。<br>
+      <b>布局限定符</b> = 对不同尺寸屏幕提供不同布局文件。<br>
+      <b>ConstraintLayout</b> = 用约束关系描述布局，天然适配。
+    </div>
+    <div class="diagram">dp / px 换算：
+
+  ldpi (0.75x)  : 1dp = 0.75px
+  mdpi (1x)     : 1dp = 1.0px   <- 基准
+  hdpi (1.5x)   : 1dp = 1.5px
+  xhdpi (2x)    : 1dp = 2.0px
+  xxhdpi (3x)   : 1dp = 3.0px
+  xxxhdpi (4x)  : 1dp = 4.0px
+
+  公式：px = dp * (dpi / 160)</div>
+    <div class="code-block"><span class="comment">// ===== 今日头条适配方案核心 =====</span>
+<span class="keyword">private static void</span> setDensity(<span class="type">Context</span> ctx, <span class="type">Application</span> app) {
+    <span class="type">DisplayMetrics</span> dm = app.getResources().getDisplayMetrics();
+
+    <span class="keyword">final float</span> targetDp = 360f;                       <span class="comment">// 设计稿宽度 360dp</span>
+    <span class="keyword">float</span> targetDensity = dm.widthPixels / targetDp;     <span class="comment">// 新 density</span>
+
+    dm.density = targetDensity;
+    dm.scaledDensity = targetDensity;
+    dm.densityDpi = (<span class="keyword">int</span>) (targetDensity * 160);
+
+    <span class="comment">// 同步更新 Activity 的 DisplayMetrics</span>
+    <span class="type">DisplayMetrics</span> actDm = ctx.getResources().getDisplayMetrics();
+    actDm.density = targetDensity;
+    actDm.scaledDensity = targetDensity;
+    actDm.densityDpi = dm.densityDpi;
+}
+
+<span class="comment">// ===== 使用最小宽度限定符 =====</span>
+<span class="comment">// res/values/dimens.xml</span>
+&lt;dimen name=<span class="string">"margin_normal"</span>&gt;16dp&lt;/dimen&gt;
+
+<span class="comment">// res/values-sw360dp/dimens.xml（手机窄屏）</span>
+&lt;dimen name=<span class="string">"margin_normal"</span>&gt;12dp&lt;/dimen&gt;
+
+<span class="comment">// res/values-sw600dp/dimens.xml（平板）</span>
+&lt;dimen name=<span class="string">"margin_normal"</span>&gt;24dp&lt;/dimen&gt;</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">今日头条方案：修改 density 值，让屏幕宽度始终等于 360dp。density = 屏幕宽度 px / 360，这样 360dp 布局在所有设备上都是满屏宽。dimens 方式为不同最小宽度的设备提供不同 values-swXXXdp 文件夹。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：今日头条适配方案有什么缺点？</b><span class="followup-answer">1) 全局修改 density 可能影响第三方库显示 2) Activity 跳转时可能 density 不一致 3) 分屏场景需重新计算。现在官方推荐 sdp/ssp 库或 WindowSizeClass 做响应式布局。</span></div>
+      <div class="followup-item"><b>问：ConstraintLayout 怎么帮助适配？</b><span class="followup-answer">match_constraint(0dp) + layout_constraintWidth_percent="0.5" 实现百分比宽度。Chain 做均匀分布。Guideline/Barrier 做辅助对齐。一套布局自动适配。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q9">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q9',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q10 ==================== -->
+<div class="qa-block expanded" data-q="Q10">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q10</span>
+    <span class="qa-question">动画实现过么，怎么做的</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q10')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q10')">&#9873;</button>
+      <button onclick="toggleNote('Q10')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Android 动画</span><br>
+      <b>View Animation（补间动画）</b> = 平移、旋转、缩放、透明度。简单但只改变绘制位置，不改变点击区域。<br>
+      <b>Property Animation（属性动画）</b> = 真正改变对象的属性值。不仅位置变了，点击区域也变了。<br>
+      <b>帧动画</b> = 一帧一帧换图片。<br>
+      现代方案：<b>MotionLayout</b> 处理复杂交互动画。
+    </div>
+    <div class="code-block"><span class="comment">// ===== 属性动画 ObjectAnimator =====</span>
+<span class="comment">// 平移 200px</span>
+ObjectAnimator.ofFloat(view, <span class="string">"translationX"</span>, 0f, 200f)
+    .setDuration(500).start();
+
+<span class="comment">// 组合动画：同时缩放 + 旋转</span>
+AnimatorSet set = <span class="keyword">new</span> AnimatorSet();
+set.playTogether(
+    ObjectAnimator.ofFloat(view, <span class="string">"scaleX"</span>, 1f, 1.5f),
+    ObjectAnimator.ofFloat(view, <span class="string">"scaleY"</span>, 1f, 1.5f),
+    ObjectAnimator.ofFloat(view, <span class="string">"rotation"</span>, 0f, 360f)
+);
+set.setDuration(800).start();
+
+<span class="comment">// ===== ValueAnimator 自定义变化 =====</span>
+ValueAnimator animator = ValueAnimator.ofInt(0, 255);
+animator.addUpdateListener(animation -> {
+    <span class="keyword">int</span> value = (<span class="keyword">int</span>) animation.getAnimatedValue();
+    textView.setTextColor(Color.argb(value, 0, 0, 0));
+});
+animator.setDuration(1000).start();</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">ObjectAnimator.ofFloat 第一个参数是目标对象，第二个是属性名（必须有对应 setter），后面是起始/结束值。AnimatorSet.playTogether 让多个动画同时执行。ValueAnimator 只生成变化的值，通过 addUpdateListener 手动应用。</span>
+    </div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MVVM 将登录逻辑全部放到 LoginViewModel 中，Activity 只调用 viewModel.login() 并观察 loginResult。ViewModel 通过 LiveData.setValue() 通知 Activity，Activity 自动更新 UI。职责分离，ViewModel 可独立单元测试。</span>
+    </div>
+    <div class="code-block">// ===== MVP 风格：Presenter 通过接口解耦 View =====
+<span class="comment">// ----- ILoginView 接口（定义 View 需要实现的行为） -----</span>
+<span class="keyword">public interface</span> <span class="type">ILoginView</span> {
+    <span class="keyword">void</span> showLoading();                  <span class="comment">// 显示加载中</span>
+    <span class="keyword">void</span> hideLoading();                  <span class="comment">// 隐藏加载</span>
+    <span class="keyword">void</span> onLoginSuccess();                <span class="comment">// 登录成功回调</span>
+    <span class="keyword">void</span> onLoginFailed(String msg);       <span class="comment">// 登录失败回调</span>
+}
+
+<span class="comment">// ----- LoginPresenter（负责逻辑编排，不关心 View 的具体实现）-----</span>
+<span class="keyword">public class</span> <span class="type">LoginPresenter</span> {
+    <span class="keyword">private final</span> ILoginView view;          <span class="comment">// 持有 View 接口引用（而非具体 Activity）</span>
+    <span class="keyword">private final</span> LoginModel model;
+
+    <span class="keyword">public</span> LoginPresenter(ILoginView view) {
+        <span class="keyword">this</span>.view = view;
+        <span class="keyword">this</span>.model = <span class="keyword">new</span> LoginModel();
+    }
+
+    <span class="keyword">public void</span> login(String user, String pass) {
+        view.showLoading();                              <span class="comment">// 通过接口通知 View</span>
+        <span class="keyword">new</span> Thread(() -> {
+            <span class="type">boolean</span> ok = model.login(user, pass);
+            <span class="keyword">new</span> Handler(Looper.getMainLooper()).post(() -> {
+                <span class="keyword">if</span> (ok) view.onLoginSuccess();
+                <span class="keyword">else</span> view.onLoginFailed(<span class="string">"用户名或密码错误"</span>);
+                view.hideLoading();
+            });
+        }).start();
+    }
+}
+
+<span class="comment">// ----- LoginActivity 实现 ILoginView 接口 -----</span>
+<span class="keyword">public class</span> <span class="type">LoginActivity</span> <span class="keyword">extends</span> <span class="type">AppCompatActivity</span> <span class="keyword">implements</span> <span class="type">ILoginView</span> {
+    <span class="keyword">private</span> LoginPresenter presenter;
+
+    @Override
+    <span class="keyword">protected void</span> onCreate(Bundle b) {
+        <span class="keyword">super</span>.onCreate(b);
+        setContentView(R.layout.activity_login);
+        presenter = <span class="keyword">new</span> LoginPresenter(<span class="keyword">this</span>);       <span class="comment">// 将 Activity 自身作为 View 传入</span>
+        findViewById(R.id.btnLogin).setOnClickListener(v -> {
+            presenter.login(etUser.getText().toString(), etPass.getText().toString());
+        });
+    }
+
+    @Override <span class="keyword">public void</span> showLoading() { progressBar.setVisibility(View.VISIBLE); }
+    @Override <span class="keyword">public void</span> hideLoading() { progressBar.setVisibility(View.GONE); }
+    @Override <span class="keyword">public void</span> onLoginSuccess() { Toast.makeText(<span class="keyword">this</span>, <span class="string">"登录成功"</span>, 0).show(); }
+    @Override <span class="keyword">public void</span> onLoginFailed(String msg) { Toast.makeText(<span class="keyword">this</span>, msg, 0).show(); }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">MVP 定义 ILoginView 接口，Activity 实现此接口作为 View 层。Presenter 通过接口回调控制 View，不持有具体 Activity 引用（只持有接口）。但每个页面都需要定义 IView 接口，导致接口膨胀。且 Presenter 不受 Activity 生命周期管理，配置变更后需重新绑定新的 View 实例。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：属性动画每帧怎么触发？</b><span class="followup-answer">使用 Choreographer 注册 FrameCallback，每 vsync 信号（16ms）回调时计算当前进度更新属性值。默认 60fps，掉帧会卡顿。</span></div>
+      <div class="followup-item"><b>问：MotionLayout 优势？</b><span class="followup-answer">用 XML 描述动画（MotionScene），支持过渡、关键帧、手势拖拽、滑动联动，性能优于代码 AnimatorSet。适用折叠标题、拖拽卡片等复杂交互。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q10">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q10',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q11 ==================== -->
+<div class="qa-block expanded" data-q="Q11">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q11</span>
+    <span class="qa-question">WebView 原理 / SafeWebView 区别 / 加载外部 H5</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q11')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q11')">&#9873;</button>
+      <button onclick="toggleNote('Q11')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 WebView</span><br>
+      <b>WebView</b> = Android 里的内置浏览器控件，与 Chrome 同内核（Chromium）。可以展示网页。<br>
+      <b>SafeWebView</b> = 安全加固版 WebView，主要解决 JavaScript 注入攻击、不安全的 HTTPS、文件跨域等漏洞。<br>
+      <b>加载外部 H5</b> = loadUrl(url) 加载远程网页。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>对比项</th><th>WebView</th><th>SafeWebView</th></tr>
+        <tr><td>File 协议</td><td>默认允许 file://</td><td>禁止 file://</td></tr>
+        <tr><td>JS 接口</td><td>@JavascriptInterface</td><td>加强校验移除危险接口</td></tr>
+        <tr><td>SSL 处理</td><td>需手动配置</td><td>默认拒绝不安全证书</td></tr>
+        <tr><td>URL 拦截</td><td>需手动实现</td><td>内置白名单</td></tr>
+      </table>
+    </div>
+    <div class="code-block"><span class="comment">// ===== WebView 基本用法 =====</span>
+WebView webView = findViewById(R.id.webView);
+WebSettings settings = webView.getSettings();
+settings.setJavaScriptEnabled(<span class="keyword">true</span>);           <span class="comment">// 启用 JS</span>
+
+webView.loadUrl(<span class="string">"https://www.example.com/page"</span>);   <span class="comment">// 加载外部 H5</span>
+
+<span class="comment">// 加载本地 assets HTML</span>
+webView.loadUrl(<span class="string">"file:///android_asset/index.html"</span>);
+
+<span class="comment">// ===== WebView 安全配置 =====</span>
+webView.setWebViewClient(<span class="keyword">new</span> <span class="type">WebViewClient</span>() {
+    @Override
+    <span class="keyword">public void</span> onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
+        h.cancel();  <span class="comment">// 阻止不安全请求</span>
+    }
+    @Override
+    <span class="keyword">public boolean</span> shouldOverrideUrlLoading(WebView v, <span class="type">String</span> url) {
+        <span class="keyword">return</span> !url.startsWith(<span class="string">"https://trusted.com"</span>);  <span class="comment">// 只放行白名单</span>
+    }
+});
+
+<span class="comment">// ===== JS 与 Android 交互 =====</span>
+webView.addJavascriptInterface(<span class="keyword">new</span> <span class="type">Object</span>() {
+    @JavascriptInterface
+    <span class="keyword">public void</span> share(<span class="type">String</span> title, <span class="type">String</span> url) {
+        <span class="comment">// H5 调 window.Android.share(title, url)</span>
+    }
+}, <span class="string">"Android"</span>);</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">WebView 三步：启用 JS、设置 WebViewClient、loadUrl。安全方面：onReceivedSslError 中 cancel() 阻止不安全的 HTTPS；shouldOverrideUrlLoading 做白名单校验。addJavascriptInterface 注入对象让 H5 调 Native 方法。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：WebView 内存泄漏怎么处理？</b><span class="followup-answer">1) 代码创建 WebView 传入 Application Context 2) onDestroy 调 webView.destroy() 3) 从父容器移除 4) 7.0+ 可调 WebView.onPause()/onResume()。</span></div>
+      <div class="followup-item"><b>问：H5 离线包方案？</b><span class="followup-answer">H5 资源打包下载到本地，shouldInterceptRequest() 拦截请求返回本地 InputStream。可提升首屏加载速度和弱网体验。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q11">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q11',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q12 ==================== -->
+<div class="qa-block expanded" data-q="Q12">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q12</span>
+    <span class="qa-question">SharedPreferences 是什么，怎么用</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q12')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q12')">&#9873;</button>
+      <button onclick="toggleNote('Q12')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 SharedPreferences</span><br>
+      <b>SharedPreferences</b> = Android 轻量级键值对存储，数据保存为 XML 文件。适合保存用户偏好设置、登录标记。<br>
+      存的位置：<span class="inline-code">/data/data/包名/shared_prefs/xxx.xml</span><br>
+      支持类型：boolean、int、float、long、String、Set&lt;String&gt;
+    </div>
+    <div class="code-block"><span class="comment">// ===== SharedPreferences 用法 =====</span>
+<span class="comment">// 获取实例</span>
+SharedPreferences sp = getSharedPreferences(<span class="string">"config"</span>, Context.MODE_PRIVATE);
+
+<span class="comment">// 写数据</span>
+sp.edit()
+    .putString(<span class="string">"username"</span>, <span class="string">"张三"</span>)
+    .putInt(<span class="string">"age"</span>, 25)
+    .putBoolean(<span class="string">"isLogin"</span>, <span class="keyword">true</span>)
+    .apply();                                    <span class="comment">// 异步提交，推荐</span>
+
+<span class="comment">// 读数据</span>
+<span class="type">String</span> name = sp.getString(<span class="string">"username"</span>, <span class="string">"默认值"</span>);  <span class="comment">// 第二个参数是默认值</span>
+<span class="keyword">int</span> age = sp.getInt(<span class="string">"age"</span>, 0);
+
+<span class="comment">// 删除</span>
+sp.edit().remove(<span class="string">"age"</span>).apply();
+
+<span class="comment">// 清除</span>
+sp.edit().clear().apply();</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">getSharedPreferences 第一个参数是文件名。写入通过 edit() 获取 Editor，链式调用 putXXX，最后 apply() 异步提交。读取直接 getXXX 方法，默认值在 key 不存在时返回。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：apply() 和 commit() 区别？</b><span class="followup-answer">commit() 同步写入阻塞线程返回 boolean；apply() 立即写入内存 HashMap 后返回，异步写磁盘。推荐 apply()。apply() 在 Activity onStop 前会同步等待保证数据落盘。</span></div>
+      <div class="followup-item"><b>问：SharedPreferences 的坑？</b><span class="followup-answer">1) 全量加载到内存 2) 跨进程不安全 3) 不支持复杂类型 4) 不支持事务。Jetpack DataStore 是官方替代方案。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q12">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q12',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q13 ==================== -->
+<div class="qa-block expanded" data-q="Q13">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q13</span>
+    <span class="qa-question">Room 是什么，用过么</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q13')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q13')">&#9873;</button>
+      <button onclick="toggleNote('Q13')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Room</span><br>
+      <b>Room</b> = Android 官方 ORM 框架，基于 SQLite。用注解定义，编译时生成代码，不用手写 SQLiteOpenHelper。<br>
+      三个核心：<br>
+      <b>Entity</b> = 表结构<br>
+      <b>DAO</b> = 数据库操作接口<br>
+      <b>Database</b> = 数据库实例（单例）
+    </div>
+    <div class="code-block"><span class="comment">// 1. Entity</span>
+@Entity(tableName = <span class="string">"users"</span>)
+<span class="keyword">public class</span> <span class="type">User</span> {
+    @PrimaryKey(autoGenerate = <span class="keyword">true</span>) <span class="keyword">public</span> <span class="type">int</span> id;
+    @ColumnInfo(name = <span class="string">"full_name"</span>) <span class="keyword">public</span> <span class="type">String</span> fullName;
+    <span class="keyword">public</span> <span class="type">int</span> age;
+}
+
+<span class="comment">// 2. DAO</span>
+@Dao
+<span class="keyword">public interface</span> <span class="type">UserDao</span> {
+    @Insert <span class="type">long</span> insert(User user);
+    @Query(<span class="string">"SELECT * FROM users WHERE age &gt; :minAge"</span>) <span class="type">List</span>&lt;User&gt; getUsersOlderThan(<span class="keyword">int</span> minAge);
+    @Query(<span class="string">"SELECT * FROM users ORDER BY id DESC"</span>) LiveData&lt;<span class="type">List</span>&lt;User&gt;&gt; getAllUsers();
+    @Update <span class="keyword">int</span> update(User user);
+    @Delete <span class="keyword">int</span> delete(User user);
+}
+
+<span class="comment">// 3. Database</span>
+@Database(entities = {User.class}, version = 1)
+<span class="keyword">public abstract class</span> <span class="type">AppDatabase</span> <span class="keyword">extends</span> <span class="type">RoomDatabase</span> {
+    <span class="keyword">public abstract</span> UserDao userDao();
+
+    <span class="keyword">private static</span> AppDatabase instance;
+    <span class="keyword">public static</span> <span class="type">AppDatabase</span> getInstance(Context ctx) {
+        <span class="keyword">if</span> (instance == <span class="keyword">null</span>) {
+            instance = Room.databaseBuilder(ctx.getApplicationContext(),
+                    AppDatabase.class, <span class="string">"app_database"</span>)
+                .addMigrations(MIGRATION_1_2)
+                .build();
+        }
+        <span class="keyword">return</span> instance;
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">User 用 @Entity 映射为表。UserDao 接口定义 CRUD，@Query 写 SQL 用 :paramName 绑定参数。AppDatabase 继承 RoomDatabase，编译时自动生成实现。返回 LiveData 时 Room 内部维护 observer，数据变化时自动通知 UI。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Room 数据库迁移怎么做？</b><span class="followup-answer">定义 Migration 类，指定 startVersion 和 endVersion，在 migrate() 中写 ALTER TABLE SQL。通过 addMigrations() 注册。未提供迁移时 version 增加会抛异常或清库（fallbackToDestructiveMigration）。</span></div>
+      <div class="followup-item"><b>问：Room 为什么强制不能在主线程操作？</b><span class="followup-answer">避免主线程 IO 导致 ANR。可通过 allowMainThreadQueries() 关闭但强烈不推荐。正确做法配合协程或 ExecutorService。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q13">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q13',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q14 ==================== -->
+<div class="qa-block expanded" data-q="Q14">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q14</span>
+    <span class="qa-question">Android 内部存储和外部存储的区别</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q14')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q14')">&#9873;</button>
+      <button onclick="toggleNote('Q14')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解内部 vs 外部存储</span><br>
+      <b>内部存储</b> = App 私有空间，其他 App 不能访问，卸载自动删除。存配置、数据库等用户不可见数据。<br>
+      <b>外部存储</b> = SD 卡或共享空间。存照片、下载文件等用户可见数据。<br>
+      简单说：内部是 App 私有抽屉，外部是公共仓库。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>对比项</th><th>内部存储</th><th>外部存储（公有）</th><th>外部存储（App 私有）</th></tr>
+        <tr><td>路径</td><td>/data/data/包名/</td><td>/storage/emulated/0/DCIM/等</td><td>Android/data/包名/</td></tr>
+        <tr><td>获取方式</td><td>getFilesDir()</td><td>MediaStore / SAF</td><td>getExternalFilesDir()</td></tr>
+        <tr><td>权限</td><td>不需要</td><td>Android 10+ 需 READ_MEDIA_*</td><td>不需要</td></tr>
+        <tr><td>卸载</td><td>删除</td><td>不删除</td><td>Android 10+ 删除</td></tr>
+        <tr><td>典型用途</td><td>SP、数据库</td><td>照片、下载文件</td><td>图片缓存、日志</td></tr>
+      </table>
+    </div>
+    <div class="code-block"><span class="comment">// ===== 内部存储 =====</span>
+<span class="type">File</span> filesDir = getFilesDir();              <span class="comment">// /data/data/包名/files/</span>
+<span class="type">File</span> cacheDir = getCacheDir();              <span class="comment">// 系统可能自动清理</span>
+
+<span class="comment">// 写文件</span>
+try (<span class="type">FileOutputStream</span> fos = openFileOutput(<span class="string">"myfile.txt"</span>, Context.MODE_PRIVATE)) {
+    fos.write(data.getBytes());
+}
+
+<span class="comment">// ===== 外部存储 =====</span>
+<span class="type">File</span> extFilesDir = getExternalFilesDir(<span class="keyword">null</span>);   <span class="comment">// Android/data/包名/files/</span>
+<span class="type">File</span> extPicsDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+
+<span class="comment">// Android 10+ 保存到相册用 MediaStore</span>
+ContentValues values = <span class="keyword">new</span> ContentValues();
+values.put(MediaStore.Images.Media.DISPLAY_NAME, <span class="string">"photo.jpg"</span>);
+values.put(MediaStore.Images.Media.MIME_TYPE, <span class="string">"image/jpeg"</span>);
+Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">内部存储通过 getFilesDir() 获取私有目录，openFileOutput 直接写。外部存储通过 getExternalFilesDir() 获取 App 私有外部目录，Android 10+ 将图片保存到相册需用 MediaStore API 保证其他 App 可见。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Android 10 分区存储是什么？</b><span class="followup-answer">Scoped Storage：App 不能随意访问外部存储根目录，只能通过 MediaStore 访问共享媒体文件，或通过 SAF（Storage Access Framework）访问其他文件。自己的 Android/data/ 目录仍可直接访问。</span></div>
+      <div class="followup-item"><b>问：getCacheDir() 和 getExternalCacheDir() 区别？</b><span class="followup-answer">getCacheDir() 内部存储缓存，空间紧张时系统可能自动清理。getExternalCacheDir() 外部存储缓存，系统也可能清理。都存临时文件。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q14">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q14',this.value)"></textarea>
+  </div>
+</div>
+<!-- ==================== Q15 ==================== -->
+<div class="qa-block expanded" data-q="Q15">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q15</span>
+    <span class="qa-question">怎么解多个分支的代码冲突</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q15')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q15')">&#9873;</button>
+      <button onclick="toggleNote('Q15')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解代码冲突</span><br>
+      多人协作时，两个人修改了同一个文件的同一区域，git 不知道谁对，于是标记为冲突，需要手动解决。<br>
+      常见冲突类型：<br>
+      <b>内容冲突</b> = 两人修改了同一行<br>
+      <b>文件冲突</b> = 一人删除文件，另一人修改了它<br>
+      <b>合并冲突</b> = merge/rebase 时发生
+    </div>
+    <div class="tech-box">
+      <span class="t-title">解决冲突流程</span><br>
+      1. git merge 时提示冲突 &rarr; 使用 <span class="inline-code">git status</span> 查看冲突文件<br>
+      2. 打开冲突文件，看到 &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD 和 ======= 和 &gt;&gt;&gt;&gt;&gt;&gt;&gt; branch 标记<br>
+      3. 手动编辑保留正确的代码（删除冲突标记）<br>
+      4. git add 标记为已解决 &rarr; git commit 完成合并
+    </div>
+    <div class="code-block"><span class="comment">// 冲突文件示例（java 代码冲突）</span>
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+<span class="keyword">private int</span> maxCount = 100;          <span class="comment">// 当前分支的值</span>
+=======
+<span class="keyword">private int</span> maxCount = 200;          <span class="comment">// 要合并分支的值</span>
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/new-feature
+
+<span class="comment">// 解决后：保留正确值，删除标记</span>
+<span class="keyword">private int</span> maxCount = 200;</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD 到 ======= 之间是你当前分支的代码，======= 到 &gt;&gt;&gt;&gt;&gt;&gt;&gt; 是目标分支的代码。解决后删除 &lt;&lt;&lt;&lt;&lt;&lt;&lt;、=======、&gt;&gt;&gt;&gt;&gt;&gt;&gt; 三行标记，保留正确的代码。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：怎么预防冲突？</b><span class="followup-answer">1) 频繁 pull 保持代码最新 2) 拆小任务，减少大面积改动 3) 模块化设计减少多人改同一文件 4) 使用 .gitattributes 统一换行符 5) 善用 rebase 而非 merge 减少交叉合并。</span></div>
+      <div class="followup-item"><b>问：git merge 和 git rebase 区别？遇到冲突处理有何不同？</b><span class="followup-answer">merge 保留分支历史（有 merge commit），rebase 将你的提交在目标分支上重放（线性历史）。merge 冲突只处理一次，rebase 每个提交都可能触发冲突，需要逐个解决。rebase 冲突用 git rebase --continue，不想处理用 --abort。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q15">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q15',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q16 ==================== -->
+<div class="qa-block expanded" data-q="Q16">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q16</span>
+    <span class="qa-question">Android 主流的布局有哪些</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q16')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q16')">&#9873;</button>
+      <button onclick="toggleNote('Q16')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Android 布局</span><br>
+      布局是 ViewGroup 的子类，负责安排子 View 的位置。类似 CSS 中的 flexbox/grid。<br>
+      <b>ConstraintLayout</b> = 最推荐，用约束关系布局，几乎零嵌套。<br>
+      <b>LinearLayout</b> = 水平或垂直排列。<br>
+      <b>RelativeLayout</b> = 相对定位（已不推荐，用 ConstraintLayout 替代）。<br>
+      <b>FrameLayout</b> = 堆叠，后面的覆盖前面的。<br>
+      <b>GridLayout</b> = 网格排列。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>布局</th><th>特点</th><th>性能</th><th>推荐度</th></tr>
+        <tr><td>ConstraintLayout</td><td>约束关系，扁平化，零嵌套</td><td>高（一次性测量）</td><td>首选</td></tr>
+        <tr><td>LinearLayout</td><td>线性排列，支持 weight</td><td>中（嵌套多会卡）</td><td>简单场景</td></tr>
+        <tr><td>RelativeLayout</td><td>相对定位</td><td>低（两次测量）</td><td>已淘汰</td></tr>
+        <tr><td>FrameLayout</td><td>堆叠，常用于 Fragment 容器</td><td>高</td><td>容器场景</td></tr>
+        <tr><td>GridLayout</td><td>网格，类似 GridView</td><td>中</td><td>计算器/键盘</td></tr>
+      </table>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：为什么 ConstraintLayout 比 RelativeLayout 性能好？</b><span class="followup-answer">RelativeLayout 需要两次 onMeasure（先测完所有子 View 再根据相对关系重新计算），而 ConstraintLayout 用约束求解器一次测量完成。嵌套越多 RelativeLayout 越慢，ConstraintLayout 保持扁平。</span></div>
+      <div class="followup-item"><b>问：ConstraintLayout 常用属性？</b><span class="followup-answer">layout_constraintLeft_toLeftOf、layout_constraintTop_toBottomOf、layout_constraintWidth_percent、chain 做均匀分布、Guideline/Barrier 做辅助线、Group 批量控制可见性。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q16">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q16',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q17 ==================== -->
+<div class="qa-block expanded" data-q="Q17">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q17</span>
+    <span class="qa-question">OkHttp 是什么，如何封装网络请求</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q17')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q17')">&#9873;</button>
+      <button onclick="toggleNote('Q17')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 OkHttp</span><br>
+      <b>OkHttp</b> = Android 最流行的 HTTP 网络请求库。底层基于 Socket，支持 HTTP/2、连接池、缓存、拦截器链。<br>
+      相比 HttpURLConnection：更快、更稳定、支持更多功能。<br>
+      <b>关键角色</b>：<br>
+      <b>OkHttpClient</b> = 全局客户端，单例<br>
+      <b>Request</b> = 请求体<br>
+      <b>Call</b> = 一次请求的执行<br>
+      <b>Interceptor</b> = 拦截器链（日志、重试、Header 注入）<br>
+      <b>Response</b> = 响应体
+    </div>
+    <div class="code-block"><span class="comment">// ===== OkHttp 基本用法（同步） =====</span>
+OkHttpClient client = <span class="keyword">new</span> OkHttpClient.Builder()
+    .connectTimeout(10, TimeUnit.SECONDS)          <span class="comment">// 连接超时 10s</span>
+    .readTimeout(10, TimeUnit.SECONDS)
+    .addInterceptor(<span class="keyword">new</span> HttpLoggingInterceptor())   <span class="comment">// 日志拦截器</span>
+    .build();
+
+Request request = <span class="keyword">new</span> Request.Builder()
+    .url(<span class="string">"https://api.example.com/users"</span>)
+    .addHeader(<span class="string">"Authorization"</span>, <span class="string">"Bearer token123"</span>)  <span class="comment">// 添加请求头</span>
+    .build();
+
+<span class="comment">// 同步请求（需在子线程）</span>
+<span class="keyword">new</span> <span class="type">Thread</span>(() -> {
+    <span class="keyword">try</span> {
+        Response response = client.newCall(request).execute();  <span class="comment">// 同步执行</span>
+        <span class="type">String</span> body = response.body().string();
+    } <span class="keyword">catch</span> (IOException e) { e.printStackTrace(); }
+}).start();
+
+<span class="comment">// ===== 异步请求（推荐） =====</span>
+client.newCall(request).enqueue(<span class="keyword">new</span> <span class="type">Callback</span>() {
+    @Override
+    <span class="keyword">public void</span> onFailure(@NonNull Call call, @NonNull IOException e) {
+        <span class="comment">// 请求失败（网络异常等）</span>
+    }
+    @Override
+    <span class="keyword">public void</span> onResponse(@NonNull Call call, @NonNull Response res) {
+        <span class="keyword">if</span> (res.isSuccessful()) {
+            <span class="type">String</span> data = res.body().string();         <span class="comment">// 回调在子线程，不可直接更新 UI</span>
+        }
+    }
+});</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">OkHttpClient 用 Builder 模式配置超时和拦截器。Request 构建 URL 和 Header。同步请求 call.execute() 必须在子线程。异步请求 call.enqueue() 在 OkHttp 内部线程池执行，回调也在子线程，需要切换到主线程更新 UI。</span>
+    </div>
+    <div class="code-block"><span class="comment">// ===== Retrofit + OkHttp 封装 =====</span>
+<span class="comment">// 1. 定义 API 接口</span>
+<span class="keyword">public interface</span> <span class="type">UserApi</span> {
+    @GET(<span class="string">"users/{id}"</span>)
+    Call&lt;<span class="type">User</span>&gt; getUser(@Path(<span class="string">"id"</span>) <span class="keyword">int</span> userId);
+}
+
+<span class="comment">// 2. 创建 Retrofit 实例</span>
+Retrofit retrofit = <span class="keyword">new</span> Retrofit.Builder()
+    .baseUrl(<span class="string">"https://api.example.com/"</span>)
+    .client(okHttpClient)                                 <span class="comment">// 复用 OkHttpClient</span>
+    .addConverterFactory(GsonConverterFactory.create())   <span class="comment">// JSON 自动解析</span>
+    .build();
+
+UserApi api = retrofit.create(UserApi.class);
+
+<span class="comment">// 3. 发起请求（异步）</span>
+api.getUser(123).enqueue(<span class="keyword">new</span> Callback&lt;User&gt;() {
+    @Override <span class="keyword">public void</span> onResponse(Call&lt;User&gt; call, Response&lt;User&gt; res) {
+        <span class="type">User</span> user = res.body();  <span class="comment">// Gson 自动将 JSON 转为 User 对象</span>
+    }
+});</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">Retrofit 封装：接口上写 @GET/@POST 注解，传入相对路径和参数。Retrofit 自动拼接 baseUrl + 相对路径，用 OkHttp 发请求，用 GsonConverterFactory 自动解析 JSON 为 Java 对象。一行 api.getUser() 完成整个请求。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：OkHttp 拦截器链的原理？</b><span class="followup-answer">OkHttp 用责任链模式。添加的 Interceptor 按顺序组成链表，每个 Interceptor 可以修改 Request、调用 chain.proceed(request) 传给下一个、修改 Response。Application Interceptor 在发起请求前调用，Network Interceptor 在连接后调用（能看到重定向等）。</span></div>
+      <div class="followup-item"><b>问：OkHttp 连接池怎么工作的？</b><span class="followup-answer">OkHttp 维护一个 ConnectionPool，默认最大 5 个空闲连接，存活 5 分钟。每次请求先从池中取复用的连接（减少 TCP 握手），没有则新建。用 Deque&lt;RealConnection&gt; 管理，有线程定期清理过期连接。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q17">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q17',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q18 ==================== -->
+<div class="qa-block expanded" data-q="Q18">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q18</span>
+    <span class="qa-question">RxJava 或 OkHttp 请求过多高并发问题怎么处理</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q18')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q18')">&#9873;</button>
+      <button onclick="toggleNote('Q18')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解高并发问题</span><br>
+      高并发的核心问题是：大量请求同时发起，导致线程爆炸、内存溢出、服务端压力过大。<br>
+      解决方案思路：<br>
+      <b>限制并发数</b> = 同一时间只发 N 个请求，其余排队<br>
+      <b>合并请求</b> = 多个小请求合并成一个大请求<br>
+      <b>缓存</b> = 相同请求不重复发<br>
+      <b>取消无关请求</b> = 页面销毁时取消正在进行的请求
+    </div>
+    <div class="code-block"><span class="comment">// ===== 1. RxJava 限制并发数（flatMap + maxConcurrency） =====</span>
+Observable&lt;Integer&gt; ids = Observable.range(1, 1000);         <span class="comment">// 1000 个请求</span>
+
+ids.flatMap(id -> api.getUser(id)
+        .subscribeOn(Schedulers.io()),                        <span class="comment">// 每个请求在 IO 线程</span>
+        5                                                     <span class="comment">// 最大并发数 5！</span>
+    )
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(user -> Log.d(<span class="string">"TAG"</span>, <span class="string">"收到："</span> + user.name));
+
+<span class="comment">// ===== 2. OkHttp 本身有连接池限制 =====</span>
+OkHttpClient client = <span class="keyword">new</span> OkHttpClient.Builder()
+    .dispatcher(<span class="keyword">new</span> Dispatcher() {{
+        setMaxRequests(64);            <span class="comment">// 最大同时请求数（默认 64）</span>
+        setMaxRequestsPerHost(5);      <span class="comment">// 同一 Host 最大请求（默认 5）</span>
+    }})
+    .build();
+
+<span class="comment">// ===== 3. 请求合并（RxJava 操作符） =====</span>
+Observable.zip(
+    api.getUserInfo(),
+    api.getUserPosts(),
+    (user, posts) -> <span class="keyword">new</span> UserDetail(user, posts)  <span class="comment">// 合并两个请求的结果</span>
+).subscribe(detail -> showDetail(detail));
+
+<span class="comment">// ===== 4. 自动取消（配合生命周期） =====</span>
+<span class="comment">// RxJava 用 CompositeDisposable</span>
+CompositeDisposable disposable = <span class="keyword">new</span> CompositeDisposable();
+disposable.add(api.getUser(1).subscribeOn(Schedulers.io()).subscribe());
+<span class="comment">// Activity.onDestroy() 时取消所有请求</span>
+disposable.clear();</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">RxJava 的 flatMap 第 2 个参数 maxConcurrency 控制并发数（默认 buffer 大小）。OkHttp Dispatcher 可以设置全局最大请求数和每 Host 最大请求数。zip 操作符合并多个请求结果减少网络次数。CompositeDisposable 配合生命周期自动取消防止泄漏。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：OkHttp 默认并发限制是多少？满了会怎么样？</b><span class="followup-answer">默认 maxRequests=64，maxRequestsPerHost=5。超过限制的请求会放入 AsyncCall 的等待队列（readyAsyncCalls），有空闲时从队列取出执行。所以不会崩溃，只是排队等待。</span></div>
+      <div class="followup-item"><b>问：RxJava 的背压（Backpressure）是什么？</b><span class="followup-answer">下游消费速度跟不上上游发射速度时，数据堆积导致 OOM。用 Flowable（带背压支持）代替 Observable，配合 onBackpressureBuffer/Drop/Latest 等策略处理。或者用 flatMap + maxConcurrency 限制并发数。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q18">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q18',this.value)"></textarea>
+  </div>
+</div>
+
+<div class="section-header">其他问题</div>
+
+<!-- ==================== Q21（原编号）= -->
+<div class="qa-block expanded" data-q="Q21">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q21</span>
+    <span class="qa-question">有没有写过蓝牙模块，怎么写的</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q21')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q21')">&#9873;</button>
+      <button onclick="toggleNote('Q21')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Android 蓝牙</span><br>
+      Android 蓝牙分两种：<br>
+      <b>经典蓝牙（Classic Bluetooth）</b> = 传统蓝牙，适合传输文件、音频，耗电较高。<br>
+      <b>低功耗蓝牙（BLE / Bluetooth Low Energy）</b> = 适合 IoT 设备（手环、传感器），功耗低，连接简单。<br>
+      BLE 的核心角色：Central（中心设备，如手机）和 Peripheral（外围设备，如手环）。
+    </div>
+    <div class="code-block"><span class="comment">// ===== BLE 扫描设备 =====</span>
+<span class="comment">// 需要权限：BLUETOOTH_SCAN（Android 12+）或 BLUETOOTH + ACCESS_FINE_LOCATION</span>
+
+BluetoothManager manager = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+BluetoothAdapter adapter = manager.getAdapter();
+
+<span class="comment">// 开始扫描（Android 6+ 方式）</span>
+adapter.getBluetoothLeScanner().startScan(<span class="keyword">new</span> ScanCallback() {
+    @Override
+    <span class="keyword">public void</span> onScanResult(<span class="keyword">int</span> callbackType, ScanResult result) {
+        BluetoothDevice device = result.getDevice();
+        <span class="keyword">int</span> rssi = result.getRssi();          <span class="comment">// 信号强度（越近值越大）</span>
+        Log.d(<span class="string">"BLE"</span>, <span class="string">"发现设备："</span> + device.getName() + <span class="string">" - "</span> + device.getAddress());
+    }
+});
+
+<span class="comment">// ===== 连接 BLE 设备并通信 =====</span>
+device.connectGatt(context, <span class="keyword">false</span>, <span class="keyword">new</span> BluetoothGattCallback() {
+    @Override
+    <span class="keyword">public void</span> onConnectionStateChange(BluetoothGatt gatt, <span class="keyword">int</span> status, <span class="keyword">int</span> newState) {
+        <span class="keyword">if</span> (newState == BluetoothProfile.STATE_CONNECTED) {
+            gatt.discoverServices();               <span class="comment">// 连接成功，发现服务</span>
+        }
+    }
+
+    @Override
+    <span class="keyword">public void</span> onServicesDiscovered(BluetoothGatt gatt, <span class="keyword">int</span> status) {
+        BluetoothGattService service = gatt.getService(UUID.fromString(<span class="string">"xxxx-xxxx"</span>));
+        BluetoothGattCharacteristic charac = service.getCharacteristic(UUID.fromString(<span class="string">"yyyy-yyyy"</span>));
+        gatt.setCharacteristicNotification(charac, <span class="keyword">true</span>);  <span class="comment">// 订阅通知</span>
+        gatt.readCharacteristic(charac);                    <span class="comment">// 读取数据</span>
+    }
+
+    @Override
+    <span class="keyword">public void</span> onCharacteristicRead(BluetoothGatt gatt, BluetoothGattCharacteristic c, <span class="keyword">int</span> status) {
+        <span class="type">byte</span>[] data = c.getValue();                      <span class="comment">// 读取到的原始数据</span>
+    }
+});</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">BLE 扫描通过 BluetoothLeScanner.startScan() 发现设备。连接用 device.connectGatt()，回调中 onConnectionStateChange 连接成功后调 discoverServices() 发现设备支持的 Service。每个 Service 下有 Characteristic（特征值），通过 readCharacteristic 读数据，setCharacteristicNotification 订阅实时数据推送。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：BLE 通信的最大数据包大小是多少？</b><span class="followup-answer">默认 20 字节（MTU=23，减去 3 字节头）。可以通过 requestMtu() 协商增大 MTU（最大 512 字节），需设备端支持。传输大数据需自行分包。</span></div>
+      <div class="followup-item"><b>问：经典蓝牙和 BLE 怎么选？</b><span class="followup-answer">需要高速传输（音频、文件）选经典蓝牙；需要低功耗（手环、传感器、信标）选 BLE。BLE 连接速度快、功耗低但传输速率慢（~1Mbps），经典蓝牙快但费电。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q21">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q21',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q22 ==================== -->
+<div class="qa-block expanded" data-q="Q22">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q22</span>
+    <span class="qa-question">有没有做过应用启动优化，怎么做的，有何案例</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q22')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q22')">&#9873;</button>
+      <button onclick="toggleNote('Q22')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解启动优化</span><br>
+      应用启动分三种：<br>
+      <b>冷启动</b> = 进程从零开始创建，最慢<br>
+      <b>温启动</b> = Activity 被销毁但进程还在<br>
+      <b>热启动</b> = Activity 还在后台<br><br>
+      优化的核心目标是：减少冷启动时间，让用户尽快看到首帧（TTI，Time To Interactive）。
+    </div>
+    <div class="tech-box">
+      <span class="t-title">启动优化方案</span><br>
+      <b>1. Application.onCreate 轻量化</b>：延迟初始化第三方 SDK，用 ContentProvider 懒加载<br>
+      <b>2. 异步初始化</b>：用 IdleHandler 在空闲时初始化非必要组件<br>
+      <b>3. 主题优化</b>：设置 windowBackground 避免白屏<br>
+      <b>4. 布局优化</b>：减少层级，用 ConstraintLayout 替代嵌套<br>
+      <b>5. 类预加载</b>：在 Application 中提前加载启动页需要的类<br>
+      <b>6. 启动任务图</b>：用启动框架（如 Alpha）按依赖关系并行初始化
+    </div>
+    <div class="code-block"><span class="comment">// ===== 1. 主题优化避免白屏 =====</span>
+<span class="comment">// styles.xml</span>
+&lt;style name=<span class="string">"AppTheme.Launcher"</span> parent=<span class="string">"Theme.AppCompat.NoActionBar"</span>&gt;
+    &lt;item name=<span class="string">"android:windowBackground"</span>&gt;@color/white&lt;/item&gt;  <span class="comment">// 设置启动背景色</span>
+&lt;/style&gt;
+
+<span class="comment">// AndroidManifest.xml 启动 Activity 使用此主题</span>
+&lt;activity android:name=<span class="string">".SplashActivity"</span>
+    android:theme=<span class="string">"@style/AppTheme.Launcher"</span> /&gt;
+
+<span class="comment">// 2. Application 延迟初始化</span>
+<span class="keyword">public class</span> <span class="type">MyApp</span> <span class="keyword">extends</span> <span class="type">Application</span> {
+    @Override
+    <span class="keyword">public void</span> onCreate() {
+        <span class="keyword">super</span>.onCreate();
+        <span class="comment">// 必须同步初始化的（崩溃统计、日志）</span>
+        CrashReport.init(<span class="keyword">this</span>);
+
+        <span class="comment">// 延迟初始化（等首帧显示后再做）</span>
+        Looper.myQueue().addIdleHandler(() -> {
+            ImageLoader.init(<span class="keyword">this</span>);       <span class="comment">// 空闲时初始化图片加载库</span>
+            LocationManager.init(<span class="keyword">this</span>);
+            <span class="keyword">return</span> <span class="keyword">false</span>;                    <span class="comment">// false = 只执行一次</span>
+        });
+    }
+}
+
+<span class="comment">// 3. 用启动框架 Alpha 管理初始化任务依赖</span>
+<span class="comment">// Alpha 会根据 @Task 注解的 dependencies 自动构建 DAG 执行</span>
+@Task(name=<span class="string">"initShare"</span>, dependencies={<span class="string">"initLog"</span>})
+<span class="keyword">public class</span> <span class="type">ShareInitTask</span> <span class="keyword">extends</span> <span class="type">AndroidTask</span> {
+    @Override <span class="keyword">public void</span> execute(Context ctx) {
+        ShareSDK.init(ctx);
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">主题优化：启动时用自定义 windowBackground 替代默认白屏。IdleHandler：在 MessageQueue 空闲时执行延迟初始化，不阻塞首帧渲染。Alpha 等启动框架：将初始化任务定义成 Task，通过 @Task 注解声明依赖关系，框架自动并行执行无依赖的任务。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：怎么衡量启动优化效果？</b><span class="followup-answer">adb 命令打点：adb shell am start -W 包名/Activity 返回 ThisTime/TotalTime。也可以用 TraceView/Systrace 分析耗时函数，或者用 Firebase Performance Monitoring 采集线上数据。</span></div>
+      <div class="followup-item"><b>问：ContentProvider 初始化有什么坑？</b><span class="followup-answer">每个 ContentProvider 的 onCreate 在 Application.onCreate 之前执行。如果第三方 SDK 用 ContentProvider 自动初始化（如 Firebase），会增加启动耗时。可以用 androidx.startup 库控制 ContentProvider 初始化顺序和延迟。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q22">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q22',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q23 ==================== -->
+<div class="qa-block expanded" data-q="Q23">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q23</span>
+    <span class="qa-question">JavaScript 用过么</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q23')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q23')">&#9873;</button>
+      <button onclick="toggleNote('Q23')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 JavaScript 在 Android 中的角色</span><br>
+      Android 开发中接触 JS 的主要场景：<br>
+      <b>WebView 交互</b> = H5 页面用 JS 调 Native 方法，或 Native 调 H5 的 JS 方法。<br>
+      <b>React Native</b> = 用 JS 写跨平台移动应用。<br>
+      <b>Hybrid App</b> = Cordova/Flutter WebView 混合开发。<br>
+      基本语法：弱类型、原型链、异步（Promise/async-await）、闭包。
+    </div>
+    <div class="code-block"><span class="comment">// ===== Android 中调 JS 方法 =====</span>
+webView.evaluateJavascript(<span class="string">"javascript:getData()"</span>, value -> {
+    Log.d(<span class="string">"TAG"</span>, <span class="string">"JS 返回："</span> + value);          <span class="comment">// 接收 JS 返回值</span>
+});
+
+<span class="comment">// ===== JS 调 Android 方法（已在 Q11 中展示） =====</span>
+<span class="comment">// 只需在 H5 中调用 window.Android.xxx() 即可</span></div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">evaluateJavascript 在 Android 4.4+ 可用，可以在 Java/Kotlin 中执行 JS 代码并获取返回值。JS 回调在 UI 线程执行。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：JS 和 Java 有什么区别？</b><span class="followup-answer">JS 是动态弱类型语言，Java 是静态强类型。JS 基于原型链继承，Java 基于类继承。JS 是单线程事件循环，Java 支持多线程。JS 没有类（ES6 class 是语法糖），Java 是纯面向对象。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q23">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q23',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q24 ==================== -->
+<div class="qa-block expanded" data-q="Q24">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q24</span>
+    <span class="qa-question">Service 用过么，做过哪些应用场景</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q24')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q24')">&#9873;</button>
+      <button onclick="toggleNote('Q24')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Service</span><br>
+      <b>Service</b> = Android 四大组件之一，没有 UI，在后台执行长时间操作。不是独立线程，默认在主线程运行。<br>
+      两种类型：<br>
+      <b>Started Service（启动服务）</b> = startService() 启动，后台执行任务后自己 stopSelf() 停止。<br>
+      <b>Bound Service（绑定服务）</b> = bindService() 绑定，与调用者同生共死。<br><br>
+      注意：Service 不是线程，耗时操作仍需在 Service 内开子线程。
+    </div>
+    <div class="code-block"><span class="comment">// ===== 前台 Service（播放音乐示例） =====</span>
+<span class="keyword">public class</span> <span class="type">MusicService</span> <span class="keyword">extends</span> <span class="type">Service</span> {
+    @Override
+    <span class="keyword">public void</span> onCreate() {
+        <span class="keyword">super</span>.onCreate();
+        <span class="comment">// 创建通知（前台服务必须有通知栏通知）</span>
+        Notification notification = <span class="keyword">new</span> NotificationCompat.Builder(<span class="keyword">this</span>, <span class="string">"music"</span>)
+            .setContentTitle(<span class="string">"正在播放"</span>)
+            .setSmallIcon(R.drawable.ic_music)
+            .build();
+        startForeground(1, notification);            <span class="comment">// 使成为前台服务（不易被系统杀）</span>
+    }
+
+    @Override
+    <span class="keyword">public int</span> onStartCommand(Intent intent, <span class="keyword">int</span> flags, <span class="keyword">int</span> startId) {
+        <span class="comment">// 在子线程执行耗时操作</span>
+        Executors.newSingleThreadExecutor().execute(() -> {
+            downloadFile();                          <span class="comment">// 下载文件等后台任务</span>
+            stopSelf();                              <span class="comment">// 完成后停止服务</span>
+        });
+        <span class="keyword">return</span> START_STICKY;                          <span class="comment">// 被杀后自动重启</span>
+    }
+
+    @Override
+    <span class="keyword">public</span> IBinder onBind(Intent intent) { <span class="keyword">return</span> <span class="keyword">null</span>; }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">前台 Service 必须在 5 秒内调用 startForeground() 显示通知，否则系统 ANR。onStartCommand 返回值 START_STICKY 表示服务被系统杀死后在资源充足时自动重启。后台任务仍需在 Service 内手动开线程，Service 本身不创建新线程。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Service 和 IntentService 的区别？</b><span class="followup-answer">IntentService 是 Service 的子类，自带工作线程（HandlerThread）和消息队列，顺序处理每个 Intent，处理完自动停止。适合单次后台任务。Android 8.0+ 推荐用 JobIntentService 或 WorkManager 替代。</span></div>
+      <div class="followup-item"><b>问：Android 8.0 对后台服务的限制是什么？</b><span class="followup-answer">Android 8.0+ 限制后台应用启动后台 Service。应用处于后台时不能调用 startService()，会抛 IllegalStateException。前台 Service 仍可启动（但必须显示通知）。推荐用 WorkManager 代替后台 Service 做延迟任务。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q24">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q24',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q25 ==================== -->
+<div class="qa-block expanded" data-q="Q25">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q25</span>
+    <span class="qa-question">多线程编程接触过吗，做过哪些案例，遇到哪些问题</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q25')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q25')">&#9873;</button>
+      <button onclick="toggleNote('Q25')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解多线程</span><br>
+      多线程是为了充分利用 CPU 资源，但同时访问共享数据就会出问题（竞争条件、死锁）。<br>
+      <b>线程安全</b> = 多个线程同时访问同一个变量时，最终结果正确。<br>
+      <b>synchronized</b> = 互斥锁，同一时间只有一个线程能进入。<br>
+      <b>线程池</b> = 复用线程，避免频繁创建销毁的开销。<br>
+      <b>常见问题</b>：竞态条件、死锁、内存可见性、活锁。
+    </div>
+    <div class="code-block"><span class="comment">// ===== 线程池使用案例 =====</span>
+<span class="comment">// 创建线程池（核心 2，最大 4，队列 100）</span>
+ThreadPoolExecutor executor = <span class="keyword">new</span> ThreadPoolExecutor(
+    2,                                      <span class="comment">// corePoolSize：核心线程数（始终存活）</span>
+    4,                                      <span class="comment">// maximumPoolSize：最大线程数</span>
+    60, TimeUnit.SECONDS,                   <span class="comment">// 空闲线程存活时间</span>
+    <span class="keyword">new</span> LinkedBlockingQueue&lt;&gt;(100)           <span class="comment">// 等待队列（超出队列才开新线程）</span>
+);
+
+<span class="comment">// 提交任务</span>
+executor.execute(() -> downloadFile(<span class="string">"url1"</span>));
+executor.execute(() -> downloadFile(<span class="string">"url2"</span>));
+
+<span class="comment">// ===== 线程安全问题 =====</span>
+<span class="keyword">private int</span> counter = 0;
+
+<span class="comment">// 这样写线程不安全（两个线程同时执行 counter++ 会丢数据）</span>
+<span class="keyword">public void</span> increment() { counter++; }            <span class="comment">// 不是原子操作！</span>
+
+<span class="comment">// 正确写法：加 synchronized</span>
+<span class="keyword">public synchronized void</span> increment() { counter++; }</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">ThreadPoolExecutor 参数：核心线程 2 个始终存活，任务队列满 100 后才开新线程（最多 4 个），超 60 秒空闲回收。counter++ 不是原子操作（读-改-写三步），两个线程同时执行会导致少加一次，synchronized 保证同一时间只有一个线程能执行。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：Android 主线程为什么不会阻塞 Looper 的死循环？</b><span class="followup-answer">主线程 Looper.loop() 确实是个死循环，但循环内部在 MessageQueue.next() 没有消息时会调用 nativePollOnce() 进入 epoll 等待状态，此时线程挂起不占 CPU。有消息时通过 pipe 唤醒。所以主线程循环不消耗 CPU，也不会导致主线程卡死。</span></div>
+      <div class="followup-item"><b>问：遇到过哪些多线程问题？</b><span class="followup-answer">1) 并发写入 SharedPreferences 导致数据丢失（解决办法：apply 或用 SQLite 事务） 2) AsyncTask 串行执行导致界面慢（改用线程池） 3) Handler 内存泄漏（static + WeakReference） 4) 多线程操作数据库死锁（Room @Transaction 保证事务顺序）。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q25">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q25',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q26 ==================== -->
+<div class="qa-block expanded" data-q="Q26">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q26</span>
+    <span class="qa-question">Kotlin 用过吗，协程了解么，Compose 用过吗</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q26')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q26')">&#9873;</button>
+      <button onclick="toggleNote('Q26')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 Kotlin 三件套</span><br>
+      <b>Kotlin</b> = Android 官方推荐语言，兼容 Java 但语法更简洁（空安全、数据类、扩展函数）。<br>
+      <b>协程（Coroutine）</b> = 轻量级线程，不是真正的线程，而是挂起恢复的框架。可以顺序写异步代码。<br>
+      <b>Jetpack Compose</b> = Android 的新式声明式 UI 框架，用 Kotlin 函数直接写 UI，替代 XML。类似 React/SwiftUI。
+    </div>
+    <div class="code-block"><span class="comment">// ===== Kotlin 与 Java 对比 =====</span>
+<span class="comment">// Java</span>
+<span class="keyword">public class</span> User {
+    <span class="keyword">private</span> String name;
+    <span class="keyword">public</span> String getName() { <span class="keyword">return</span> name; }
+}
+
+<span class="comment">// Kotlin（一行顶 Java 几十行）</span>
+data class User(val name: String)       <span class="comment">// 自动生成 getter、equals、hashCode、toString</span>
+
+<span class="comment">// ===== 协程：用同步写法写异步代码 =====</span>
+lifecycleScope.launch {
+    <span class="keyword">val</span><span class="type"> user</span> = withContext(Dispatchers.IO) {      <span class="comment">// 切到 IO 线程执行网络请求</span>
+        api.getUser(123)                         <span class="comment">// 网络请求（自动挂起，不阻塞线程）</span>
+    }
+    textView.text = user.name                    <span class="comment">// 回到主线程更新 UI</span>
+}
+
+<span class="comment">// 并行请求两个接口</span>
+lifecycleScope.launch {
+    <span class="keyword">val</span><span class="type"> user</span> = async(Dispatchers.IO) { api.getUser(123) }
+    <span class="keyword">val</span><span class="type"> posts</span> = async(Dispatchers.IO) { api.getPosts(123) }
+    showDetail(user.await(), posts.await())       <span class="comment">// 等两个都完成</span>
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">Kotlin 协程用 lifecycleScope.launch 在 Activity 生命周期内启动协程。withContext(Dispatchers.IO) 切换到 IO 线程执行网络请求，完成后自动回到主线程。async/await 用于并行执行多个任务，等所有结果都返回后再继续。协程的挂起是非阻塞的（不占线程）。</span>
+    </div>
+    <div class="code-block"><span class="comment">// ===== Jetpack Compose 基本写法 =====</span>
+@Composable
+fun UserCard(user: User) {
+    Card(modifier = Modifier.padding(8.dp).fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(model = user.avatar)              <span class="comment">// 网络图片加载</span>
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(text = user.name, style = MaterialTheme.typography.h6)  <span class="comment">// 名字</span>
+                Text(text = user.email, color = Color.Gray)                  <span class="comment">// 邮箱</span>
+            }
+        }
+    }
+}</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">Compose 用 @Composable 注解标记 UI 函数。Card、Row、Column 都是布局组件，类似 XML 的 CardView、LinearLayout。Modifier 链式调用设置样式（padding、clickable 等）。数据驱动 UI：user 数据变化时 Composable 函数自动重组更新 UI。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：协程的挂起和阻塞有什么区别？</b><span class="followup-answer">阻塞会让线程停下来干等（占用线程资源），挂起是将协程暂停并释放线程，等结果准备好后恢复到原线程或其他线程继续执行。协程挂起不阻塞线程，所以可以在主线程挂起而不导致 ANR。</span></div>
+      <div class="followup-item"><b>问：Compose 的性能优势？</b><span class="followup-answer">Compose 用重组（Recomposition）替代 XML 的整个 View 树创建。只有状态变化的部分会重组，跳过不变部分。Skia 渲染引擎直接绘制，跳过 XML 解析和 findViewById。但过度重组是性能陷阱，需用 remember/mutableStateOf 控制重组范围。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q26">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q26',this.value)"></textarea>
+  </div>
+</div>
+
+<!-- ==================== Q27 ==================== -->
+<div class="qa-block expanded" data-q="Q27">
+  <div class="qa-header" onclick="toggleBody(this.parentElement)">
+    <span class="qa-num">Q27</span>
+    <span class="qa-question">RxJava 用过吗</span>
+    <span class="qa-actions" onclick="event.stopPropagation()">
+      <button class="mastered-btn" onclick="toggleMastered('Q27')">&#10003;</button>
+      <button class="flagged-btn" onclick="toggleFlagged('Q27')">&#9873;</button>
+      <button onclick="toggleNote('Q27')">&#128221;</button>
+    </span>
+  </div>
+  <div class="qa-body">
+    <div class="concept-box">
+      <span class="c-title">先理解 RxJava</span><br>
+      <b>RxJava</b> = 响应式编程框架，基于观察者模式 + 链式调用。核心是：<b>Observable</b>（被观察者/数据源）发出数据流，经过一系列 <b>操作符</b> 变换，最终由 <b>Observer</b>（观察者）消费。<br>
+      常用操作符：<br>
+      <b>map</b> = 转换（1 对 1）<br>
+      <b>flatMap</b> = 展平（1 对 n）<br>
+      <b>filter</b> = 过滤<br>
+      <b>zip</b> = 合并多个 Observable<br>
+      <b>retry</b> = 失败重试<br>
+      <b>debounce</b> = 防抖
+    </div>
+    <div class="code-block"><span class="comment">// ===== RxJava 典型用法 =====</span>
+Observable.just(<span class="string">"Hello"</span>, <span class="string">"RxJava"</span>)              <span class="comment">// 创建数据源</span>
+    .map(s -> s.length())                               <span class="comment">// 转换：字符串 -> 长度</span>
+    .filter(len -> len > 3)                             <span class="comment">// 过滤：只留长度 > 3 的</span>
+    .subscribeOn(Schedulers.io())                       <span class="comment">// 在 IO 线程执行</span>
+    .observeOn(AndroidSchedulers.mainThread())           <span class="comment">// 在主线程观察结果</span>
+    .subscribe(len -> Log.d(<span class="string">"TAG"</span>, <span class="string">"结果："</span> + len));
+
+<span class="comment">// ===== 网络请求 + 数据库缓存 =====</span>
+api.getUsers()                                          <span class="comment">// 返回 Observable&lt;List&lt;User&gt;&gt;</span>
+    .subscribeOn(Schedulers.io())
+    .doOnNext(users -> userDao.insertAll(users))        <span class="comment">// 请求成功时缓存到 Room</span>
+    .onErrorResumeNext(userDao.getAllUsers())           <span class="comment">// 失败时从数据库取缓存</span>
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(users -> showUsers(users));
+
+<span class="comment">// ===== 搜索防抖（500ms 内多次输入只发最后一次） =====</span>
+RxTextView.textChanges(editText)                        <span class="comment">// 监听输入框变化</span>
+    .debounce(500, TimeUnit.MILLISECONDS)               <span class="comment">// 防抖 500ms</span>
+    .filter(text -> text.length() > 2)                  <span class="comment">// 少于 2 个字不搜</span>
+    .switchMap(query -> api.search(query))              <span class="comment">// 切换：新请求自动取消旧请求</span>
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(results -> showResults(results));</div>
+    <div class="code-explain">
+      <span class="ce-title">代码翻译</span>
+      <span class="line-explain">第一段展示 RxJava 链式调用：just 创建数据源，map 转换每个元素，filter 过滤，subscribeOn/observeOn 切换线程。第二段是经典的缓存策略：请求成功时写入 Room，失败时从数据库读取缓存。第三段搜索防抖：debounce 500ms 等待用户停止输入，switchMap 在新搜索时自动取消旧请求。</span>
+    </div>
+    <div class="followup">
+      <div class="followup-title">面试常问</div>
+      <div class="followup-item"><b>问：RxJava 和 Kotlin 协程比哪个好？</b><span class="followup-answer">协程更简洁（同步写法），学习成本低，Google 官方推荐。RxJava 操作符更丰富（debounce、switchMap、retry 等），在复杂数据流处理上更强大。新项目推荐协程 + Flow（结合两者优点）。</span></div>
+      <div class="followup-item"><b>问：RxJava 的背压（Backpressure）是什么？</b><span class="followup-answer">上游发射数据速度 > 下游消费速度时，内存不断堆积导致 OOM。解决：1) 用 Flowable（支持背压的 Observable）2) 背压策略：BUFFER（缓存）、DROP（丢弃）、LATEST（只留最新的）3) 用 flatMap + maxConcurrency 限制并发。</span></div>
+      <div class="followup-item"><b>问：RxJava 会导致内存泄漏吗？怎么解决？</b><span class="followup-answer">如果 Observable 持有 Activity 引用且未及时取消订阅，Activity 无法被回收。解决：1) dispose() 在 onDestroy 取消订阅 2) CompositeDisposable 统一管理 3) 使用 RxLifecycle 或 AutoDispose 库自动绑定生命周期。</span></div>
+    </div>
+  </div>
+  <div class="qa-note-wrap" id="note-Q27">
+    <textarea placeholder="添加笔记..." oninput="saveNote('Q27',this.value)"></textarea>
+  </div>
+</div>
+
+</div>
+<div id="floatBtn" onclick="applyHighlight()">H 高亮</div>
+<script>
+const STORAGE_KEY = 'mianjing_0611_android';
+let data = loadData();
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { return JSON.parse(raw); } catch(e) {}
+  }
+  return { mastered: [], flagged: [], notes: {}, highlights: [] };
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('.qa-block').length;
+  const m = data.mastered.length;
+  const f = data.flagged.length;
+  const u = total - m - f;
+  const pct = total > 0 ? Math.round((m + f * 0.5) / total * 100) : 0;
+  document.getElementById('progress-text').textContent = pct + '%';
+  document.getElementById('prog-mastered').style.width = (m/total*100)+'%';
+  document.getElementById('prog-flagged').style.width = (f/total*100)+'%';
+  document.getElementById('prog-unreviewed').style.width = (u/total*100)+'%';
+  document.getElementById('count-mastered').textContent = m;
+  document.getElementById('count-flagged').textContent = f;
+  document.getElementById('count-unreviewed').textContent = u;
+}
+
+function toggleBody(el) {
+  el.classList.toggle('expanded');
+}
+
+function toggleMastered(q) {
+  const idx = data.mastered.indexOf(q);
+  if (idx > -1) data.mastered.splice(idx, 1);
+  else data.mastered.push(q);
+  const block = document.querySelector('.qa-block[data-q="'+q+'"]');
+  if (block) {
+    block.classList.toggle('mastered');
+    block.querySelector('.mastered-btn').classList.toggle('active');
+  }
+  saveData();
+}
+
+function toggleFlagged(q) {
+  const idx = data.flagged.indexOf(q);
+  if (idx > -1) data.flagged.splice(idx, 1);
+  else data.flagged.push(q);
+  const block = document.querySelector('.qa-block[data-q="'+q+'"]');
+  if (block) {
+    block.classList.toggle('flagged');
+    block.querySelector('.flagged-btn').classList.toggle('active');
+  }
+  saveData();
+}
+
+function toggleNote(q) {
+  const wrap = document.getElementById('note-'+q);
+  if (wrap) wrap.classList.toggle('show');
+}
+
+function saveNote(q, val) {
+  data.notes[q] = val;
+  saveData();
+}
+
+function filterAll() {
+  document.querySelectorAll('.qa-block').forEach(b => b.classList.remove('hidden'));
+  setActiveFilter('filter-all');
+}
+function filterMastered() {
+  document.querySelectorAll('.qa-block').forEach(b => {
+    b.classList.toggle('hidden', !b.classList.contains('mastered'));
+  });
+  setActiveFilter('filter-mastered');
+}
+function filterFlagged() {
+  document.querySelectorAll('.qa-block').forEach(b => {
+    b.classList.toggle('hidden', !b.classList.contains('flagged'));
+  });
+  setActiveFilter('filter-flagged');
+}
+function filterUnreviewed() {
+  document.querySelectorAll('.qa-block').forEach(b => {
+    b.classList.toggle('hidden', b.classList.contains('mastered'));
+  });
+  setActiveFilter('filter-unreviewed');
+}
+function setActiveFilter(id) {
+  document.querySelectorAll('.toolbar button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function clearAll() {
+  if (confirm('确定清除所有学习记录？')) {
+    localStorage.removeItem(STORAGE_KEY);
+    data = { mastered: [], flagged: [], notes: {}, highlights: [] };
+    document.querySelectorAll('.qa-block').forEach(b => {
+      b.classList.remove('mastered', 'flagged');
+      b.querySelectorAll('.mastered-btn, .flagged-btn').forEach(btn => btn.classList.remove('active'));
+    });
+    document.querySelectorAll('.qa-note-wrap textarea').forEach(t => t.value = '');
+    document.querySelectorAll('.hl-text').forEach(el => {
+      const parent = el.parentNode;
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      parent.removeChild(el);
+    });
+    updateProgress();
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === '1') filterAll();
+  else if (e.key === '2') filterMastered();
+  else if (e.key === '3') filterFlagged();
+  else if (e.key === '4') filterUnreviewed();
+  else if (e.key === 'H' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    const sel = window.getSelection();
+    if (sel && sel.toString().trim().length > 0) { e.preventDefault(); applyHighlight(); }
+  }
+});
+
+const floatBtn = document.getElementById('floatBtn');
+
+document.addEventListener('mouseup', function(e) {
+  const text = window.getSelection().toString().trim();
+  if (text.length > 0 && text.length <= 500) {
+    floatBtn.style.display = 'block';
+    floatBtn.style.left = (e.pageX + 10) + 'px';
+    floatBtn.style.top = (e.pageY - 40) + 'px';
+  } else {
+    setTimeout(() => { floatBtn.style.display = 'none'; }, 200);
+  }
+});
+
+function applyHighlight() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
+  const range = sel.getRangeAt(0);
+  const text = sel.toString().trim();
+  if (text.length > 500) return;
+  const key = text.substring(0, 50) + '|||' + text.substring(0, 30);
+  const span = document.createElement('span');
+  span.className = 'hl-text';
+  span.dataset.hlKey = key;
+  try {
+    range.surroundContents(span);
+  } catch(e) {
+    const fragment = range.extractContents();
+    span.appendChild(fragment);
+    range.insertNode(span);
+  }
+  data.highlights.push({ key: key, text: text, ctx: text.substring(0, 30) });
+  saveData();
+  sel.removeAllRanges();
+  floatBtn.style.display = 'none';
+}
+
+document.addEventListener('dblclick', function(e) {
+  const el = e.target;
+  if (el.classList.contains('hl-text')) {
+    const parent = el.parentNode;
+    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+    parent.removeChild(el);
+    const key = el.dataset.hlKey;
+    if (key) {
+      data.highlights = data.highlights.filter(h => h.key !== key);
+      saveData();
+    }
+  }
+});
+
+function restoreData() {
+  document.querySelectorAll('.qa-block').forEach(block => {
+    const q = block.dataset.q;
+    if (data.mastered.includes(q)) {
+      block.classList.add('mastered');
+      const btn = block.querySelector('.mastered-btn');
+      if (btn) btn.classList.add('active');
+    }
+    if (data.flagged.includes(q)) {
+      block.classList.add('flagged');
+      const btn = block.querySelector('.flagged-btn');
+      if (btn) btn.classList.add('active');
+    }
+    if (data.notes[q]) {
+      const ta = block.querySelector('.qa-note-wrap textarea');
+      if (ta) { ta.value = data.notes[q]; }
+    }
+  });
+  data.highlights.forEach(h => {
+    const [text, ctx] = h.key.split('|||');
+    if (!text) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.textContent.includes(text)) {
+        const range = document.createRange();
+        const idx = node.textContent.indexOf(text);
+        range.setStart(node, idx);
+        range.setEnd(node, idx + text.length);
+        const span = document.createElement('span');
+        span.className = 'hl-text';
+        span.dataset.hlKey = h.key;
+        try { range.surroundContents(span); } catch(e) {}
+        break;
+      }
+    }
+  });
+  updateProgress();
+}
+
+function buildIndex() {
+  const blocks = document.querySelectorAll('.qa-block');
+  const body = document.getElementById('index-body');
+  const toggle = document.getElementById('index-toggle');
+  body.innerHTML = '';
+  blocks.forEach(block => {
+    const q = block.dataset.q;
+    const num = block.querySelector('.qa-num').textContent;
+    const text = block.querySelector('.qa-question').textContent;
+    const item = document.createElement('div');
+    item.className = 'index-item';
+    const statusSpan = document.createElement('span');
+    statusSpan.className = 'idx-status';
+    function updateStatus() {
+      if (data.mastered.includes(q)) statusSpan.textContent = '已掌握';
+      else if (data.flagged.includes(q)) statusSpan.textContent = '待复习';
+      else statusSpan.textContent = '';
+    }
+    updateStatus();
+    item.innerHTML = '<span class="idx-num">'+num+'</span><span class="idx-text">'+text+'</span>';
+    item.appendChild(statusSpan);
+    item.onclick = function() {
+      block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      block.classList.add('expanded');
+    };
+    body.appendChild(item);
+  });
+  document.querySelector('.index-header').onclick = function() {
+    body.classList.toggle('show');
+    toggle.textContent = body.classList.contains('show') ? '收起' : '展开';
+  };
+}
+buildIndex();
+
+const origUpdateProgress = updateProgress;
+updateProgress = function() {
+  origUpdateProgress();
+  document.querySelectorAll('.index-item').forEach((item, i) => {
+    const block = document.querySelectorAll('.qa-block')[i];
+    const q = block.dataset.q;
+    const st = item.querySelector('.idx-status');
+    if (data.mastered.includes(q)) st.textContent = '已掌握';
+    else if (data.flagged.includes(q)) st.textContent = '待复习';
+    else st.textContent = '';
+  });
+};
+
+restoreData();
+</script>
+</body>
+</html>

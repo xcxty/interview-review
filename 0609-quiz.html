@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0609 面经 · 交互式刷题</title>
+<style>
+:root {
+    --bg: #f5f5f0;
+    --surface: #fff;
+    --text: #2c2c2a;
+    --text-dim: #6b6b63;
+    --accent: #6c5ce7;
+    --correct: #00a86b;
+    --wrong: #d63031;
+    --code-bg: #f0efe9;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    padding: 1rem;
+}
+.container { max-width: 780px; margin: 0 auto; }
+
+.header {
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+}
+.header h1 { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.header p { color: var(--text-dim); font-size: .9rem; margin-top: .2rem; }
+
+.progress-bar {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    justify-content: center;
+    margin: 1rem 0 1.2rem;
+    font-size: .85rem;
+    color: var(--text-dim);
+}
+.progress-track {
+    flex: 1; max-width: 400px; height: 6px;
+    background: #e0ddd8; border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: var(--accent); border-radius: 4px;
+    transition: width .3s;
+}
+.progress-text { font-weight: 600; white-space: nowrap; }
+
+.score-summary {
+    display: flex; gap: 1.5rem; justify-content: center;
+    font-size: .85rem; color: var(--text-dim); margin-bottom: 1rem;
+}
+.score-summary span { font-weight: 700; }
+.score-correct { color: var(--correct); }
+.score-wrong { color: var(--wrong); }
+
+/* ===== 标签颜色 ===== */
+.tag-design  { background: #ede7f6; color: #5e35b1; }
+.tag-java    { background: #fce4ec; color: #c62828; }
+.tag-net     { background: #e3f2fd; color: #1565c0; }
+.tag-android { background: #e0f2f1; color: #00695c; }
+.tag-arch    { background: #fff8e1; color: #f57f17; }
+.tag-rx      { background: #fce4ec; color: #d81b60; }
+.tag-concur  { background: #fbe9e7; color: #bf360c; }
+
+#quiz-area {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.6rem 1.8rem;
+    border: 1px solid #e0ddd8;
+    min-height: 320px;
+}
+#quiz-area .q-tag {
+    font-size: .7rem; font-weight: 600;
+    padding: .15rem .55rem; border-radius: 30px;
+    display: inline-block; margin-bottom: .6rem;
+}
+
+#quiz-area .q-number {
+    font-size: .8rem; color: var(--text-dim); margin-bottom: .3rem;
+}
+#quiz-area .q-text {
+    font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem;
+    line-height: 1.7;
+}
+#quiz-area .q-text code {
+    background: var(--code-bg); padding: .12rem .4rem;
+    border-radius: 4px; font-size: .88em;
+    font-family: "SF Mono", "Consolas", monospace;
+}
+
+.options { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.options li {
+    background: #f8f8f4; border: 2px solid #edebe6;
+    border-radius: 8px; padding: .6rem .8rem; cursor: pointer;
+    transition: all .15s; font-size: .92rem;
+    display: flex; align-items: center; gap: .5rem;
+}
+.options li:hover:not(.no-hover) { border-color: #ccc8c0; background: #f3f3ef; }
+.options li .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    font-size: .8rem; flex-shrink: 0;
+}
+.options li.selected {
+    border-color: var(--accent); background: rgba(108,92,231,.08);
+}
+.options li.correct {
+    border-color: var(--correct); background: rgba(0,168,107,.1);
+}
+.options li.correct .opt-letter { background: var(--correct); }
+.options li.wrong {
+    border-color: var(--wrong); background: rgba(214,48,49,.08);
+}
+.options li.wrong .opt-letter { background: var(--wrong); }
+.options li.disabled { cursor: default; opacity: .85; }
+.options li.show-correct {
+    border-color: var(--correct); background: rgba(0,168,107,.06);
+}
+.options li.show-correct .opt-letter { background: var(--correct); }
+
+.index-toggle {
+    text-align: center; margin-bottom: .8rem;
+}
+.index-toggle button {
+    background: none; border: 1px dashed var(--text-dim);
+    color: var(--text-dim); padding: .3rem 1rem; border-radius: 20px;
+    font-size: .8rem; cursor: pointer; transition: all .15s;
+}
+.index-toggle button:hover { border-color: var(--accent); color: var(--accent); }
+.index-panel {
+    display: none; flex-wrap: wrap; gap: .35rem;
+    background: var(--surface); border: 1px solid #e0ddd8;
+    border-radius: 10px; padding: .7rem .9rem;
+    margin-bottom: 1rem; justify-content: center;
+}
+.index-panel.show { display: flex; }
+.idx-num {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 600; cursor: pointer;
+    border: 2px solid #e0ddd8; background: #f8f8f4;
+    color: var(--text-dim); transition: all .12s;
+    text-decoration: none;
+}
+.idx-num:hover { border-color: var(--accent); background: rgba(108,92,231,.08); }
+.idx-num.current { border-color: var(--accent); background: var(--accent); color: #fff; }
+.idx-num.correct { border-color: var(--correct); background: rgba(0,168,107,.1); color: var(--correct); }
+.idx-num.wrong { border-color: var(--wrong); background: rgba(214,48,49,.08); color: var(--wrong); }
+
+.btn-row {
+    display: flex; gap: .8rem; margin-top: 1.2rem;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: .55rem 1.4rem; border: none; border-radius: 8px;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #5a4bd1; }
+.btn-primary:disabled { background: #b8b0e0; cursor: not-allowed; }
+.btn-outline {
+    background: transparent; color: var(--accent);
+    border: 2px solid var(--accent);
+}
+.btn-outline:hover { background: var(--accent); color: #fff; }
+.btn-next { background: var(--correct); color: #fff; }
+.btn-next:hover { background: #00955e; }
+.btn-restart { background: #555; color: #fff; }
+.btn-restart:hover { background: #444; }
+
+.result-box {
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    font-size: .9rem;
+    line-height: 1.7;
+    display: none;
+}
+.result-box.show { display: block; }
+.result-correct {
+    background: rgba(0,168,107,.08);
+    border-left: 4px solid var(--correct);
+}
+.result-wrong {
+    background: rgba(214,48,49,.08);
+    border-left: 4px solid var(--wrong);
+}
+.result-box .r-title { font-weight: 700; margin-bottom: .2rem; }
+.result-box .r-exp { color: var(--text-dim); }
+
+/* 修改答案提示 */
+.modify-hint {
+    display: none;
+    font-size: .78rem;
+    color: var(--accent);
+    margin-top: .5rem;
+    text-align: center;
+}
+.modify-hint.show { display: block; }
+
+#result-screen {
+    text-align: center; padding: 2rem 1rem; display: none;
+}
+#result-screen .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 1rem auto; font-size: 2.2rem; font-weight: 700;
+}
+.score-pass { background: rgba(0,168,107,.1); color: var(--correct); }
+.score-fail { background: rgba(214,48,49,.08); color: var(--wrong); }
+#result-screen .detail-row { display: flex; gap: 2rem; justify-content: center; font-size: 1rem; margin: 1rem 0; }
+#result-screen .detail-row span { font-weight: 700; }
+#result-screen .detail-correct { color: var(--correct); }
+#result-screen .detail-wrong { color: var(--wrong); }
+
+/* 答题说明条 */
+.instruction-bar {
+    display: flex; justify-content: center; gap: 1rem;
+    font-size: .78rem; color: var(--text-dim);
+    margin-bottom: .8rem; flex-wrap: wrap;
+}
+.instruction-bar .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.instruction-bar .dot.green { background: var(--correct); }
+.instruction-bar .dot.red { background: var(--wrong); }
+.instruction-bar .dot.purple { background: var(--accent); }
+
+@media (max-width: 600px) {
+    body { padding: .6rem; }
+    #quiz-area { padding: 1.2rem 1rem; }
+    .btn { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>📋 0609 面经 · 刷题模式</h1>
+    <p>基于 0609 详细答案解析 · 答完可修改重新提交</p>
+</div>
+
+<div class="progress-bar">
+    <span class="progress-text" id="progressText">0 / 40</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="score-summary">
+    <div>✅ 正确 <span class="score-correct" id="correctCount">0</span></div>
+    <div>❌ 错误 <span class="score-wrong" id="wrongCount">0</span></div>
+</div>
+
+<div class="instruction-bar">
+    <span><span class="dot green"></span>正确选项</span>
+    <span><span class="dot red"></span>你的错误选择</span>
+    <span><span class="dot purple"></span>当前选中</span>
+    <span>💡 已答题可点击选项修改答案，重新提交</span>
+</div>
+
+<div class="index-toggle">
+    <button onclick="toggleIndex()">📋 题号索引</button>
+</div>
+<div class="index-panel" id="indexPanel"></div>
+
+<div id="quiz-area"></div>
+
+<div id="result-screen">
+    <h2 style="color:var(--accent);">🎉 完成！</h2>
+    <div class="score-circle" id="scoreCircle">0%</div>
+    <div class="detail-row">
+        <div>正确 <span class="detail-correct" id="finalCorrect">0</span></div>
+        <div>错误 <span class="detail-wrong" id="finalWrong">0</span></div>
+    </div>
+    <p style="color:var(--text-dim);" id="finalMsg"></p>
+    <div style="display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="jumpTo(0)">返回浏览</button>
+        <button class="btn btn-restart" onclick="restart()">重新开始</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+// =====================================================================
+// 题库 — 基于 0609 面经详细答案解析
+// =====================================================================
+// 每道题包含：
+//   id       : 题号
+//   tag      : 分类标签文字
+//   tagClass : 标签 CSS 类名
+//   q        : 题干
+//   opts     : 四个选项
+//   ans      : 正确选项索引（0~3）
+//   exp      : 答案解析
+// =====================================================================
+const questions = [
+    // ========== 设计模式 (1-4) ==========
+    {
+        id: 1, tag: '设计模式', tagClass: 'tag-design',
+        q: '责任链模式的核心特点是？',
+        opts: [
+            '每个处理器必须处理请求，不能拒绝',
+            '多个处理器形成链，每个处理器自己决定能否处理，不能就传给下一个',
+            '所有处理器并行处理同一个请求',
+            '请求只能由链的最后一个处理器处理'
+        ],
+        ans: 1,
+        exp: 'B 正确。责任链模式让多个对象都有机会处理请求，每个处理器自己决定能否处理，不能处理就沿链传递给下一个处理器。JDK 中 java.util.logging.Logger、javax.servlet.Filter 都是典型应用。'
+    },
+    {
+        id: 2, tag: '设计模式', tagClass: 'tag-design',
+        q: '下列哪个是装饰模式在 JDK 中的经典应用？',
+        opts: [
+            'java.util.logging.Logger 的 parent 链',
+            'javax.servlet.FilterChain',
+            'java.io.FilterInputStream 及其子类',
+            'Netty 的 ChannelPipeline'
+        ],
+        ans: 2,
+        exp: 'C 正确。java.io.FilterInputStream 是装饰模式的经典实现，BufferedInputStream、DataInputStream 等子类层层包装增强功能。其他选项是责任链模式的应用。'
+    },
+    {
+        id: 3, tag: '设计模式', tagClass: 'tag-design',
+        q: '责任链模式和装饰模式的关键区别是？',
+        opts: [
+            '责任链性能更好，装饰模式性能更差',
+            '责任链的每个节点可以选择中断传递，装饰一定会继续调用被包装对象',
+            '装饰模式只能用于 IO 流',
+            '责任链只能用于网络请求'
+        ],
+        ans: 1,
+        exp: 'B 正确。责任链的每个处理器都可以"拦住不放行"（中断链条）；装饰模式的每一层一定会继续调用被包装对象，不会中途停止，只是增加新功能。'
+    },
+    {
+        id: 4, tag: '设计模式', tagClass: 'tag-design',
+        q: 'BufferedReader(new InputStreamReader(new FileInputStream("data.txt"))) 这段代码使用了什么设计模式？',
+        opts: [
+            '责任链模式',
+            '装饰模式',
+            '工厂模式',
+            '单例模式'
+        ],
+        ans: 1,
+        exp: 'B 正确。这是装饰模式的典型写法：FileInputStream（读取字节）→ InputStreamReader（字节转字符）→ BufferedReader（加缓冲，支持按行读取）。一层套一层增强功能。'
+    },
+
+    // ========== Java 基础 — 类、抽象类、接口 (5-8) ==========
+    {
+        id: 5, tag: 'Java基础', tagClass: 'tag-java',
+        q: '关于接口（interface），以下说法正确的是？',
+        opts: [
+            '接口可以有构造方法',
+            '接口的成员变量默认是 public static final 常量',
+            '接口的所有方法必须都是抽象的',
+            '接口可以用 new 直接实例化'
+        ],
+        ans: 1,
+        exp: 'B 正确。接口中定义的成员变量默认且只能为 public static final。JDK 8+ 接口可以有 default 和 static 方法，JDK 9+ 可以有 private 方法。接口不能有构造方法，也不能直接实例化。'
+    },
+    {
+        id: 6, tag: 'Java基础', tagClass: 'tag-java',
+        q: '以下哪个不是抽象类（abstract class）的特点？',
+        opts: [
+            '可以有构造方法',
+            '可以有成员变量',
+            '可以用 new 关键字直接实例化',
+            '可以有具体方法实现'
+        ],
+        ans: 2,
+        exp: 'C 正确。抽象类不能直接 new 创建实例，必须由子类继承后实例化子类。抽象类可以有构造方法、成员变量、抽象方法和具体方法。'
+    },
+    {
+        id: 7, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'Java 允许一个类实现多个接口但不允许继承多个类，主要原因是？',
+        opts: [
+            '接口没有方法实现（或 default 方法有冲突解决机制），不会产生菱形继承问题',
+            '接口的数量有限制',
+            '多继承会让 JVM 运行变慢',
+            'Java 设计者认为不需要多继承'
+        ],
+        ans: 0,
+        exp: 'A 正确。如果两个父类都有同名方法，子类不知道该用谁的（菱形继承问题）。接口在 JDK 8 之前只有抽象方法，不存在冲突；JDK 8+ 即使有 default 方法冲突，Java 也强制子类重写解决。'
+    },
+    {
+        id: 8, tag: 'Java基础', tagClass: 'tag-java',
+        q: '以下场景最适合使用抽象类的是？',
+        opts: [
+            '多个类有共同的"能力"但实现方式完全不同',
+            '多个类有公共的状态（如 name）和公共的代码实现（如 sleep() 方法）',
+            '需要定义一个纯粹的契约，不包含任何实现',
+            '需要多继承时'
+        ],
+        ans: 1,
+        exp: 'B 正确。抽象类适合"is-a"关系：多个类有公共的状态（成员变量）和公共的代码（具体方法），子类只需要补充抽象方法。接口适合"can-do"能力契约，定义行为规范。'
+
+    },
+
+    // ========== 网络协议 (9-14) ==========
+    {
+        id: 9, tag: '网络协议', tagClass: 'tag-net',
+        q: 'TCP 协议属于 OSI 七层模型中的哪一层？',
+        opts: [
+            '应用层（L7）',
+            '传输层（L4）',
+            '网络层（L3）',
+            '数据链路层（L2）'
+        ],
+        ans: 1,
+        exp: 'B 正确。TCP（传输控制协议）位于传输层，提供面向连接、可靠有序的数据传输，具有流量控制和拥塞控制机制。同层的还有 UDP。'
+    },
+    {
+        id: 10, tag: '网络协议', tagClass: 'tag-net',
+        q: 'MQTT 协议最典型的应用场景是？',
+        opts: [
+            '网页浏览',
+            '文件传输',
+            '物联网（IoT）设备通信',
+            '视频通话'
+        ],
+        ans: 2,
+        exp: 'C 正确。MQTT（消息队列遥测传输）采用发布/订阅模式，头部最小仅 2 字节，支持三级 QoS，非常适合 IoT 场景下资源受限、网络不稳定的设备通信。'
+    },
+    {
+        id: 11, tag: '网络协议', tagClass: 'tag-net',
+        q: 'TCP 三次握手中，第二步服务端发送的报文包含哪些标志位？',
+        opts: [
+            '仅 SYN',
+            '仅 ACK',
+            'SYN + ACK',
+            'SYN + RST'
+        ],
+        ans: 2,
+        exp: 'C 正确。第二步服务端回复 SYN+ACK：SYN 表示服务端也发起连接，ACK 表示确认收到客户端的 SYN。同时携带自己的 seq = y 和对客户端 seq = x 的确认 ack = x+1。'
+    },
+    {
+        id: 12, tag: '网络协议', tagClass: 'tag-net',
+        q: 'WebRTC 的音视频数据传输基于什么传输层协议？',
+        opts: [
+            'TCP',
+            'UDP',
+            'HTTP',
+            'MQTT'
+        ],
+        ans: 1,
+        exp: 'B 正确。WebRTC 使用 UDP 作为传输基础（SRTP/SCTP over UDP），因为音视频通话对实时性要求高，可以容忍少量丢包，但不能容忍 TCP 重传导致的延迟。'
+    },
+    {
+        id: 13, tag: '网络协议', tagClass: 'tag-net',
+        q: 'HTTPS 相比 HTTP 增加了什么？',
+        opts: [
+            '更快的传输速度',
+            'TLS/SSL 加密和证书认证',
+            '更多的 HTTP 请求方法',
+            '支持 UDP 传输'
+        ],
+        ans: 1,
+        exp: 'B 正确。HTTPS = HTTP + TLS/SSL，在 HTTP 基础上增加了传输层加密，保证数据机密性和完整性，同时通过证书验证网站身份，防止中间人攻击。'
+    },
+    {
+        id: 14, tag: '网络协议', tagClass: 'tag-net',
+        q: 'TCP 三次握手中，第三次握手（客户端发送 ACK）的主要作用是？',
+        opts: [
+            '建立连接',
+            '告知客户端自己在线',
+            '防止历史失效的连接请求干扰',
+            '传输首个业务数据'
+        ],
+        ans: 2,
+        exp: 'C 正确。第三次握手主要防止失效的 SYN 报文建立错误连接。如果客户端发过延迟的旧 SYN，服务端返回 SYN+ACK 后，客户端发现 ack 号不对 → 发送 RST 重置连接。两次握手无法区分新旧请求。'
+    },
+
+    // ========== Android 核心 — 触摸事件 (15-20) ==========
+    {
+        id: 15, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 事件分发机制中，哪个方法只有 ViewGroup 拥有？',
+        opts: [
+            'dispatchTouchEvent()',
+            'onInterceptTouchEvent()',
+            'onTouchEvent()',
+            'onTouch()'
+        ],
+        ans: 1,
+        exp: 'B 正确。onInterceptTouchEvent() 只有 ViewGroup 有，因为它需要决定是否拦截事件不给子 View。普通 View（如 TextView）没有子 View，不需要拦截方法。'
+    },
+    {
+        id: 16, tag: 'Android核心', tagClass: 'tag-android',
+        q: '子 View 请求父 ViewGroup 不要拦截触摸事件，应调用什么方法？',
+        opts: [
+            'getParent().requestDisallowInterceptTouchEvent(true)',
+            'setClickable(true)',
+            'onTouchEvent(true)',
+            'requestFocus()'
+        ],
+        ans: 0,
+        exp: 'A 正确。requestDisallowInterceptTouchEvent(true) 让父 ViewGroup 不要拦截当前触摸序列。典型场景：ScrollView 中嵌套 ViewPager，当横向滑动时 ViewPager 调用此方法阻止 ScrollView 抢事件。'
+    },
+    {
+        id: 17, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'View 的 onTouch（OnTouchListener）和 onTouchEvent 的执行顺序是？',
+        opts: [
+            '先执行 onTouchEvent，后执行 onTouch',
+            '先执行 onTouch，若 onTouch 返回 false 才执行 onTouchEvent',
+            '两者同时执行',
+            '只执行 onTouchEvent，onTouch 是废弃方法'
+        ],
+        ans: 1,
+        exp: 'B 正确。View.dispatchTouchEvent 内部先执行 onTouch()（OnTouchListener），如果 onTouch 返回 true 则消费事件不再执行 onTouchEvent；返回 false 则继续执行 onTouchEvent。onTouch 优先级更高。'
+    },
+    {
+        id: 18, tag: 'Android核心', tagClass: 'tag-android',
+        q: '一次完整的触摸事件序列包含哪些事件？',
+        opts: [
+            '1 个 ACTION_DOWN + 1 个 ACTION_UP',
+            '1 个 ACTION_DOWN + 0~N 个 ACTION_MOVE + 1 个 ACTION_UP',
+            '1 个 ACTION_DOWN + N 个 ACTION_MOVE',
+            'N 个 ACTION_MOVE + 1 个 ACTION_UP'
+        ],
+        ans: 1,
+        exp: 'B 正确。一个完整的事件序列 = 1 个 ACTION_DOWN + 0~N 个 ACTION_MOVE + 1 个 ACTION_UP。系统保证同一事件序列发给同一个 View。'
+    },
+    {
+        id: 19, tag: 'Android核心', tagClass: 'tag-android',
+        q: '如果 View 的 onTouchEvent 返回 false，会发生什么？',
+        opts: [
+            '事件被直接丢弃',
+            '事件向上回传给父 ViewGroup 的 onTouchEvent',
+            '事件重新从 Activity 开始分发',
+            '程序抛出异常'
+        ],
+        ans: 1,
+        exp: 'B 正确。onTouchEvent 返回 false 表示当前 View 不消费该事件，事件会沿层级向上回传给父 ViewGroup 的 onTouchEvent。如果所有层级都不消费，最终由 Activity 的 onTouchEvent 处理。'
+    },
+    {
+        id: 20, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'View 的 onClick 事件在什么时机触发？',
+        opts: [
+            '在 onTouch 之前触发',
+            '按顺序：onTouch → onTouchEvent → onClick（若 onTouch 返回 true 则 onClick 不触发）',
+            '在 dispatchTouchEvent 之前触发',
+            'onClick 与触摸事件无关'
+        ],
+        ans: 1,
+        exp: 'B 正确。事件处理顺序：onTouch（OnTouchListener）→ onTouchEvent（触摸事件处理）→ onClick（点击事件）。如果 onTouch 返回 true 消费了事件，后续的 onTouchEvent 和 onClick 都不会触发。'
+    },
+
+    // ========== RTC / WebRTC (21-23) ==========
+    {
+        id: 21, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'WebRTC 中 Room（房间）的核心作用是？',
+        opts: [
+            '存储用户的聊天记录',
+            '隔离不同会话：同一房间的参与者才能互相通信，不同房间互相隔离',
+            '提供音视频编码解码功能',
+            '管理用户账号和密码'
+        ],
+        ans: 1,
+        exp: 'B 正确。Room 是"虚拟会议室"，A、B、C 进入同一个 Room 就能互相看到听到，不同 Room 的人互相隔离。通过房间名加入/离开，房间内成员间建立 P2P 连接传输音视频。'
+    },
+    {
+        id: 22, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'WebRTC 中 STUN 服务器的主要作用是？',
+        opts: [
+            '中转音视频数据流',
+            '帮助客户端找到自己的公网 IP 和端口',
+            '存储用户个人资料',
+            '管理房间列表和成员'
+        ],
+        ans: 1,
+        exp: 'B 正确。STUN 服务器帮助处于内网的客户端发现自己的公网地址（IP + 端口），以便其他客户端能直接连接过来。TURN 服务器才是中转数据（当 P2P 直连失败时使用）。'
+    },
+    {
+        id: 23, tag: 'Android核心', tagClass: 'tag-android',
+        q: '当两个客户端因为防火墙等原因无法直接 P2P 连接时，需要什么？',
+        opts: [
+            'STUN 服务器',
+            'TURN 服务器',
+            'DNS 服务器',
+            'DHCP 服务器'
+        ],
+        ans: 1,
+        exp: 'B 正确。TURN 服务器在 P2P 直连失败时充当"中转站"，帮双方转发音视频数据。虽然速度比直连慢，但能保证在严格网络环境下仍可通信。STUN 只管地址发现，不管转发。'
+    },
+
+    // ========== TextureView vs SurfaceView (24-26) ==========
+    {
+        id: 24, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下关于 SurfaceView 和 TextureView 的说法，正确的是？',
+        opts: [
+            '两者都能做动画（平移、缩放、旋转）',
+            'SurfaceView 可以做动画，TextureView 不可以',
+            'TextureView 可以做动画，SurfaceView 不可以',
+            '两者都不能做动画'
+        ],
+        ans: 2,
+        exp: 'C 正确。TextureView 在 View 体系内部作为普通控件，可以随意做动画。SurfaceView 在 View 体系之外有独立绘制层，不能做平移/缩放/旋转等动画。'
+    },
+    {
+        id: 25, tag: 'Android核心', tagClass: 'tag-android',
+        q: '需要截取视频或相机预览的画面内容（如 getBitmap()），应使用哪个 View？',
+        opts: [
+            'SurfaceView',
+            'TextureView',
+            '两者都支持',
+            '两者都不支持'
+        ],
+        ans: 1,
+        exp: 'B 正确。TextureView 支持 getBitmap() 直接获取当前画面内容做截屏。SurfaceView 由于有独立的硬件合成层，截屏时内容通常是黑色的，无法获取画面。'
+    },
+    {
+        id: 26, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'SurfaceView 性能比 TextureView 更好的原因是？',
+        opts: [
+            'SurfaceView 使用更高效的编程语言编写',
+            'SurfaceView 有独立硬件合成层（Overlay），直接合成不经过 View 渲染管线',
+            'SurfaceView 分辨率更低',
+            'SurfaceView 不需要 GPU 参与'
+        ],
+        ans: 1,
+        exp: 'B 正确。SurfaceView 拥有独立的硬件合成层，画面直接合成显示，不走 View 的渲染管线。TextureView 需要在 GPU 里先渲染到纹理，再经过 View 系统显示，多了一步操作，性能开销更大。'
+    },
+
+    // ========== RxJava (27-30) ==========
+    {
+        id: 27, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'BehaviorSubject 和 PublishSubject 的主要区别是？',
+        opts: [
+            'BehaviorSubject 缓存所有历史数据，PublishSubject 不缓存',
+            'BehaviorSubject 缓存最近一次数据，新订阅者立即收到；PublishSubject 只收订阅之后的数据',
+            'PublishSubject 需要默认值，BehaviorSubject 不需要',
+            '两者没有区别'
+        ],
+        ans: 1,
+        exp: 'B 正确。BehaviorSubject 缓存最新 1 个值，新订阅者立即收到该值（类似 LiveData 的粘性事件）。PublishSubject 无缓存，订阅者只收到订阅之后发射的数据。BehaviorSubject 需要提供默认值。'
+    },
+    {
+        id: 28, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'flatMap 和 concatMap 的主要区别是？',
+        opts: [
+            'flatMap 串行执行，concatMap 并发执行',
+            'flatMap 内部 Observable 并发执行，结果可能交错；concatMap 串行执行，严格保持顺序',
+            'flatMap 只能用于网络请求，concatMap 只能用于数据库',
+            '两者没有区别'
+        ],
+        ans: 1,
+        exp: 'B 正确。flatMap 并发订阅内部 Observable，不保证结果顺序（可能交错）。concatMap 串行订阅，一个完成后才开始下一个，严格按源 Observable 的顺序发射结果。有顺序依赖时用 concatMap。'
+    },
+    {
+        id: 29, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'switchMap 操作符的特点是？',
+        opts: [
+            '并发执行所有内部 Observable',
+            '串行执行并严格保持顺序',
+            '当发射新的 Observable 时，取消上一个还未完成的 Observable',
+            '缓存所有发射过的值'
+        ],
+        ans: 2,
+        exp: 'C 正确。switchMap 和 flatMap 类似，但区别是：一旦有新的 Observable 发射，switchMap 会取消（dispose）上一个还没完成的 Observable。经典场景是搜索框联想：用户输入新字符时，取消旧的网络请求。'
+    },
+    {
+        id: 30, tag: 'RxJava', tagClass: 'tag-rx',
+        q: '背压（Backpressure）问题是指什么？',
+        opts: [
+            '网络请求返回的数据格式错误',
+            '上游发射数据的速度太快，下游处理不过来，可能导致 OOM',
+            'RxJava 操作符的调用顺序错误',
+            '线程安全问题'
+        ],
+        ans: 1,
+        exp: 'B 正确。背压是指上游 Observable 发射数据的速度超过下游 Observer 处理的速度，未处理的数据在缓冲区堆积，可能导致内存溢出（OOM）。使用 Flowable（支持背压的 Observable）配合丢弃/缓存等策略解决。'
+    },
+
+    // ========== 自定义 View (31-33) ==========
+    {
+        id: 31, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'View 的绘制流程三个阶段依次是？',
+        opts: [
+            'Layout → Measure → Draw',
+            'Measure → Layout → Draw',
+            'Draw → Measure → Layout',
+            'Measure → Draw → Layout'
+        ],
+        ans: 1,
+        exp: 'B 正确。三个阶段：① Measure（测量，确定宽高）→ ② Layout（布局，确定 left/top/right/bottom 位置）→ ③ Draw（绘制，用 Canvas 画内容），顺序不可颠倒。'
+    },
+    {
+        id: 32, tag: 'Android核心', tagClass: 'tag-android',
+        q: '只改变 View 的内容（如文字颜色、进度值），不改变大小位置，应该调用什么方法？',
+        opts: [
+            'invalidate()',
+            'requestLayout()',
+            'measure()',
+            'layout()'
+        ],
+        ans: 0,
+        exp: 'A 正确。invalidate() 只触发 Draw 阶段（重绘 onDraw），不会重新 measure 和 layout，轻量高效。requestLayout() 会触发 Measure → Layout → Draw 全流程，更重。内容变化用 invalidate() 就够了。'
+    },
+    {
+        id: 33, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'View 的 MeasureSpec 有哪三种模式？',
+        opts: [
+            'FILL、WRAP、MATCH',
+            'EXACTLY、AT_MOST、UNSPECIFIED',
+            'FIXED、AUTO、FLEX',
+            'MIN、MAX、WRAP'
+        ],
+        ans: 1,
+        exp: 'B 正确。三种模式：EXACTLY（确定大小，如 match_parent 或具体 dp 值）、AT_MOST（最大不超过，如 wrap_content）、UNSPECIFIED（无限制，如 ScrollView 内部或父布局不约束）。'
+    },
+
+    // ========== MVC vs MVVM (34-36) ==========
+    {
+        id: 34, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'MVVM 中 ViewModel 生命周期比 Activity 长的原因是？',
+        opts: [
+            'ViewModel 使用了单例模式，全局唯一',
+            'ViewModel 存放在 ViewModelStore 中，Activity 旋转重建时该 Store 被系统保留并传给新 Activity',
+            'ViewModel 是静态类，不会随 Activity 销毁',
+            'ViewModel 运行在独立的后台进程中'
+        ],
+        ans: 1,
+        exp: 'B 正确。当手机旋转时 Activity 销毁重建，但 ViewModelStore（保险箱）被系统通过 onRetainNonConfigurationInstance() 保存下来，新的 Activity 通过 getLastNonConfigurationInstance() 取回同一个 ViewModelStore，ViewModel 得以存活。'
+    },
+    {
+        id: 35, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'MVC 架构中 Activity 通常扮演什么角色？',
+        opts: [
+            '只扮演 View（视图层）',
+            '只扮演 Controller（控制器）',
+            '常同时兼任 View 和 Controller，导致类臃肿、难以测试',
+            '只扮演 Model（数据层）'
+        ],
+        ans: 2,
+        exp: 'C 正确。MVC 中 Activity 通常既负责 UI 展示（View）又处理用户交互逻辑（Controller），导致 Activity 类非常臃肿，耦合度高，单元测试困难。MVVM 通过 ViewModel 分离了视图和逻辑。'
+    },
+    {
+        id: 36, tag: '架构设计', tagClass: 'tag-arch',
+        q: '两个 Fragment 之间共享数据，推荐使用的方案是？',
+        opts: [
+            '通过 Intent 传递',
+            '通过 SharedPreferences',
+            '使用同一个 Activity 作用域的 ViewModel（requireActivity() 获取）',
+            '使用静态变量或全局单例'
+        ],
+        ans: 2,
+        exp: 'C 正确。两个 Fragment 通过 requireActivity() 获取同一个 Activity 作用域的 ViewModel，A Fragment 修改 ViewModel 中的数据，B Fragment 观察到变化自动更新。类型安全、生命周期感知、可追溯。'
+    },
+
+    // ========== 集合 (37-39) ==========
+    {
+        id: 37, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'ArrayList 的扩容机制是？',
+        opts: [
+            '每次 add 操作容量加 1',
+            '容量不足时扩大为原来的 1.5 倍（新容量 = 旧容量 + 旧容量 >> 1）',
+            '容量不足时扩大为原来的 2 倍',
+            '容量不足时扩大为原来的 3 倍'
+        ],
+        ans: 1,
+        exp: 'B 正确。ArrayList 默认初始容量 10，当容量不够时扩容为 1.5 倍（int newCapacity = oldCapacity + (oldCapacity >> 1)），然后通过 System.arraycopy 将旧数据复制到新数组。建议预估容量避免频繁扩容。'
+    },
+    {
+        id: 38, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'HashMap 中链表转为红黑树的条件是？',
+        opts: [
+            '链表长度 ≥ 8',
+            '链表长度 ≥ 8 并且数组长度 ≥ 64',
+            '链表长度 ≥ 16',
+            '链表长度 ≥ 64'
+        ],
+        ans: 1,
+        exp: 'B 正确。两个条件同时满足才树化：链表长度 ≥ 8 且数组长度 ≥ 64。如果数组 < 64，冲突的根本原因是数组太小，HashMap 会先扩容（resize）让节点分散，而不是用树化这种"治标不治本"的方案。'
+    },
+    {
+        id: 39, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'HashMap 的默认负载因子（load factor）是多少？',
+        opts: [
+            '0.5',
+            '0.75',
+            '1.0',
+            '0.25'
+        ],
+        ans: 1,
+        exp: 'B 正确。默认负载因子 0.75 是时间与空间的平衡选择：太高（如 1.0）则冲突增多，影响查询效率；太低（如 0.5）则浪费内存。扩容阈值 threshold = 数组容量 × 负载因子。'
+    },
+
+    // ========== String / 编码 (40-42) ==========
+    {
+        id: 40, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'String.length() 返回的是什么？',
+        opts: [
+            'Unicode 字符的个数（一个 emoji 算 1 个）',
+            'char 的个数（一个 emoji 占 2 个 char，所以长度为 2）',
+            'UTF-8 编码后的字节数',
+            '字符串在内存中占用的字节数'
+        ],
+        ans: 1,
+        exp: 'B 正确。String.length() 返回的是 char 数组的长度（char 的个数）。大部分常用字符占 1 个 char，但 emoji（如 😊）需要 2 个 char 组成"代理对"，所以长度为 2。获取真正的字符数应使用 codePointCount()。'
+    },
+    {
+        id: 41, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'Java 中 char 类型占几个字节？',
+        opts: [
+            '1 个字节',
+            '2 个字节（16 位）',
+            '4 个字节',
+            '取决于系统平台'
+        ],
+        ans: 1,
+        exp: 'B 正确。Java 中 char 是基本数据类型，固定占 2 字节（16 位），因为 Java 内部使用 UTF-16 编码。一个 Unicode 字符可能由 1 个 char（BMP 平面）或 2 个 char（辅助平面，如 emoji）表示。'
+    },
+    {
+        id: 42, tag: 'Java基础', tagClass: 'tag-java',
+        q: 'Java String 在内存中默认使用什么编码格式？',
+        opts: [
+            'UTF-8',
+            'UTF-16',
+            'GBK',
+            'ASCII'
+        ],
+        ans: 1,
+        exp: 'B 正确。Java 内部使用 UTF-16 编码存储字符串，每个 char 占 2 字节（历史原因：设计时认为 2 字节够表示所有字符）。但网络传输或文件存储通常用 UTF-8（兼容性更好，英文仅 1 字节）。'
+    },
+
+    // ========== volatile (43-45) ==========
+    {
+        id: 43, tag: '并发编程', tagClass: 'tag-concur',
+        q: 'volatile 关键字保证了什么？',
+        opts: [
+            '原子性，保证 i++ 操作安全',
+            '可见性和禁止指令重排序',
+            '线程互斥，同一时刻只有一个线程能访问',
+            '自动加锁和解锁'
+        ],
+        ans: 1,
+        exp: 'B 正确。volatile 两个作用：① 可见性——写 volatile 变量立即刷回主内存，其他线程读时强制从主内存拿（不走 CPU 缓存）；② 禁止指令重排序——通过内存屏障阻止编译器/CPU 重排指令。但 volatile 不保证原子性。'
+    },
+    {
+        id: 44, tag: '并发编程', tagClass: 'tag-concur',
+        q: 'volatile 能否保证 count++ 操作的线程安全？',
+        opts: [
+            '能，因为 volatile 保证所有线程看到最新的值',
+            '不能，因为 count++ 是"读→加→写"三步操作，volatile 不保证这三步的原子性',
+            '能，volatile 会对加法操作自动加锁',
+            '不确定，取决于 JVM 版本'
+        ],
+        ans: 1,
+        exp: 'B 正确。count++ 实际是三步操作：读取 count → count + 1 → 写回 count。volatile 只保证每一步的可见性（读到的值是最新的、写回的值立即同步），但三步之间可能被其他线程打断，导致数据不一致。需要原子性应使用 AtomicInteger 或 synchronized。'
+    },
+    {
+        id: 45, tag: '并发编程', tagClass: 'tag-concur',
+        q: 'volatile 和 synchronized 在保证可见性方面的对比，正确的是？',
+        opts: [
+            'volatile 保证可见性，synchronized 不保证',
+            '两者都保证可见性，但 synchronized 还保证原子性和互斥性',
+            'synchronized 保证可见性，volatile 不保证',
+            '两者都不保证可见性'
+        ],
+        ans: 1,
+        exp: 'B 正确。volatile 和 synchronized 都保证可见性（volatile 通过内存屏障，synchronized 通过加锁/解锁时刷主内存）。但 volatile 不保证原子性，synchronized 保证代码块的原子性和互斥访问。一写多读用 volatile，多写多读用 synchronized。'
+    },
+
+    // ========== 死锁 (46-48) ==========
+    {
+        id: 46, tag: '并发编程', tagClass: 'tag-concur',
+        q: '死锁的四个必要条件中，最简单易行的避免方法是？',
+        opts: [
+            '破坏互斥条件（不使用锁）',
+            '所有线程按相同的固定顺序加锁（破坏循环等待）',
+            '增加超时时间',
+            '增加更多锁'
+        ],
+        ans: 1,
+        exp: 'B 正确。最简单的避免死锁方法是所有线程按相同的顺序加锁（如都先拿锁 A 再拿锁 B），破坏"循环等待"条件。这样就不会出现线程 A 拿着 A 等 B、线程 B 拿着 B 等 A 的情况。'
+    },
+    {
+        id: 47, tag: '并发编程', tagClass: 'tag-concur',
+        q: '排查 Java 死锁可以使用的命令是？',
+        opts: [
+            'jps -l',
+            'jstack -l 进程ID',
+            'jstat -gc 进程ID',
+            'jmap -heap 进程ID'
+        ],
+        ans: 1,
+        exp: 'B 正确。jstack -l &lt;pid&gt; 可以打印线程堆栈信息，如果存在死锁会自动检测并输出 "Found one Java-level deadlock"，列出死锁的线程、它们持有的锁和等待的锁。'
+    },
+    {
+        id: 48, tag: '并发编程', tagClass: 'tag-concur',
+        q: '活锁（Livelock）和死锁的区别是？',
+        opts: [
+            '活锁和死锁没有区别',
+            '死锁是线程完全不动了；活锁是线程还在运行但做不了正事（如在互相让路）',
+            '活锁比死锁更严重',
+            '活锁只会发生在数据库层面'
+        ],
+        ans: 1,
+        exp: 'B 正确。死锁是线程互相等待对方释放资源，完全阻塞无法继续；活锁是线程没有被阻塞，还在不断响应对方（如两个人面对面让路，同时向左又同时向右），但始终无法完成实际工作。解决活锁可使用随机退避。'
+    },
+
+    // ========== 依赖注入 (49-51) ==========
+    {
+        id: 49, tag: '架构设计', tagClass: 'tag-arch',
+        q: '依赖注入（DI）的核心思想是？',
+        opts: [
+            '对象自己创建所需的所有依赖对象',
+            '对象的依赖由外部提供，对象只管使用，不负责创建',
+            '所有对象都使用单例模式',
+            '将对象序列化后传递'
+        ],
+        ans: 1,
+        exp: 'B 正确。依赖注入的核心是"控制反转"：对象不自己 new 依赖，而是声明需要什么，由外部（框架或手动）注入。好处是松耦合、易于测试（可以注入 Mock 对象）、易于替换实现。'
+    },
+    {
+        id: 50, tag: '架构设计', tagClass: 'tag-arch',
+        q: '三种依赖注入方式中，最推荐的是？',
+        opts: [
+            '字段注入（如 @Inject 注解字段）',
+            'Setter 注入（通过 setXxx() 方法）',
+            '构造方法注入（通过构造方法参数传入）',
+            '接口注入（通过接口方法传入）'
+        ],
+        ans: 2,
+        exp: 'C 正确。构造方法注入最推荐：依赖明确（一眼就能看到类需要什么）、不可变（用 final 修饰）、创建即就绪（无需额外初始化步骤）。字段注入不推荐，因为依赖不直观且无法用 final 修饰。'
+    },
+    {
+        id: 51, tag: '架构设计', tagClass: 'tag-arch',
+        q: '关于 Hilt 和 Dagger 的关系，说法正确的是？',
+        opts: [
+            'Hilt 是 Dagger 的 Android 专用封装，简化了配置和组件管理',
+            'Dagger 是 Hilt 的升级版，功能更强大',
+            '两者是完全独立的框架，没有关系',
+            'Hilt 只能在 Kotlin 项目中使用'
+        ],
+        ans: 0,
+        exp: 'A 正确。Hilt 是 Google 基于 Dagger 封装的 Android 专属依赖注入框架，简化了 Dagger 复杂的配置（如组件、模块、作用域管理），提供了 Android 组件生命周期的自动绑定。两者都在编译时生成代码，性能优秀。'
+    },
+
+    // ========== 组件间通信 (52-53) ==========
+    {
+        id: 52, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 中跨进程通信（不同 App 之间）推荐使用什么方式？',
+        opts: [
+            'Intent + Bundle',
+            'ViewModel + LiveData',
+            'AIDL（基于 Binder 机制）',
+            'Handler + Message'
+        ],
+        ans: 2,
+        exp: 'C 正确。跨进程通信推荐 AIDL（Android 接口描述语言），底层基于 Binder 驱动实现高效 IPC。同进程内通信用 Intent 或 ViewModel，子线程到主线程通信用 Handler。'
+    },
+    {
+        id: 53, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'LiveData 和 StateFlow 对比，新项目推荐使用哪个？',
+        opts: [
+            '推荐 LiveData，更成熟稳定',
+            '推荐 StateFlow，支持协程且可以在子线程安全更新值，功能更强大',
+            '两者没有区别，可以互换',
+            '推荐 EventBus，更轻量'
+        ],
+        ans: 1,
+        exp: 'B 正确。新项目推荐 StateFlow：① 天然支持 Kotlin 协程；② 可以在子线程通过 emit() 更新值（LiveData.postValue() 有坑）；③ 功能更丰富（如 combine、flatMapLatest）。LiveData 简单但功能有限，适合 Kotlin 未全面使用的项目。'
+    },
+
+    // ========== 位掩码 / 状态枚举 (54-55) ==========
+    {
+        id: 54, tag: '架构设计', tagClass: 'tag-arch',
+        q: '用位掩码（Bitmask）管理多个状态时，检查某个状态是否存在应使用什么位运算？',
+        opts: [
+            '|（按位或）',
+            '&（按位与）',
+            '^（按位异或）',
+            '~（按位取反）'
+        ],
+        ans: 1,
+        exp: 'B 正确。&（按位与）用于判断某个位是否被设置：if ((status & FLAG) == FLAG) 表示该状态存在。|（按位或）用于设置状态，~（取反）配合 & 用于清除状态。'
+    },
+    {
+        id: 55, tag: '架构设计', tagClass: 'tag-arch',
+        q: '位掩码管理状态的主要优势是？',
+        opts: [
+            '代码可读性最高，一目了然',
+            '性能和内存效率高：一个 int 可以存储 32 种布尔状态，位运算 CPU 单指令完成',
+            '不需要注释就能看懂',
+            '比枚举类型更安全'
+        ],
+        ans: 1,
+        exp: 'B 正确。位掩码的核心优势：① 一个 int（4 字节）可以存 32 种开关状态，极省内存；② &、|、~ 等位运算都是 CPU 单指令，性能极高。缺点是可读性不如枚举，适合对性能要求高的场景。'
+    }
+];
+
+// =====================================================================
+// 应用状态
+// =====================================================================
+let current = 0;            // 当前题号索引
+let correct = 0;            // 正确数
+let wrong = 0;              // 错误数
+let answered = false;       // 当前题目是否已答
+let selected = -1;          // 当前选中的选项索引
+let records = [];           // records[idx] = { selected, isCorrect } 或 undefined
+let modifyMode = false;     // 是否处于修改答案模式
+
+// =====================================================================
+// 渲染当前题目
+// =====================================================================
+function render() {
+    const area = document.getElementById('quiz-area');
+    if (current >= questions.length) { showResult(); return; }
+
+    const q = questions[current];
+    const rec = records[current];
+    answered = !!rec;
+    selected = rec ? rec.selected : -1;
+    modifyMode = false;
+
+    // 更新进度条
+    document.getElementById('progressText').textContent = `${current + 1} / ${questions.length}`;
+    const answeredCount = records.filter(r => r !== undefined).length;
+    document.getElementById('progressFill').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    let html = `
+        <span class="q-tag ${q.tagClass}">${q.tag}</span>
+        <div class="q-number">第 ${current + 1} 题（共 ${questions.length} 题）</div>
+        <div class="q-text">${q.q}</div>
+        <ul class="options" id="optList">`;
+
+    // 渲染四个选项
+    q.opts.forEach((o, i) => {
+        const cls = [];
+        if (rec) {
+            // 已答题状态：显示正确/错误标记
+            if (i === q.ans) cls.push('correct');                      // 正确选项绿色
+            if (i === rec.selected && i !== q.ans) cls.push('wrong');   // 错误选项红色
+            if (i === q.ans && rec.selected !== q.ans) cls.push('show-correct'); // 提示正确选项
+            if (i === selected) cls.push('selected');                   // 当前选中
+        } else {
+            // 未答题状态
+            if (i === selected) cls.push('selected');
+        }
+        // 选项始终可点击（允许修改答案）
+        html += `<li data-idx="${i}" class="${cls.join(' ')}" onclick="select(${i})">
+            <span class="opt-letter">${letters[i]}</span> ${o}</li>`;
+    });
+
+    const showResult = rec != null;
+    // 按钮区
+    html += `</ul>
+        <div class="modify-hint ${rec ? 'show' : ''}" id="modifyHint">💡 点击其他选项可修改答案，重新提交</div>
+        <div class="btn-row">
+            <button class="btn btn-outline" id="btnPrev" onclick="prevQ()"${current === 0 ? ' style="display:none"' : ''}>← 上一题</button>
+            <button class="btn btn-primary" id="btnConfirm" onclick="confirm()" ${selected === -1 ? 'disabled' : ''}>${rec ? '修改答案' : '确认答案'}</button>
+            <button class="btn btn-next" id="btnNext" onclick="nextQ()" style="${showResult ? '' : 'display:none'}">下一题 →</button>
+        </div>
+        <div class="result-box ${showResult ? 'show' : ''}" id="resultBox">${showResult ? getResultHTML(rec) : ''}</div>`;
+
+    area.innerHTML = html;
+
+    // 如果未答题但已选选项，启用确认按钮
+    if (!rec && selected !== -1) {
+        document.getElementById('btnConfirm').disabled = false;
+    }
+
+    rebuildIndex();
+}
+
+// =====================================================================
+// 生成结果 HTML
+// =====================================================================
+function getResultHTML(rec) {
+    const isCorrect = rec.isCorrect;
+    const q = questions[current];
+    const cls = isCorrect ? 'result-correct' : 'result-wrong';
+    const icon = isCorrect ? '✅' : '❌';
+    const label = isCorrect ? '正确！' : '错误！';
+    return `<div class="r-title" style="color:${isCorrect ? 'var(--correct)' : 'var(--wrong)'}">${icon} ${label}</div><div class="r-exp">${q.exp}</div>`;
+}
+
+// =====================================================================
+// 选择选项（支持已答题修改）
+// =====================================================================
+function select(idx) {
+    const items = document.querySelectorAll('#optList li');
+    if (!items.length) return;
+
+    if (answered) {
+        // ============ 已答题：修改答案模式 ============
+        // 清除所有选项的样式，然后高亮当前选中
+        items.forEach((li, i) => {
+            li.className = '';
+            li.classList.toggle('selected', i === idx);
+        });
+        selected = idx;
+        modifyMode = true;
+        // 启用确认按钮，文字改为"修改答案"
+        document.getElementById('btnConfirm').disabled = false;
+        document.getElementById('btnConfirm').textContent = '修改答案';
+        // 隐藏结果框
+        document.getElementById('resultBox').innerHTML = '';
+        document.getElementById('resultBox').classList.remove('show');
+        // 隐藏"下一题"按钮（修改答案后需要重新提交才能继续）
+        document.getElementById('btnNext').style.display = 'none';
+        return;
+    }
+
+    // ============ 未答题：正常选择 ============
+    items.forEach((li, i) => {
+        li.classList.toggle('selected', i === idx);
+    });
+    selected = idx;
+    document.getElementById('btnConfirm').disabled = false;
+}
+
+// =====================================================================
+// 确认/修改答案
+// =====================================================================
+function confirm() {
+    if (selected === -1) return;
+    const q = questions[current];
+    const rec = records[current];
+    const isCorrect = selected === q.ans;
+
+    // 调整计数（如果是修改答案）
+    if (rec) {
+        if (rec.isCorrect && !isCorrect) { correct--; wrong++; }
+        if (!rec.isCorrect && isCorrect) { correct++; wrong--; }
+    } else {
+        if (isCorrect) correct++; else wrong++;
+    }
+
+    // 存储记录
+    records[current] = { selected, isCorrect };
+
+    // 更新分数显示
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+
+    saveState();
+    render();
+}
+
+// =====================================================================
+// 导航
+// =====================================================================
+function nextQ() {
+    if (current < questions.length - 1) {
+        current++;
+        render();
+    } else {
+        showResult();
+    }
+}
+
+function prevQ() {
+    if (current > 0) {
+        current--;
+        render();
+    }
+}
+
+function toggleIndex() {
+    document.getElementById('indexPanel').classList.toggle('show');
+}
+
+function rebuildIndex() {
+    const panel = document.getElementById('indexPanel');
+    let html = '';
+    for (let i = 0; i < questions.length; i++) {
+        const rec = records[i];
+        let cls = '';
+        if (i === current) cls = 'current';
+        else if (rec) cls = rec.isCorrect ? 'correct' : 'wrong';
+        html += `<a class="idx-num ${cls}" onclick="jumpTo(${i})">${i + 1}</a>`;
+    }
+    panel.innerHTML = html;
+}
+
+function jumpTo(idx) {
+    current = idx;
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    render();
+}
+
+// =====================================================================
+// 本地存储
+// =====================================================================
+function saveState() {
+    try {
+        localStorage.setItem('quiz0609_records', JSON.stringify(records));
+        localStorage.setItem('quiz0609_correct', correct);
+        localStorage.setItem('quiz0609_wrong', wrong);
+    } catch(e) {}
+}
+
+function loadState() {
+    try {
+        const r = localStorage.getItem('quiz0609_records');
+        const c = localStorage.getItem('quiz0609_correct');
+        const w = localStorage.getItem('quiz0609_wrong');
+        if (r) {
+            const parsed = JSON.parse(r);
+            records = parsed.map(v => v === null ? undefined : v);
+        }
+        if (c !== null) { correct = parseInt(c, 10); }
+        if (w !== null) { wrong = parseInt(w, 10); }
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('wrongCount').textContent = wrong;
+    } catch(e) {}
+}
+
+// =====================================================================
+// 结果页面
+// =====================================================================
+function showResult() {
+    const total = questions.length;
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('progressText').textContent = `${total} / ${total}`;
+    document.getElementById('progressFill').style.width = '100%';
+
+    const pct = Math.round((correct / total) * 100);
+    const circle = document.getElementById('scoreCircle');
+    circle.textContent = pct + '%';
+    circle.className = `score-circle ${pct >= 60 ? 'score-pass' : 'score-fail'}`;
+    document.getElementById('finalCorrect').textContent = correct;
+    document.getElementById('finalWrong').textContent = wrong;
+    document.getElementById('finalMsg').textContent =
+        pct >= 90 ? '优秀！0609 面经知识点掌握非常扎实！' :
+        pct >= 70 ? '不错！继续巩固薄弱环节，再看一遍答案解析。' :
+        pct >= 60 ? '及格线附近，建议对照 0609 答案解析系统复习。' :
+        '需要花时间系统复习 0609 面经的全部知识点。';
+    rebuildIndex();
+}
+
+// =====================================================================
+// 重新开始
+// =====================================================================
+function restart() {
+    current = 0; correct = 0; wrong = 0; answered = false; selected = -1; records = []; modifyMode = false;
+    document.getElementById('correctCount').textContent = '0';
+    document.getElementById('wrongCount').textContent = '0';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    try {
+        localStorage.removeItem('quiz0609_records');
+        localStorage.removeItem('quiz0609_correct');
+        localStorage.removeItem('quiz0609_wrong');
+    } catch(e) {}
+    render();
+}
+
+// =====================================================================
+// 启动
+// =====================================================================
+loadState();
+render();
+</script>
+</body>
+</html>

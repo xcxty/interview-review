@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0609 面经 - 详细答案解析</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif; background: #f5f7fa; color: #333; padding: 30px; line-height: 1.8; }
+        .container { max-width: 960px; margin: 0 auto; }
+        h1 { font-size: 28px; text-align: center; margin-bottom: 8px; color: #1a1a2e; }
+        .subtitle { text-align: center; color: #888; font-size: 14px; margin-bottom: 36px; }
+        .qa-block { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px; overflow: hidden; }
+        .qa-header { display: flex; align-items: flex-start; background: #f0f4ff; padding: 16px 20px; border-left: 5px solid #4a7cf7; }
+        .qa-num { font-weight: 700; color: #4a7cf7; min-width: 36px; font-size: 16px; }
+        .qa-question { font-weight: 600; font-size: 16px; color: #1a1a2e; }
+        .qa-body { padding: 20px; }
+        .qa-body p { margin-bottom: 12px; }
+        .qa-body ul, .qa-body ol { margin: 8px 0 12px 24px; }
+        .qa-body li { margin-bottom: 6px; }
+        .tag { display: inline-block; background: #e8f0ff; color: #4a7cf7; font-size: 12px; padding: 2px 10px; border-radius: 12px; margin: 0 4px 4px 0; }
+        .code-block { background: #1e1e2e; color: #cdd6f4; font-family: "Fira Code", "Cascadia Code", "JetBrains Mono", Consolas, monospace; font-size: 13px; padding: 16px 20px; border-radius: 8px; overflow-x: auto; margin: 12px 0; line-height: 1.6; white-space: pre; }
+        .code-block .comment { color: #6c7086; }
+        .code-block .keyword { color: #cba6f7; }
+        .code-block .string { color: #a6e3a1; }
+        .code-block .type { color: #89b4fa; }
+        .code-block .num { color: #fab387; }
+        .code-block .fn { color: #89b4fa; }
+        .inline-code { background: #f0f0f0; color: #e06c75; font-family: Consolas, monospace; font-size: 13px; padding: 2px 6px; border-radius: 4px; }
+        .highlight-box { background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+        .table-wrap { overflow-x: auto; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+        th { background: #f0f4ff; font-weight: 600; }
+        tr:nth-child(even) { background: #fafbfc; }
+        strong { color: #1a1a2e; }
+        h2 { font-size: 18px; margin: 16px 0 8px; color: #1a1a2e; }
+        h3 { font-size: 15px; margin: 12px 0 6px; color: #333; }
+        hr { border: none; border-top: 1px solid #eee; margin: 16px 0; }
+        .followup { background: #f8fff4; border-left: 4px solid #52c41a; padding: 14px 18px; border-radius: 6px; margin: 16px 0 8px; }
+        .followup-title { font-weight: 700; color: #389e0d; font-size: 14px; margin-bottom: 8px; }
+        .followup-item { margin: 6px 0; font-size: 14px; }
+        .followup-item strong { color: #1a1a2e; }
+        .followup-answer { color: #555; margin-left: 4px; }
+        .concept-box { background: #f0f9ff; border-left: 4px solid #1890ff; padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+        .concept-box .c-title { font-weight: 700; color: #096dd9; font-size: 14px; }
+        .diagram { background: #fafafa; border: 1px solid #e8e8e8; padding: 14px 18px; border-radius: 6px; margin: 12px 0; font-family: Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre; overflow-x: auto; }
+        .code-explain { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 14px; border-radius: 6px; margin: 8px 0 14px; font-size: 13px; }
+        .code-explain strong { color: #e65100; }
+        .tech-box { background: #f9f0ff; border-left: 4px solid #722ed1; padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+        .tech-box .t-title { font-weight: 700; color: #531dab; font-size: 14px; }
+
+        /* ====== 学习工具样式 ====== */
+        .study-toolbar { position: sticky; top: 0; z-index: 999; background: #fff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.1); padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .study-toolbar .progress-section { flex: 1; min-width: 200px; }
+        .study-toolbar .progress-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; display: flex; margin: 6px 0; }
+        .study-toolbar .progress-bar .seg { height: 100%; transition: width 0.3s; }
+        .study-toolbar .progress-bar .seg.mastered { background: #52c41a; }
+        .study-toolbar .progress-bar .seg.learning { background: #faad14; }
+        .study-toolbar .progress-bar .seg.unreviewed { background: #e8e8e8; }
+        .study-toolbar .stats { font-size: 13px; color: #666; display: flex; gap: 16px; flex-wrap: wrap; }
+        .study-toolbar .stats span { display: flex; align-items: center; gap: 4px; }
+        .study-toolbar .stats .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+        .study-toolbar .stats .dot.green { background: #52c41a; }
+        .study-toolbar .stats .dot.yellow { background: #faad14; }
+        .study-toolbar .stats .dot.gray { background: #d9d9d9; }
+        .study-toolbar .study-actions { display: flex; gap: 8px; align-items: center; }
+        .study-toolbar .study-actions button { border: 1px solid #d9d9d9; background: #fff; border-radius: 6px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .study-toolbar .study-actions button:hover { border-color: #4a7cf7; color: #4a7cf7; }
+        .study-toolbar .study-actions button.danger:hover { border-color: #ff4d4f; color: #ff4d4f; }
+        .study-toolbar .shortcuts { font-size: 11px; color: #bbb; display: flex; gap: 8px; }
+        .qa-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s; }
+        .qa-header { position: relative; }
+        .qa-block:hover .qa-tools { opacity: 1; }
+        .qa-tools button { border: none; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 4px 8px; font-size: 14px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.1); transition: all 0.2s; }
+        .qa-tools button:hover { transform: scale(1.15); }
+        .qa-tools .btn-mastered { color: #52c41a; }
+        .qa-tools .btn-flag { color: #faad14; }
+        .qa-tools .btn-note { color: #1890ff; }
+        .qa-tools .active { background: #e6f7ff; }
+        .qa-block.mastered { border-left: 5px solid #52c41a; }
+        .qa-block.mastered .qa-header { background: #f6ffed; border-left: none; }
+        .qa-block.flagged { box-shadow: 0 0 0 2px #faad14; }
+        .qa-block .qa-header .qa-status-icon { margin-left: auto; font-size: 16px; opacity: 0; transition: opacity 0.2s; }
+        .qa-block.mastered .qa-header .qa-status-icon { opacity: 1; color: #52c41a; }
+        .qa-block.flagged .qa-header .qa-status-icon { opacity: 1; color: #faad14; }
+        .qa-note { display: none; background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 12px 16px; margin: 12px 0 0; font-size: 13px; }
+        .qa-note.show { display: block; }
+        .qa-note textarea { width: 100%; border: 1px solid #d9d9d9; border-radius: 4px; padding: 8px; font-size: 13px; min-height: 60px; resize: vertical; font-family: inherit; }
+        .qa-note textarea:focus { outline: none; border-color: #4a7cf7; }
+        .qa-note .note-label { font-weight: 600; color: #d48806; font-size: 12px; margin-bottom: 4px; }
+        .qa-note .note-save { margin-top: 4px; font-size: 12px; color: #999; text-align: right; }
+        .hl-text { background: #ffecb3; cursor: pointer; border-radius: 2px; padding: 0 2px; }
+        .hl-text:hover { background: #ffd54f; }
+        .qa-body p, .qa-body li, .qa-body .concept-box, .qa-body .tech-box, .qa-body .code-explain, .qa-body .followup, .qa-body .highlight-box { cursor: default; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 0609 面经 · 详细答案解析</h1>
+    <p class="subtitle">Android / Java 方向 · 面向非科班 · 逐步详解版</p>
+
+    <!-- ============================================================ -->
+    <!-- Q1 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q1</span><span class="qa-question">责任链 / 装饰 在 SDK / JDK 中的应用场景有哪些</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 先理解两个设计模式</span><br>
+                <b>责任链模式</b>：就像一个层层上报的流程。比如你请假 → 组长批不了 → 上报给经理 → 经理批不了 → 上报给老板。每个环节自己决定能不能处理，不能就往下传。<br>
+                <b>装饰模式</b>：就像给手机加手机壳。手机壳不改变手机本身的功能（还能打电话），但额外加了防摔功能。你可以再加一个指环扣（再装饰一层），功能越来越多。
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：责任链模式</span><br>
+                <b>定义</b>：避免请求发送者与接收者耦合，让多个对象都有机会处理请求，将这些对象连成一条链并沿链传递请求直到被处理。<br>
+                <b>核心角色</b>：Handler（抽象处理器）→ ConcreteHandler（具体处理器）→ setNext() 设置后继。<br>
+                <b>JDK 经典应用</b>：
+                <ul>
+                    <li><code>java.util.logging.Logger</code>：Logger 的 parent 指针构成链，log 记录沿链向上传播</li>
+                    <li><code>javax.servlet.Filter#doFilter()</code>：FilterChain 逐个调用 Filter，通过 chain.doFilter() 放行</li>
+                    <li><code>org.apache.commons.chain.Chain</code>：Commons Chain 库的标准实现</li>
+                    <li><code>Netty ChannelPipeline</code>：p.addLast(handler) 构成双向链表，inbound/outbound 双向传递</li>
+                </ul>
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：装饰模式</span><br>
+                <b>定义</b>：动态地给对象添加额外职责，比生成子类更灵活。<br>
+                <b>核心角色</b>：Component（抽象构件）→ ConcreteComponent（具体构件）→ Decorator（装饰抽象类）→ ConcreteDecorator（具体装饰）。<br>
+                <b>JDK 经典应用</b>：
+                <ul>
+                    <li><code>java.io.FilterInputStream</code> 及其子类 BufferedInputStream、DataInputStream、PushbackInputStream</li>
+                    <li><code>java.io.FilterReader / FilterWriter</code> 系列</li>
+                    <li><code>java.util.Collections.synchronizedXxx() / unmodifiableXxx()</code></li>
+                    <li><code>javax.servlet.http.HttpServletRequestWrapper / HttpServletResponseWrapper</code></li>
+                </ul>
+            </div>
+
+            <h2>通俗举例</h2>
+            <ul>
+                <li><b>责任链</b>（层层上报）：你请假 → 组长批不了 → 经理批不了 → 老板批。每层自己决定能不能处理，不能就往下传。</li>
+                <li><b>装饰</b>（套娃加功能）：FileInputStream 读文件 → 加 BufferedInputStream 缓冲 → 加 DataInputStream 读基本类型。功能越加越多。</li>
+            </ul>
+
+            <h2>代码逐行解析</h2>
+            <div class="code-block">
+<span class="comment">// 装饰模式最经典的例子：Java IO 流中的层层包装</span>
+<span class="comment">// 下面的代码在干嘛？— 从文件"data.txt"中按行读取文字</span>
+
+<span class="keyword">try</span> (BufferedReader br = <span class="keyword">new</span> BufferedReader(
+        <span class="keyword">new</span> InputStreamReader(
+                <span class="keyword">new</span> FileInputStream(<span class="string">"data.txt"</span>), StandardCharsets.UTF_8))) {
+    <span class="comment">// 上面这一大坨 new 来 new 去就是装饰模式：从里往外包装</span>
+    <span class="comment">// 第1层（最里）：FileInputStream —— 读文件的原始能力（读字节）</span>
+    <span class="comment">// 第2层：InputStreamReader —— 把字节转换成文字（字节→字符）</span>
+    <span class="comment">// 第3层（最外）：BufferedReader —— 加一个缓冲区，还能按行读</span>
+
+    String line;
+    <span class="keyword">while</span> ((line = br.readLine()) != <span class="keyword">null</span>) {
+        <span class="comment">// br.readLine()：一次读一行（这是 BufferedReader 额外加的"增强功能"）</span>
+        <span class="comment">// 如果没有 BufferedReader，你要自己拼凑字符来判断换行符</span>
+        System.out.println(line);  <span class="comment">// 打印这一行</span>
+    }
+}
+            </div>
+            <div class="code-explain">
+                <strong>🔍 逐行翻译：</strong><br>
+                <code>BufferedReader br</code> = 创建了一个"有缓冲且能按行读取"的读取器<br>
+                <code>new InputStreamReader(..., UTF-8)</code> = 把字节转成文字，用 UTF-8 编码<br>
+                <code>new FileInputStream("data.txt")</code> = 打开硬盘上的文件<br>
+                <code>br.readLine()</code> = 读一行文字（遇到换行符就停下）<br>
+                <code>!= null</code> = 如果读到文件末尾了，readLine() 返回 null，循环结束
+            </div>
+
+            <p><strong>两种模式的区别</strong>：责任链像"接力赛"（每个选手跑完交给下一个，可以中途退出）；装饰像"套娃"（一层套一层，每一层都增加新功能）。</p>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：责任链的优缺点？</b><span class="followup-answer">优点：请求和处理分开了，可以随时加新的处理器。缺点：不保证一定有人处理（可能链走完了没人管），链条长了性能会下降。</span></div>
+                <div class="followup-item"><b>问：两种模式看着很像，怎么区分？</b><span class="followup-answer">责任链的每个节点可以选择"拦住不放行"（中断链条）；装饰模式的每一层一定会继续调用被包装的对象，不会中途停止。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q2 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q2</span><span class="qa-question">普通类、抽象类与接口有什么区别</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 先打个比方</span><br>
+                <b>普通类</b> = 一张完整的施工图纸，照着它直接盖房子。<br>
+                <b>抽象类</b> = 一张半成品的图纸，画好了地基和墙壁，但"装修风格"是空着的，你必须继承它并填上装修方案才能用。<br>
+                <b>接口</b> = 一份能力清单/合同，只约定"你要能做哪些事"，但不规定你怎么做。比如"鸟"和"飞机"都能"飞"，但飞的原理完全不同，它们都实现了"能飞"这个接口。
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业对比表（面试重点）</span><br>
+                <div class="table-wrap">
+                <table>
+                    <tr><th>维度</th><th>普通类（class）</th><th>抽象类（abstract class）</th><th>接口（interface）</th></tr>
+                    <tr><td>关键字</td><td>class</td><td>abstract class</td><td>interface</td></tr>
+                    <tr><td>实例化</td><td>可以直接 new</td><td>不能直接 new，必须子类继承</td><td>不能直接 new，必须实现类实现</td></tr>
+                    <tr><td>构造方法</td><td>必须有</td><td>可以有</td><td>不能有</td></tr>
+                    <tr><td>成员变量</td><td>任意（实例/静态）</td><td>任意（实例/静态）</td><td>public static final 常量</td></tr>
+                    <tr><td>方法实现</td><td>全部具体方法</td><td>抽象方法 + 具体方法</td><td>JDK7 纯抽象；JDK8+ default/static；JDK9+ private</td></tr>
+                    <tr><td>多继承</td><td>只能单继承</td><td>只能单继承</td><td>可多实现（一个类可实现多个接口）</td></tr>
+                    <tr><td>访问修饰符</td><td>任意</td><td>任意</td><td>public（JDK9+ 可 private）</td></tr>
+                    <tr><td>设计含义</td><td>具体实现</td><td>"is-a" 关系，代码复用 + 模板</td><td>"can-do" 契约，能力规范</td></tr>
+                </table>
+                </div>
+                <b>JDK 8+ 接口新特性</b>：default 方法（接口提供默认实现，如 <code>List.sort()</code>）用于向后兼容；static 方法（工具方法如 <code>Comparator.comparing()</code>）；JDK 9 引入 private 方法封装公共逻辑。
+            </div>
+
+            <h2>代码逐行解析</h2>
+            <div class="code-block">
+<span class="comment">// ===== 抽象类：描述"是什么" ====</span>
+<span class="comment">// abstract = "抽象的"——这个类不完整，不能直接 new，必须被继承</span>
+<span class="keyword">public abstract class</span> <span class="type">Animal</span> {
+    <span class="keyword">protected</span> String name;           <span class="comment">// protected = 子类可以访问这个变量</span>
+
+    <span class="comment">// 构造方法：子类 new 的时候会先调用这个（通过 super(name)）</span>
+    <span class="keyword">public</span> <span class="type">Animal</span>(String name) {
+        <span class="keyword">this</span>.name = name;
+    }
+
+    <span class="comment">// abstract 方法：没有方法体（没有花括号{}），子类必须自己实现</span>
+    <span class="keyword">public abstract void</span> makeSound();
+
+    <span class="comment">// 普通方法：有具体实现，子类可以直接用，不用重写</span>
+    <span class="keyword">public void</span> sleep() {
+        System.out.println(name + <span class="string">" is sleeping"</span>);
+    }
+}
+
+<span class="comment">// ===== 接口：描述"能做什么" ====</span>
+<span class="keyword">public interface</span> <span class="type">Swimmable</span> {
+    <span class="keyword">void</span> swim();                      <span class="comment">// 抽象方法，实现类必须写具体代码</span>
+
+    <span class="comment">// default = JDK 8 新功能：接口也可以提供默认实现</span>
+    <span class="comment">// 实现类可以不用重写这个方法，直接用默认的</span>
+    <span class="keyword">default void</span> dive() {
+        System.out.println(<span class="string">"Default diving..."</span>);
+    }
+}
+
+<span class="comment">// ===== 使用：一个类可以同时继承一个类 + 实现多个接口 =====</span>
+<span class="keyword">public class</span> <span class="type">Dog</span> <span class="keyword">extends</span> <span class="type">Animal</span> <span class="keyword">implements</span> <span class="type">Swimmable</span> {
+    <span class="comment">// 必须写构造方法，因为 Animal 要求传入 name</span>
+    <span class="keyword">public</span> <span class="type">Dog</span>(String name) {
+        <span class="keyword">super</span>(name);  <span class="comment">// 调用父类 Animal 的构造方法，把 name 传过去</span>
+    }
+
+    <span class="comment">// 必须实现抽象方法，否则 Dog 也要声明为 abstract</span>
+    <span class="meta">@Override</span>
+    <span class="keyword">public void</span> makeSound() {
+        System.out.println(<span class="string">"Woof!"</span>);
+    }
+
+    <span class="comment">// 必须实现接口 Swimmable 的 swim 方法</span>
+    <span class="meta">@Override</span>
+    <span class="keyword">public void</span> swim() {
+        System.out.println(<span class="string">"Dog swimming"</span>);
+    }
+    <span class="comment">// dive() 可以不用重写，直接用 Swimmable 接口提供的默认实现</span>
+}
+
+<span class="comment">// 使用</span>
+Dog dog = <span class="keyword">new</span> Dog(<span class="string">"Buddy"</span>);   <span class="comment">// new Dog 时，会先调 Animal("Buddy") 给 name 赋值</span>
+dog.makeSound();                     <span class="comment">// 输出: Woof!</span>
+dog.sleep();                         <span class="comment">// 输出: Buddy is sleeping（来自抽象类的普通方法）</span>
+dog.swim();                          <span class="comment">// 输出: Dog swimming</span>
+            </div>
+            <div class="code-explain">
+                <strong>🔍 关键概念解释：</strong><br>
+                <b>extends</b> = 继承（子类得到父类所有的非 private 方法和变量）<br>
+                <b>implements</b> = 实现接口（类承诺会实现接口里定义的所有方法）<br>
+                <b>@Override</b> = "重写"，告诉编译器我是在覆盖父类或接口的方法<br>
+                <b>super(name)</b> = 调用父类的构造方法，给继承来的 name 赋值<br>
+                <b>protected</b> = 只有自己和子类能访问，别的类不能直接访问
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：什么时候用抽象类，什么时候用接口？</b><span class="followup-answer">用抽象类：多个类有公共的"状态"（如都有 name）和公共的"代码"（如 sleep 方法写好了大家直接用）。用接口：多个类有共同的"能力"但实现方式不同（如鸟扇翅膀飞、飞机喷气飞，都实现了"fly"）。</span></div>
+                <div class="followup-item"><b>问：为什么 Java 只能单继承？</b><span class="followup-answer">如果两个父类都有同名方法，子类不知道该用谁的（菱形继承问题）。接口没有这个问题，因为接口方法默认没有实现，就算有 default 方法，Java 也强制你重写解决冲突。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q3 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q3</span><span class="qa-question">常见的通信协议有哪些（TCP/HTTP/MQTT/RTC 等），分别在什么层</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 什么是"层"？（OSI 七层模型）</span><br>
+                网络通信就像寄快递，分了很多层，每层只管自己的事：<br>
+                <b>应用层</b>（你）：你写包裹内容（HTTP/MQTT 等）<br>
+                <b>传输层</b>（快递员）：决定怎么送（TCP 可靠/UDP 快速）<br>
+                <b>网络层</b>（分拣中心）：看地址决定往哪个城市送（IP 协议）<br>
+                <b>链路层 + 物理层</b>（货车/公路）：实际运输（Wi-Fi/网线）
+            </div>
+
+            <h2>常见通信协议分层一览</h2>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业分层表（OSI 模型 + TCP/IP 模型）</span><br>
+                <div class="table-wrap">
+                <table>
+                    <tr><th>协议</th><th>全称</th><th>OSI 层</th><th>TCP/IP 层</th><th>传输基础</th><th>特点 / 典型场景</th></tr>
+                    <tr><td><b>HTTP</b></td><td>HyperText Transfer Protocol</td><td>应用层（L7）</td><td>应用层</td><td>TCP（HTTP/3 用 QUIC/UDP）</td><td>请求-响应，无状态，RESTful API</td></tr>
+                    <tr><td><b>HTTPS</b></td><td>HTTP Secure</td><td>应用层（L7）</td><td>应用层</td><td>TCP + TLS/SSL</td><td>HTTP + 加密，证书认证，安全通信</td></tr>
+                    <tr><td><b>WebSocket</b></td><td>—</td><td>应用层（L7）</td><td>应用层</td><td>TCP（Upgrade 握手）</td><td>全双工持久连接，服务端主动推送</td></tr>
+                    <tr><td><b>MQTT</b></td><td>Message Queuing Telemetry Transport</td><td>应用层（L7）</td><td>应用层</td><td>TCP</td><td>发布/订阅，QoS 三级，头部最小 2B，IoT</td></tr>
+                    <tr><td><b>CoAP</b></td><td>Constrained Application Protocol</td><td>应用层（L7）</td><td>应用层</td><td>UDP</td><td>类 HTTP REST，资源受限设备，低功耗 IoT</td></tr>
+                    <tr><td><b>WebRTC</b></td><td>Web Real-Time Communication</td><td>应用层（L7）</td><td>应用层</td><td>UDP（SRTP/SCTP）</td><td>P2P 音视频，ICE/STUN/TURN 穿透</td></tr>
+                    <tr><td><b>FTP</b></td><td>File Transfer Protocol</td><td>应用层（L7）</td><td>应用层</td><td>TCP（21+20 端口）</td><td>可靠文件传输，断点续传</td></tr>
+                    <tr><td><b>SSH</b></td><td>Secure Shell</td><td>应用层（L7）</td><td>应用层</td><td>TCP（22 端口）</td><td>加密远程登录，端口转发，SFTP</td></tr>
+                    <tr><td><b>DNS</b></td><td>Domain Name System</td><td>应用层（L7）</td><td>应用层</td><td>UDP（主）/ TCP（辅）</td><td>域名 → IP 解析，分布式数据库</td></tr>
+                    <tr><td><b>DHCP</b></td><td>Dynamic Host Configuration Protocol</td><td>应用层（L7）</td><td>应用层</td><td>UDP（67/68 端口）</td><td>自动分配 IP、子网掩码、网关</td></tr>
+                    <tr><td><b>SMTP</b></td><td>Simple Mail Transfer Protocol</td><td>应用层（L7）</td><td>应用层</td><td>TCP（25/587 端口）</td><td>发邮件，配合 POP3/IMAP 收邮件</td></tr>
+                    <tr><td><b>gRPC</b></td><td>gRPC Remote Procedure Call</td><td>应用层（L7）</td><td>应用层</td><td>HTTP/2 (TCP)</td><td>Protobuf 序列化，流式调用，微服务</td></tr>
+                    <tr><td><b>RTMP / HLS</b></td><td>—</td><td>应用层（L7）</td><td>应用层</td><td>TCP / HTTP(TCP)</td><td>直播推流/自适应码率视频流</td></tr>
+                    <tr><td><b>TCP</b></td><td>Transmission Control Protocol</td><td>传输层（L4）</td><td>传输层</td><td>—</td><td>面向连接，可靠有序，流量/拥塞控制</td></tr>
+                    <tr><td><b>UDP</b></td><td>User Datagram Protocol</td><td>传输层（L4）</td><td>传输层</td><td>—</td><td>无连接，不可靠低延迟，音视频/游戏</td></tr>
+                    <tr><td><b>IP</b></td><td>Internet Protocol</td><td>网络层（L3）</td><td>网络层</td><td>—</td><td>路由寻址，IPv4/IPv6，不可靠</td></tr>
+                    <tr><td><b>ICMP</b></td><td>Internet Control Message Protocol</td><td>网络层（L3）</td><td>网络层</td><td>—</td><td>错误报告，ping/traceroute</td></tr>
+                    <tr><td><b>ARP</b></td><td>Address Resolution Protocol</td><td>L2~L3</td><td>网络层</td><td>—</td><td>IP → MAC 地址解析</td></tr>
+                    <tr><td><b>Ethernet</b></td><td>—</td><td>数据链路层（L2）</td><td>网络接口层</td><td>—</td><td>有线局域网，MAC 寻址，CSMA/CD</td></tr>
+                    <tr><td><b>Wi-Fi (802.11)</b></td><td>—</td><td>数据链路层（L2）</td><td>网络接口层</td><td>—</td><td>无线局域网，2.4/5/6 GHz，CSMA/CA</td></tr>
+                </table>
+                </div>
+                <b>按层次归类</b>：应用层（HTTP/HTTPS/WebSocket/MQTT/CoAP/WebRTC/FTP/SSH/DNS/DHCP/SMTP/gRPC/RTMP/HLS）→ 传输层（TCP/UDP）→ 网络层（IP/ICMP/ARP）→ 链路层（Ethernet/Wi-Fi）
+            </div>
+
+            <h2>TCP 三次握手（建立连接的过程）</h2>
+            <div class="concept-box">
+                <span class="c-title">💡 类比：三次握手 = 打电话</span><br>
+                <b>① SYN（你拨号）</b>：你 → 服务器："喂，能听到吗？"（我想建立连接）<br>
+                <b>② SYN-ACK（对方接听）</b>：服务器 → 你："能听到，你能听到我吗？"（我准备好了）<br>
+                <b>③ ACK（确认）</b>：你 → 服务器："我也能听到你，开始说话吧！"（连接建立）
+            </div>
+            <div class="diagram">客户端（你）                    服务器
+    |                            |
+    |--- 1. SYN (我想连接) -----&gt;|
+    |                            |
+    |&lt;-- 2. SYN-ACK (收到，我好了) ---|
+    |                            |
+    |--- 3. ACK (我也好了) -----&gt;|
+    |                            |
+    |======= 连接已建立，开始传输数据 =======|</div>
+
+            <h2>UDP 的工作方式（无连接）</h2>
+            <div class="concept-box">
+                <span class="c-title">💡 类比：UDP = 对讲机</span><br>
+                你按下按钮直接说话，不确认对方能不能听到。对方可能收到了，也可能没收到。<br>
+                适合视频通话：少一帧画面没关系，但如果卡着等重传，整个画面都卡住了。
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：TCP 和 UDP 怎么选？</b><span class="followup-answer">要可靠（文件传输、网页、邮件）→ TCP。要实时（视频通话、游戏、直播）→ UDP，丢几帧没关系，延迟高了不能忍。</span></div>
+                <div class="followup-item"><b>问：HTTPS 比 HTTP 多了什么？</b><span class="followup-answer">HTTP 是明文传输（就像寄明信片，谁都能看）；HTTPS 在外面加了一层 TLS 加密（就像把信装在保险箱里），还验证网站身份防止假冒。</span></div>
+                <div class="followup-item"><b>问：HTTP/2 多路复用是什么？</b><span class="followup-answer">HTTP/1.1 一次只能请求一个文件，等返回才能请求下一个（排队）。HTTP/2 可以在一个连接上同时发送多个请求和响应，不用排队。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q4 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q4</span><span class="qa-question">如果想让底层的 View 触摸事件直接触发，不通过层层拦截，怎么实现</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 先理解 Android 事件分发机制</span><br>
+                你点了一下屏幕，事件传递路径：<br>
+                <b>Activity</b>（整个应用入口）→ <b>Window</b>（窗口）→ <b>ViewGroup</b>（布局容器）→ <b>View</b>（具体按钮）<br>
+                每一层都可以选择"拦截"（自己处理，不给下层）或者"放行"（让下层处理）。<br>
+                默认情况下，事件从外到内传递（爸爸→儿子→孙子）。问题：如果想让孙子直接处理，不让爸爸和儿子插手，怎么办？
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：事件分发三个核心方法</span><br>
+                <table>
+                    <tr><th>方法</th><th>含义</th><th>返回值影响</th></tr>
+                    <tr><td><b>dispatchTouchEvent()</b></td><td>事件分发入口，决定是否将事件交给当前 View 或子 View</td><td>true = 消费，false = 不消费往上抛</td></tr>
+                    <tr><td><b>onInterceptTouchEvent()</b></td><td>（仅 ViewGroup 有）决定是否拦截事件不给子 View</td><td>true = 拦截，false = 放行给子 View</td></tr>
+                    <tr><td><b>onTouchEvent()</b></td><td>处理事件的具体逻辑</td><td>true = 消费，false = 不处理往上抛</td></tr>
+                </table>
+                <b>事件序列</b>：一个完整的触摸操作包含 DOWN → 若干 MOVE → UP。一旦某次返回 true，后续事件继续发给它；如果返回 false，整个序列都不再发给它。
+            </div>
+
+            <div class="diagram">手指点击屏幕 ↓
+    Activity（活动）
+        ↓ dispatchTouchEvent
+    ViewGroup（布局，如 LinearLayout）
+        ↓ onInterceptTouchEvent?  — 要不要拦截？
+        ├── 拦截 → ViewGroup 自己处理，不给儿子
+        └── 不拦截 → 传给子 View ↓
+    View（目标按钮）
+        ↓ onTouchEvent?  — 要不要消费？
+        ├── 消费了（返回 true）→ 结束
+        └── 没消费（返回 false）→ 往上抛给 ViewGroup</div>
+
+            <h2>四种实现方式</h2>
+
+            <h3>方式 1：不让爸爸拦截（爸爸放弃拦截权）</h3>
+            <div class="code-block">
+<span class="comment">// 自定义一个 ViewGroup，永远不拦截触摸事件</span>
+<span class="comment">// 这样不管你怎么点，事件都会直接传到子 View</span>
+<span class="keyword">public class</span> <span class="type">NoInterceptLayout</span> <span class="keyword">extends</span> <span class="type">ViewGroup</span> {
+    <span class="meta">@Override</span>
+    <span class="keyword">public boolean</span> onInterceptTouchEvent(MotionEvent ev) {
+        <span class="comment">// 返回 false = "我不拦截，全部交给子 View 处理"</span>
+        <span class="keyword">return false</span>;
+    }
+}
+            </div>
+
+            <h3>方式 2：儿子跟爸爸说"别管我"</h3>
+            <div class="code-block">
+<span class="comment">// 在子 View 里调用：请求爸爸不要拦截我的事件</span>
+<span class="comment">// 典型场景：ScrollView 里嵌套了一个可以横向滑动的 ViewPager</span>
+<span class="comment">// 如果不调用这个，ScrollView 会拦截横向滑动事件，导致 ViewPager 划不动</span>
+getParent().requestDisallowInterceptTouchEvent(<span class="keyword">true</span>);
+<span class="comment">// 参数 true = "爸爸你不要拦截我的触摸事件"</span>
+<span class="comment">// 参数 false = "爸爸你可以拦截了"（恢复默认）</span>
+            </div>
+            <div class="code-explain">
+                <strong>🔍 这个最常用：</strong>解决了 ScrollView + ViewPager 的滑动冲突。<br>
+                当检测到用户是横向滑动时，子 View 调用此方法让 ScrollView 不要抢事件。
+            </div>
+
+            <h3>方式 3：儿子自己把事件吃了，不给爸爸机会</h3>
+            <div class="code-block">
+<span class="comment">// onTouchEvent 返回 true 表示：事件我已经处理了，不用再往上汇报了</span>
+<span class="meta">@Override</span>
+<span class="keyword">public boolean</span> onTouchEvent(MotionEvent event) {
+    <span class="comment">// 你的处理逻辑...</span>
+    <span class="keyword">return true</span>;  <span class="comment">// true = "我吃掉了，别往上传"</span>
+}
+<span class="comment">// 如果返回 false = "我没处理"，事件会往上传给父 View 的 onTouchEvent</span>
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：事件分发中 onClick 什么时候触发？</b><span class="followup-answer">顺序：onTouch（触摸监听）→ onTouchEvent（触摸事件）→ onClick（点击事件）。如果 onTouch 返回 true，onTouchEvent 和 onClick 都不会触发。</span></div>
+                <div class="followup-item"><b>问：RecyclerView 点击 item 没反应可能是什么原因？</b><span class="followup-answer">可能是 item 里的子 View（如 ImageView、Button）把事件拦截了没有传给 item 本身。给子 View 设置 <code>android:clickable="false"</code> 解决。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q5 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q5</span><span class="qa-question">讲一下 RTC 的 Room 是什么概念</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 RTC = Real-Time Communication（实时通信）</span><br>
+                就是视频通话、直播连麦这类技术。<br>
+                <b>Room（房间）</b>就是"虚拟会议室"。A、B、C 三个人进入同一个 Room，他们就能互相看到听到。不同 Room 的人互相隔离。就像 Zoom 里不同会议房间互不干扰。
+            </div>
+
+            <h2>Room 的核心机制</h2>
+            <ul>
+                <li><b>加入/离开</b>：用户通过房间名加入，其他人收到通知"有人来了"</li>
+                <li><b>媒体流传输</b>：同一个房间的人互相发送自己的音视频</li>
+                <li><b>权限控制</b>：可以设置某些人只能看不能说（观众模式）</li>
+                <li><b>信令服务器</b>：负责协调谁加入了、谁离开了、交换连接信息</li>
+            </ul>
+
+            <h2>WebRTC 连接流程（信令过程）</h2>
+            <div class="diagram">用户A                      信令服务器                    用户B
+  |                            |                            |
+  |--- 1. 创建 Offer 描述 ---&gt;|                            |
+  |  (我支持什么格式的视频)   |--- 转发 Offer -----------&gt;|
+  |                            |                            |
+  |&lt;-- 转发 Answer ------------|--- 2. 创建 Answer --------|
+  |                            |     (我也支持，来连吧)     |
+  |                            |                            |
+  |&lt;=== 3. ICE 候选地址交换 ===&gt;|&lt;=== (互相告诉对方自己的 ===&gt;|
+  |    (告诉对方我的IP和端口)   |     公网 IP 和端口)        |
+  |                            |                            |
+  |&lt;========= 4. P2P 直连建立，音视频传输 ================&gt;|</div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 STUN / TURN 是干什么的？</span><br>
+                <b>STUN</b>：帮你找到自己的"公网地址"。因为你在内网（比如公司 WiFi），外面的人不知道你的真实地址，STUN 服务器告诉你"你的公网 IP 是 xxx"。<br>
+                <b>TURN</b>：如果两个人都在很严格的网络里（比如公司防火墙），没办法直接连，TURN 服务器就当中转站，帮你们转发数据（速度慢但能连上）。
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：一个房间能支持多少人？</b><span class="followup-answer">P2P 直连一般 4-8 人（每个人都要上传给其他人）；用 SFU（服务端转发）架构可以支持几十上百人，服务端只转发不处理，是目前主流方案。</span></div>
+                <div class="followup-item"><b>问：信令服务器为什么没有统一标准？</b><span class="followup-answer">因为"加入房间"、"踢人"、"权限控制"这些逻辑每个业务不一样，WebRTC 只管媒体传输，信令部分留给开发者自己实现（用 WebSocket 或 MQTT 都行）。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q6 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q6</span><span class="qa-question">TextureView 和 SurfaceView 的区别，怎么选</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 这两个都是"用来显示视频/相机画面"的 View</span><br>
+                <b>SurfaceView</b>：在 View 体系之外单独开了一个"画板"，性能好，但不能做动画（不能缩放/旋转）。<br>
+                <b>TextureView</b>：在 View 体系内部当"普通控件"，可以做动画、可以截屏，但性能稍差。
+            </div>
+
+            <div class="table-wrap">
+            <table>
+                <tr><th>对比项</th><th>SurfaceView</th><th>TextureView</th></tr>
+                <tr><td>性能</td><td>👍 好（独立绘制层，不走 View 渲染管线）</td><td>👎 差一些（需要 GPU 额外处理一次）</td></tr>
+                <tr><td>能做动画吗？</td><td>❌ 不能（平移/缩放/旋转都不行）</td><td>✅ 能（可以随便做动画）</td></tr>
+                <tr><td>能截屏吗？</td><td>❌ 不能（截屏时内容是黑的）</td><td>✅ 能（getBitmap() 直接拿画面）</td></tr>
+                <tr><td>需要单独线程吗？</td><td>需要（在子线程更新画面）</td><td>不需要（在 UI 线程更新）</td></tr>
+                <tr><td>适合做什么？</td><td>视频播放、Camera 预览</td><td>Camera 预览同时做动画、需要截屏</td></tr>
+            </table>
+            </div>
+
+            <div class="highlight-box">
+                <b>怎么选？</b><br>
+                · 只是播放视频 → <b>SurfaceView</b>（性能好、省电）<br>
+                · 相机预览要缩放/旋转 → <b>TextureView</b><br>
+                · 需要截取画面内容 → <b>TextureView</b><br>
+                · Android 7.0+ Google 推荐用 SurfaceView（优化了 Z 轴重叠问题）
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：为什么 SurfaceView 性能更好？</b><span class="followup-answer">SurfaceView 有独立的硬件合成层（Overlay），画面直接合成不需要经过 View 的渲染管线。TextureView 需要在 GPU 里先渲染到纹理，再经过 View 系统显示，多了一步操作。</span></div>
+                <div class="followup-item"><b>问：ExoPlayer 用的什么？</b><span class="followup-answer">ExoPlayer 的 PlayerView 默认用 SurfaceView（性能好），你可以通过设置 <code>app:surface_type="texture_view"</code> 切换。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q7 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q7</span><span class="qa-question">RxJava 中 BehaviorSubject / PublishSubject 的区别，flatMap / concatMap 的区别</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 先理解 RxJava 的核心概念</span><br>
+                <b>Observable</b>（被观察者/事件源）= "广播电台"——不断发射数据<br>
+                <b>Observer</b>（观察者）= "收音机"——接收数据并处理<br>
+                <b>Subject</b> = 同时是电台和收音机——你可以主动往里面塞数据，别人也可以订阅它来接收。
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：RxJava 的 Subject 类型</span><br>
+                <b>Subject</b> 既是 Observable（可被订阅）又是 Observer（可手动发射数据），是热数据流。<br>
+                <table>
+                    <tr><th>类型</th><th>订阅行为</th><th>缓存</th><th>初始化</th><th>典型场景</th></tr>
+                    <tr><td><b>PublishSubject</b></td><td>只收到订阅之后发射的数据</td><td>无缓存</td><td>create()</td><td>事件总线、按钮点击</td></tr>
+                    <tr><td><b>BehaviorSubject</b></td><td>收到最近一次 + 之后的数据</td><td>缓存最新 1 个</td><td>createDefault(v)</td><td>状态管理、LiveData 替代</td></tr>
+                    <tr><td><b>ReplaySubject</b></td><td>收到所有历史数据（无论何时订阅）</td><td>缓存全部</td><td>create()</td><td>缓存回放</td></tr>
+                    <tr><td><b>AsyncSubject</b></td><td>只收到完成前的最后一个数据</td><td>缓存最后一个</td><td>create()</td><td>只关心最终结果（如耗时任务）</td></tr>
+                </table>
+                <b>Hot vs Cold</b>：Observable 是冷的（有订阅才发射），Subject 是热的（无订阅也可发射）。BehaviorSubject 类似 LiveData（粘性事件），PublishSubject 类似普通事件总线。
+            </div>
+
+            <h2>BehaviorSubject vs PublishSubject</h2>
+            <div class="table-wrap">
+            <table>
+                <tr><th>对比项</th><th>BehaviorSubject</th><th>PublishSubject</th></tr>
+                <tr><td>新用户订阅时</td><td>会立即收到<b>最近一次</b>的数据（哪怕你订阅晚了也能拿到最新值）</td><td>只收到<b>订阅之后</b>产生的数据（之前发出的不补）</td></tr>
+                <tr><td>初始化</td><td>需要给一个默认值</td><td>不需要默认值</td></tr>
+                <tr><td>类比</td><td>像"公告板"——你过来看的时候能看到最新的一条公告</td><td>像"广播"——错过了就错过了，不会回放</td></tr>
+                <tr><td>典型用途</td><td>状态管理，比如"当前是否登录"</td><td>事件总线，比如"按钮点击"</td></tr>
+            </table>
+            </div>
+
+            <div class="code-block">
+<span class="comment">// 代码对比：</span>
+
+<span class="comment">// BehaviorSubject：新来的人能看到最近的状态</span>
+BehaviorSubject&lt;Boolean&gt; loginState = BehaviorSubject.createDefault(<span class="keyword">false</span>);
+<span class="comment">// 有个用户登录了，发射 true</span>
+loginState.onNext(<span class="keyword">true</span>);
+
+<span class="comment">// 后来才订阅的人，不需要等下一次发射，立即拿到最近的值（true）</span>
+loginState.subscribe(isLoggedIn -> {
+    <span class="comment">// 这里会立刻打印 "true"，不会等到下一次状态变化</span>
+    System.out.println(<span class="string">"登录状态："</span> + isLoggedIn);
+});
+
+<span class="comment">// PublishSubject：新来的人只能看到未来发生的事</span>
+PublishSubject&lt;String&gt; eventBus = PublishSubject.create();
+
+<span class="comment">// 先订阅</span>
+eventBus.subscribe(event -> System.out.println(<span class="string">"收到事件："</span> + event));
+
+<span class="comment">// 然后发射事件，订阅者才能收到</span>
+eventBus.onNext(<span class="string">"click"</span>);   <span class="comment">// 打印: 收到事件：click</span>
+eventBus.onNext(<span class="string">"scroll"</span>);  <span class="comment">// 打印: 收到事件：scroll</span>
+            </div>
+
+            <h2>flatMap vs concatMap</h2>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释（面试重点）</span><br>
+                <table>
+                    <tr><th>维度</th><th>flatMap</th><th>concatMap</th></tr>
+                    <tr><td>内部 Observable</td><td>并发订阅（merge），无序</td><td>串行订阅（concat），有序</td></tr>
+                    <tr><td>顺序保证</td><td>❌ 不保证，结果可能交错</td><td>✅ 严格按源 Observable 的顺序</td></tr>
+                    <tr><td>性能</td><td>高（并发）</td><td>低一些（串行等待）</td></tr>
+                    <tr><td>适用场景</td><td>多个独立请求并行（如同时加载用户信息和商品列表）</td><td>有依赖顺序的请求（如先登录→再获取 Token→再获取用户信息）</td></tr>
+                </table>
+                <b>相关操作符</b>：<b>switchMap</b> 发射新 Observable 时取消上一个（搜索联想），<b>concatMapEager</b> 预订阅所有源但按顺序发射结果。
+            </div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 通俗理解</span><br>
+                你有一个列表 [1,2,3]，对每个数字要做两个操作（×10+1, ×10+2）。<br>
+                <b>flatMap</b>：1、2、3 同时开始，谁先做完算谁 → 结果可能 21 11 31 12 22 32（顺序乱）<br>
+                <b>concatMap</b>：先做完 1 的全部，再做 2 的，再做 3 的 → 结果一定 11 12 21 22 31 32
+            </div>
+
+            <div class="code-block">
+Observable&lt;Integer&gt; source = Observable.just(1, 2, 3);
+<span class="comment">// .just(1,2,3) = 一次性发射1,2,3三个数字</span>
+
+<span class="comment">// flatMap：内部操作可以并发，顺序不确定</span>
+<span class="comment">// 结果可能：11 12 21 22 31 32（数字交错）</span>
+source.flatMap(i -> Observable.just(i * 10 + 1, i * 10 + 2))
+      .subscribe(System.out::println);
+
+<span class="comment">// concatMap：内部操作串行，顺序一定保持</span>
+<span class="comment">// 结果一定：11 12 21 22 31 32</span>
+source.concatMap(i -> Observable.just(i * 10 + 1, i * 10 + 2))
+      .subscribe(System.out::println);
+            </div>
+            <div class="code-explain">
+                <b>🔍 翻译：</b><br>
+                <code>flatMap</code> = 扁平映射，把 1 变成 [11,12]，把 2 变成 [21,22]，最后合并成一串数字<br>
+                <code>concatMap</code> = 串联映射，同上但是严格按顺序，1 的两个数字出完了才处理 2
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：switchMap 是什么？</b><span class="followup-answer">和 flatMap 类似，但如果有新的事件来了，它会取消上一个还没完成的任务。典型场景：搜索框联想，用户还在打字时之前的网络请求应该取消，只保留最新的。</span></div>
+                <div class="followup-item"><b>问：背压（Backpressure）是什么？</b><span class="followup-answer">上游发得太快，下游处理不过来，数据堆积可能 OOM。用 Flowable（支持背压的 Observable）配合丢弃/缓存策略解决。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q8 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q8</span><span class="qa-question">有没有实现过自定义 View，具体怎么实现</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 自定义 View 就是"自己画一个控件"</span><br>
+                系统的 Button、TextView 不满足需求时，你可以从零画一个。<br>
+                比如你想做一个圆形进度条（类似手表表盘），系统没有现成的，你就自己画。
+            </div>
+
+            <h2>自定义 View 的完整流程</h2>
+            <div class="diagram">1. 继承 View 类（extends View）
+     ↓
+2. 写构造方法（3个版本都要写）
+     ↓
+3. 重写 onMeasure()  ← 告诉系统这个控件有多大
+     ↓
+4. 重写 onDraw()     ← 用画笔(Paint)在画布(Canvas)上画东西
+     ↓
+5. 写完交给系统，用 invalidate() 刷新画面</div>
+
+            <div class="code-block">
+<span class="comment">/**
+ * 自定义圆形进度条 View —— 完整代码逐行解析
+ */</span>
+<span class="keyword">public class</span> <span class="type">CircleProgressView</span> <span class="keyword">extends</span> <span class="type">View</span> {
+
+    <span class="comment">// 声明三个"画笔"（Paint），用来画不同的东西</span>
+    <span class="keyword">private</span> Paint backPaint;     <span class="comment">// 画背景圆环</span>
+    <span class="keyword">private</span> Paint progressPaint; <span class="comment">// 画进度圆弧</span>
+    <span class="keyword">private</span> Paint textPaint;     <span class="comment">// 画文字</span>
+
+    <span class="keyword">private</span> <span class="type">float</span> progress = 0f;  <span class="comment">// 当前进度 0~100</span>
+    <span class="keyword">private</span> RectF arcRect;        <span class="comment">// 圆环的绘制范围（左上角x,y + 右下角x,y）</span>
+
+    <span class="comment">// ===== 构造方法（必须写3个版本）=====</span>
+    <span class="keyword">public</span> <span class="type">CircleProgressView</span>(Context context) {
+        <span class="keyword">this</span>(context, <span class="keyword">null</span>);  <span class="comment">// 第1个调用第2个</span>
+    }
+    <span class="keyword">public</span> <span class="type">CircleProgressView</span>(Context context, AttributeSet attrs) {
+        <span class="keyword">super</span>(context, attrs);   <span class="comment">// 调用父类 View 的构造</span>
+        init();                  <span class="comment">// 初始化画笔</span>
+    }
+    <span class="keyword">public</span> <span class="type">CircleProgressView</span>(Context context, AttributeSet attrs, <span class="type">int</span> style) {
+        <span class="keyword">super</span>(context, attrs, style);
+        init();
+    }
+
+    <span class="comment">// ===== 初始化画笔 =====</span>
+    <span class="keyword">private void</span> init() {
+        backPaint = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG);   <span class="comment">// 抗锯齿（边缘更平滑）</span>
+        backPaint.setStyle(Paint.Style.STROKE);            <span class="comment">// STROKE = 只画边框（不填充内部）</span>
+        backPaint.setStrokeWidth(20);                      <span class="comment">// 线条宽度 20 像素</span>
+        backPaint.setColor(Color.LTGRAY);                  <span class="comment">// 浅灰色</span>
+
+        progressPaint = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG);
+        progressPaint.setStyle(Paint.Style.STROKE);
+        progressPaint.setStrokeWidth(20);
+        progressPaint.setColor(Color.BLUE);                <span class="comment">// 蓝色</span>
+        progressPaint.setStrokeCap(Paint.Cap.ROUND);       <span class="comment">// 线条两端是圆头的，不是平的</span>
+
+        textPaint = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG);
+        textPaint.setTextSize(50);                         <span class="comment">// 字体大小</span>
+        textPaint.setColor(Color.BLACK);
+        textPaint.setTextAlign(Paint.Align.CENTER);        <span class="comment">// 文字居中对齐</span>
+    }
+
+    <span class="comment">// ===== 测量大小：告诉父布局"我有多大" =====</span>
+    <span class="meta">@Override</span>
+    <span class="keyword">protected void</span> onMeasure(<span class="type">int</span> widthMeasureSpec, <span class="type">int</span> heightMeasureSpec) {
+        <span class="comment">// 获取父布局建议的宽度，然后强制宽高相等（正方形）</span>
+        <span class="type">int</span> size = MeasureSpec.getSize(widthMeasureSpec);
+        setMeasuredDimension(size, size);
+    }
+
+    <span class="comment">// ===== 核心绘制：用画笔在画布上画东西 =====</span>
+    <span class="meta">@Override</span>
+    <span class="keyword">protected void</span> onDraw(Canvas canvas) {
+        <span class="comment">// canvas = 画布，所有绘制都在它上面进行</span>
+
+        <span class="comment">// 1. 画背景圆环（灰色、完整的圆）</span>
+        <span class="comment">// drawArc(范围, 起始角度, 扫过的角度, 是否连到圆心, 画笔)</span>
+        canvas.drawArc(arcRect, 0, 360, <span class="keyword">false</span>, backPaint);
+        <span class="comment">// 0 = 从正右方开始画，360 = 画一整圈</span>
+
+        <span class="comment">// 2. 画进度圆弧（蓝色、根据进度画一部分）</span>
+        <span class="type">float</span> sweep = progress / 100f * 360;  <span class="comment">// 进度百分比 → 角度</span>
+        canvas.drawArc(arcRect, -90, sweep, <span class="keyword">false</span>, progressPaint);
+        <span class="comment">// -90 = 从正上方开始画（表盘12点方向）</span>
+        <span class="comment">// 比如进度50% → sweep = 180度（半圆）</span>
+
+        <span class="comment">// 3. 画中间的文字（如 "75%"）</span>
+        <span class="type">int</span> percent = (<span class="type">int</span>) progress;
+        canvas.drawText(percent + <span class="string">"%"</span>,
+                getWidth() / 2f,                    <span class="comment">// X = 控件宽度一半（居中）</span>
+                getHeight() / 2f + 15,              <span class="comment">// Y = 控件高度一半往下偏一点</span>
+                textPaint);
+    }
+
+    <span class="comment">// ===== 对外提供更新方法 =====</span>
+    <span class="keyword">public void</span> setProgress(<span class="type">float</span> progress) {
+        <span class="keyword">this</span>.progress = Math.max(0, Math.min(100, progress));  <span class="comment">// 限制在 0~100 之间</span>
+        invalidate();  <span class="comment">// 通知系统重新绘制 → 会再次触发 onDraw()</span>
+    }
+}
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：onMeasure 的参数是什么意思？</b><span class="followup-answer">widthMeasureSpec 是一个"尺寸+模式"的组合。模式有三种：EXACTLY（具体值，如 200dp）、AT_MOST（最多不超过，如 wrap_content）、UNSPECIFIED（随便多大）。</span></div>
+                <div class="followup-item"><b>问：invalidate 和 requestLayout 的区别？</b><span class="followup-answer">invalidate：只重新画（onDraw），不改尺寸。requestLayout：重新测量+布局+画（onMeasure+onLayout+onDraw），更重。只改颜色文字用 invalidate 就够了。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q9 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q9</span><span class="qa-question">MVC 和 MVVM 的区别，ViewModel 生命周期长于 Activity 的底层原理</span></div>
+        <div class="qa-body">
+
+            <h2>MVC vs MVVM</h2>
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：MVC vs MVVM</span><br>
+                <table>
+                    <tr><th>维度</th><th>MVC（Model-View-Controller）</th><th>MVVM（Model-View-ViewModel）</th></tr>
+                    <tr><td>数据流向</td><td>View → Controller → Model → View（手动同步）</td><td>View ↔ ViewModel（双向绑定 / LiveData 自动同步）→ Model</td></tr>
+                    <tr><td>View 持有 Model 吗？</td><td>✅ 可能持有（Activity 直接操作 Model）</td><td>❌ ViewModel 不持有 View 引用</td></tr>
+                    <tr><td>测试性</td><td>差（Controller 耦合 Android 框架）</td><td>好（ViewModel 纯 Java/Kotlin，可单元测试）</td></tr>
+                    <tr><td>生命周期</td><td>Controller 跟随 Activity 销毁</td><td>ViewModel 在 Activity 重建后仍存活</td></tr>
+                    <tr><td>耦合度</td><td>高（Activity 常兼任 Controller 和 View）</td><td>低（View 只观察数据，不直接操作逻辑）</td></tr>
+                </table>
+            </div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 通俗理解</span><br>
+                <b>MVC</b>：Activity 既是"店长"（管理 UI）又是"服务员"（处理逻辑），事情多了就乱。<br>
+                <b>MVVM</b>：Activity 只负责"展示"，ViewModel 是"后台数据库"，两者通过 LiveData 自动同步。Activity 旋转关闭了，ViewModel 还在，回来时自动恢复数据。
+            </div>
+
+            <div class="diagram">MVC:
+    View (XML) &lt;---&gt; Controller (Activity) &lt;---&gt; Model (数据)
+        ↑ 互相持有，Activity 很胖，难以测试
+
+MVVM:
+    View (XML/Compose) &lt;---观察--- ViewModel (数据容器) ---调用---&gt; Model
+        ↑ 不持有 View，View 死了 ViewModel 还在</div>
+
+            <h2>ViewModel 为什么比 Activity 活得久？</h2>
+            <div class="concept-box">
+                <span class="c-title">💡 一句话：ViewModel 存放在一个"保险箱"里，Activity 旋转时保险箱被保留</span><br>
+                当手机旋转时，Activity 会被销毁重建（走 onCreate）。<br>
+                但 ViewModel 放在一个叫 <b>ViewModelStore</b> 的保险箱里，这个保险箱被系统保存下来，新的 Activity 直接打开保险箱拿出旧的 ViewModel 继续用。<br>
+                只有 Activity 真正"被关掉"（finish）时，保险箱才被清空，ViewModel 才销毁。
+            </div>
+
+            <div class="diagram">手机旋转发生：
+    Activity 旧（活着）
+        ↓ 系统调用 onRetainNonConfigurationInstance()
+        ↓ 把 ViewModelStore（保险箱）交出去
+    Activity 旧(onDestroy) → Activity 新(onCreate)
+        ↓ 系统调用 getLastNonConfigurationInstance()
+        ↓ 拿回同一个 ViewModelStore
+        ↓ ViewModel.getInstance() 返回的还是原来的实例！
+    
+    Activity 正常关闭（按返回键）：
+    Activity onDestroy → ViewModelStore.clear() → ViewModel.onCleared()</div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：ViewModel 里可以放 Context 吗？</b><span class="followup-answer">不能直接放 Activity 的 Context（会内存泄漏）。需要 Context 时用 AndroidViewModel（继承 ViewModel，能拿到 Application 级别的 Context）。</span></div>
+                <div class="followup-item"><b>问：两个 Fragment 之间怎么用 ViewModel 通信？</b><span class="followup-answer">两个 Fragment 都用 requireActivity() 获取同一个 ViewModel（作用域在 Activity 级别）。A 修改 ViewModel 数据，B 观察到变化自动更新。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q10 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q10</span><span class="qa-question">常用的数据集合类型有哪些，在项目中用过链表么</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 集合就是"装数据的容器"</span><br>
+                <b>List</b> = 有序列表，像排队（有先后顺序，可以重复）<br>
+                <b>Set</b> = 集合，像超市储物柜（不重复，每个东西只有一个）<br>
+                <b>Map</b> = 字典/通讯录，一个名字对应一个号码（键值对）
+            </div>
+
+            <div class="table-wrap">
+            <table>
+                <tr><th>类型</th><th>实现类</th><th>底层原理</th><th>适合场景</th></tr>
+                <tr><td rowspan="2"><b>List</b></td><td>ArrayList</td><td>数组（连续内存）</td><td>查多改少（用下标取数据快）</td></tr>
+                <tr><td>LinkedList</td><td>双向链表（节点+指针）</td><td>改多查少（头尾增删快）</td></tr>
+                <tr><td><b>Set</b></td><td>HashSet</td><td>哈希表</td><td>去重、判断是否存在</td></tr>
+                <tr><td><b>Map</b></td><td>HashMap</td><td>数组+链表+红黑树</td><td>键值对存储</td></tr>
+            </table>
+            </div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 数组 vs 链表 的区别</span><br>
+                <b>数组（ArrayList）</b>：就像火车，每节车厢紧挨着。找第 3 节车厢很快（直接走过去）。但要插入一节车厢，后面所有的都要挪位置（慢）。<br>
+                <b>链表（LinkedList）</b>：就像寻宝游戏，一个线索指向下一个位置。要找到第 3 个线索需要从头开始找（慢）。但插入一个线索很容易，只需要改前后两个线索的指向（快）。
+            </div>
+
+            <h2>链表在项目中的应用</h2>
+            <ul>
+                <li><b>消息队列</b>：消息不断从尾部加入、从头部取出，LinkedList 头尾操作很快</li>
+                <li><b>LRU 缓存</b>（最近最少使用）：LinkedHashMap 内部是 HashMap + 双向链表，访问过的数据移到尾部，满了就删头部的（最少用的）</li>
+                <li><b>Android Handler 的消息队列（MessageQueue）</b>：Message 通过 next 指针串成一个单向链表</li>
+            </ul>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：ArrayList 怎么扩容的？</b><span class="followup-answer">默认大小 10。满了之后扩大 1.5 倍（新容量 = 旧容量 + 旧容量 &gt;&gt; 1），然后把旧数据复制到新数组。尽量预估容量避免频繁扩容。</span></div>
+                <div class="followup-item"><b>问：HashMap 怎么存数据的？</b><span class="followup-answer">先算 key 的哈希值（hashCode），找到对应的桶（数组位置）。如果桶里没人就放进去；有人就对比 key 是否相同，相同覆盖，不同就挂在链表上。链表长度超 8 且数组超 64 时转为红黑树加快查询。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q11 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q11</span><span class="qa-question">String.length() 返回的是字符长度还是编码长度</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 核心概念：char 是啥？</span><br>
+                <b>char</b> 是 Java 中的基本数据类型，占 <b>2 字节</b>（16 位）。<br>
+                大部分常用字符（英文字母、汉字）只需要 1 个 char 就能表示。<br>
+                但像 emoji（😊）等特殊符号需要 <b>2 个 char</b> 拼在一起（叫做"代理对"）。<br>
+                <b>String.length() 返回的是 char 的个数</b>，不是字符数。
+            </div>
+
+            <div class="code-block">
+String s1 = <span class="string">"Hello"</span>;
+System.out.println(s1.length());           <span class="comment">// 5（每个英文字母占 1 个 char）</span>
+
+String s2 = <span class="string">"你好"</span>;
+System.out.println(s2.length());           <span class="comment">// 2（每个汉字也在 BMP 范围内，占 1 个 char）</span>
+
+String s3 = <span class="string">"😊"</span>;  <span class="comment">// 笑脸 emoji，Unicode 编码 U+1F60A</span>
+System.out.println(s3.length());           <span class="comment">// 2（😊 需要 2 个 char 拼成一个"代理对"）</span>
+
+<span class="comment">// 如果想得到"真正的字符数"（一个 emoji 算 1 个字符）</span>
+System.out.println(s3.codePointCount(0, s3.length()));  <span class="comment">// 1</span>
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：char 占几个字节？</b><span class="followup-answer">2 字节（16 位）。但一个 Unicode 字符可能占 1 个或 2 个 char。</span></div>
+                <div class="followup-item"><b>问：如果字符串里有 emoji，用 substring 会出问题吗？</b><span class="followup-answer">会。如果从 emoji 中间截断，会把代理对拆成两个无意义的字符。应该用 <code>s.offsetByCodePoints(0, n)</code> 找到第 n 个字符的正确位置再截取。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q12 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q12</span><span class="qa-question">String 的编码格式是什么</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 编码 = 文字 ↔ 二进制的转换规则</span><br>
+                计算机只能存 0 和 1，所以"中"这个字需要用一个规则转成二进制才能存。<br>
+                <b>UTF-16</b>：Java 内部用的，一个英文字母或汉字用 2 字节（有的用 4 字节）<br>
+                <b>UTF-8</b>：网络传输最常用，英文 1 字节，中文 3 字节，兼容性最好<br>
+                <b>GBK</b>：中国的编码标准，中文用 2 字节，英文用 1 字节（在中文场景比 UTF-8 省空间）
+            </div>
+
+            <div class="code-block">
+String text = <span class="string">"Hello中文😊"</span>;
+
+<span class="comment">// 同一个字符串，用不同编码转成字节，长度不一样</span>
+<span class="type">byte</span>[] utf8  = text.getBytes(StandardCharsets.UTF_8);
+System.out.println(utf8.length);   <span class="comment">// 13: H(1)+e(1)+l(1)+l(1)+o(1)+中(3)+文(3)+😊(4)</span>
+<span class="comment">// UTF-8 是变长的，英文1字节，中文3字节，emoji4字节</span>
+
+<span class="type">byte</span>[] utf16 = text.getBytes(StandardCharsets.UTF_16);
+System.out.println(utf16.length);  <span class="comment">// 28: BOM(2)+每个字符2字节×13个char</span>
+<span class="comment">// UTF-16 固定每个 char 2 字节，但开头有 2 字节的 BOM（字节顺序标记）</span>
+
+<span class="type">byte</span>[] gbk  = text.getBytes(<span class="string">"GBK"</span>);
+System.out.println(gbk.length);    <span class="comment">// 11: 英文字母各1字节+中文各2字节+emoji用?替代</span>
+            </div>
+            <div class="code-explain">
+                <b>🔍 为什么同样一段文字不同编码大小不同？</b><br>
+                UTF-8 对英文友好（1 字节），但对中文不友好（3 字节）；GBK 对中文友好（2 字节），但不支持 emoji。
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：为什么 Java 内部用 UTF-16？</b><span class="followup-answer">历史原因。Java 设计时（1995 年）认为 2 字节够表示所有字符（当时 Unicode 还没扩展到 emoji 等），而且固定长度方便快速随机访问（直接 char[ index ] 就能取第 N 个）。</span></div>
+                <div class="followup-item"><b>问：乱码怎么产生的？</b><span class="followup-answer">编码和解码用的规则不一致。比如对方用 UTF-8 编码发了"中"（3 字节 E4 B8 AD），你用 GBK 解码，会把这三个字节当成两个 GBK 字符来解析，就变成乱码了。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q13 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q13</span><span class="qa-question">volatile 的作用</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 先理解 CPU 缓存问题</span><br>
+                每个 CPU 核心有自己的 <b>缓存（Cache）</b>。线程 1 在 CPU1 上运行，修改了一个变量，但只写到了 CPU1 的缓存里，没有写回主内存。线程 2 在 CPU2 上运行，读的还是主内存的旧值。<br>
+                <b>volatile</b> 就是强制让线程每次读写都直接从主内存操作，不经过 CPU 缓存。
+            </div>
+
+            <div class="diagram">没有 volatile 时：
+    线程1（CPU1）修改变量 → CPU1 缓存（没写回主内存）
+    线程2（CPU2）读取变量 → 从主内存读（看不到线程1的修改）
+    ❌ 线程2 读到旧值
+
+有 volatile 时：
+    线程1 修改变量 → 立即写回主内存
+    线程2 读取变量 → 直接从主内存读（不走缓存）
+    ✅ 线程2 读到最新值</div>
+
+            <div class="code-block">
+<span class="comment">// 典型例子：用 volatile 停止线程</span>
+<span class="keyword">public class</span> <span class="type">StopThread</span> {
+    <span class="comment">// volatile 保证 running 的变化对所有线程立即可见</span>
+    <span class="keyword">private volatile boolean</span> running = <span class="keyword">true</span>;
+
+    <span class="keyword">public void</span> stop() {
+        running = <span class="keyword">false</span>;  <span class="comment">// 其他线程能立刻看到这个变化</span>
+    }
+
+    <span class="keyword">public void</span> run() {
+        <span class="comment">// 这个循环在另一个线程中执行</span>
+        <span class="keyword">while</span> (running) {  <span class="comment">// 读 volatile 变量，每次都从主内存拿</span>
+            <span class="comment">// 不加 volatile → JIT 可能把 while(running) 优化成 while(true)</span>
+            <span class="comment">// 或者线程2永远看不到线程1把 running 改成 false</span>
+        }
+    }
+}
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：volatile vs synchronized</span><br>
+                <table>
+                    <tr><th>特性</th><th>volatile</th><th>synchronized</th></tr>
+                    <tr><td>可见性</td><td>✅ 保证（写立即刷主内存，读强制从主内存拿）</td><td>✅ 保证（解锁前刷主内存，加锁时读主内存）</td></tr>
+                    <tr><td>原子性</td><td>❌ 不保证（i++ 三步会被打断）</td><td>✅ 保证（代码块内完全隔离）</td></tr>
+                    <tr><td>有序性（禁止重排）</td><td>✅ 保证（内存屏障）</td><td>✅ 保证（临界区串行化）</td></tr>
+                    <tr><td>性能开销</td><td>低（无锁上下文切换，仅内存屏障）</td><td>高（锁升级：偏向→轻量→重量，上下文切换）</td></tr>
+                    <tr><td>适用场景</td><td>一写多读的状态标志位、DCL 单例</td><td>多写多读、需要原子操作、多个操作需捆绑执行</td></tr>
+                </table>
+                <b>内存屏障（Memory Barrier）</b>：volatile 底层通过 LOCK 前缀指令实现，它像一个"栅栏"，禁止栅栏前后的指令越过栅栏重排，同时强制刷缓存/失效缓存。
+            </div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 volatile 的两个作用（通俗版）</span><br>
+                <b>1. 可见性</b>：写 volatile 变量立即写回主内存，其他线程读时强制从主内存拿（不走 CPU 缓存）。<br>
+                <b>2. 禁止指令重排</b>：编译器和 CPU 可能会为了优化而调整代码执行顺序（单线程看不出来）。<br>
+                ⚠️ <b>不保证原子性</b>：比如 <code>count++</code> 是"读→加→写"三步，volatile 不管中间过程，多个线程同时 count++ 还是会出错。
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：volatile 能保证 i++ 安全吗？</b><span class="followup-answer">不能。i++ 是三步操作（读取→加 1→写入），volatile 保证每一步的可见性，但三步之间可能被其他线程打断。需要原子性用 AtomicInteger 或 synchronized。</span></div>
+                <div class="followup-item"><b>问：volatile 和 synchronized 选哪个？</b><span class="followup-answer">只是"一写多读"的场景（如状态标志位）→ volatile。需要"原子操作"（如 i++）或"多个操作一起锁定" → synchronized。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q14 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q14</span><span class="qa-question">死锁为什么会出现，怎么避免</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 死锁 = 两个人互相等对方先放手</span><br>
+                线程 A 持有锁 1，等锁 2；线程 B 持有锁 2，等锁 1。<br>
+                两个人都等对方先放手，结果谁都不放，就卡死了。
+            </div>
+
+            <div class="diagram">线程A                    线程B
+  |                        |
+  |--- 拿到锁1 ---|        |
+  |               |        |
+  |       等待锁2中...     |--- 拿到锁2 ---|
+  |               |        |               |
+  |               |        |       等待锁1中...
+  |               |        |               |
+  |     ❌ 死锁！A等B，B等A，谁也动不了     |</div>
+
+            <div class="code-block">
+<span class="comment">// 死锁代码示例</span>
+Object lockA = <span class="keyword">new</span> Object();   <span class="comment">// 锁 A</span>
+Object lockB = <span class="keyword">new</span> Object();   <span class="comment">// 锁 B</span>
+
+<span class="comment">// 线程 1：先拿 A，再拿 B</span>
+<span class="keyword">new</span> Thread(() -> {
+    <span class="keyword">synchronized</span> (lockA) {          <span class="comment">// 拿到锁 A</span>
+        sleep(100);                    <span class="comment">// 故意等一下，让线程2有机会拿到锁 B</span>
+        <span class="keyword">synchronized</span> (lockB) {      <span class="comment">// 🔴 想要锁 B，但线程 2 拿着不放手</span>
+            System.out.println(<span class="string">"T1 完成任务"</span>);
+        }
+    }
+}).start();
+
+<span class="comment">// 线程 2：先拿 B，再拿 A</span>
+<span class="keyword">new</span> Thread(() -> {
+    <span class="keyword">synchronized</span> (lockB) {          <span class="comment">// 拿到锁 B</span>
+        sleep(100);                    <span class="comment">// 让线程1有机会拿到锁 A</span>
+        <span class="keyword">synchronized</span> (lockA) {      <span class="comment">// 🔴 想要锁 A，但线程 1 拿着不放手</span>
+            System.out.println(<span class="string">"T2 完成任务"</span>);
+        }
+    }
+}).start();
+
+<span class="comment">// 结果：线程1拿着A等B，线程2拿着B等A → 死锁</span>
+            </div>
+
+            <div class="tech-box">
+                <span class="t-title">📐 专业解释：死锁的四个必要条件（Coffman 条件）及对策</span><br>
+                <table>
+                    <tr><th>条件</th><th>说明</th><th>破坏方法</th><th>实现方式</th></tr>
+                    <tr><td><b>互斥</b></td><td>资源一次只能被一个线程占用</td><td>减少互斥（用乐观锁代替）</td><td>CAS（Compare And Swap）、读写锁分离</td></tr>
+                    <tr><td><b>持有并等待</b></td><td>线程持有资源的同时等待其他资源</td><td>一次性申请所有资源</td><td>先 tryLock 全部，失败则 unlock 已获取的</td></tr>
+                    <tr><td><b>不可剥夺</b></td><td>资源只能由持有者主动释放</td><td>允许超时剥夺</td><td><code>Lock.tryLock(timeout, unit)</code></td></tr>
+                    <tr><td><b>循环等待</b></td><td>多个线程形成资源等待环</td><td>固定锁顺序</td><td>所有线程按相同顺序加锁（如先 A 后 B）</td></tr>
+                </table>
+                <b>检测工具</b>：<code>jstack -l &lt;pid&gt;</code> 输出 "Found one Java-level deadlock"；<code>ThreadMXBean.findDeadlockedThreads()</code> 代码级检测。
+            </div>
+
+            <div class="concept-box">
+                <span class="c-title">💡 通俗理解</span><br>
+                死锁 = 两个人互相等对方先放手：线程 A 拿着锁 1 等锁 2，线程 B 拿着锁 2 等锁 1。<br>
+                四个条件缺一不可，所以只要打破一个就能避免。<b>最简单：所有线程按相同的顺序拿锁</b>（像排队，先拿 A 再拿 B，就不会有人 A 等 B、B 等 A）。
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：怎么排查死锁？</b><span class="followup-answer">用 <code>jstack -l 进程ID</code> 查看线程堆栈，日志会提示 "Found one Java-level deadlock" 并列出死锁的线程和它们等待的锁。</span></div>
+                <div class="followup-item"><b>问：活锁（Livelock）是什么？</b><span class="followup-answer">死锁是"完全不动"，活锁是"还在动但做不了正事"——比如两个人面对面让路，你往左我也往左，你往右我也往右，就是错不开。解决方案是随机等待时间（退避算法）。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q15 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q15</span><span class="qa-question">常用的组件间通信方法有哪些</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 组件间通信 = Android 中不同"零件"之间怎么传数据</span><br>
+                零件包括：Activity（页面）、Fragment（页面碎片）、Service（后台服务）等。
+            </div>
+
+            <div class="table-wrap">
+            <table>
+                <tr><th>方法</th><th>使用场景</th><th>大白话</th></tr>
+                <tr><td><b>Intent + Bundle</b></td><td>Activity 之间传数据</td><td>相当于"信封"，把数据装进去传给另一个页面</td></tr>
+                <tr><td><b>ViewModel + LiveData/Flow</b></td><td>Fragment &lt;→ Activity</td><td>共用一个"数据盒子"，一边改了另一边自动知道</td></tr>
+                <tr><td><b>Handler</b></td><td>子线程 → 主线程</td><td>子线程干完活"发消息"告诉主线程更新 UI</td></tr>
+                <tr><td><b>BroadcastReceiver</b></td><td>全局事件（如网络变化）</td><td>像"大喇叭广播"，谁想听就注册一下</td></tr>
+                <tr><td><b>AIDL / Binder</b></td><td>跨进程（不同 App 之间）</td><td>两个 App 之间通信，像"国际快递"</td></tr>
+            </table>
+            </div>
+
+            <div class="highlight-box">
+                <b>推荐方案</b>：<br>
+                · 同页面内 Fragment 通信 → <b>ViewModel + StateFlow</b><br>
+                · 不同页面传数据 → <b>Intent + Bundle</b><br>
+                · 跨进程 → <b>AIDL</b> 或 <b>ContentProvider</b>
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：EventBus 为什么不推荐了？</b><span class="followup-answer">EventBus 用反射在运行时找事件处理方法，调试困难（找不到谁发谁收）。现在推荐 ViewModel + LiveData/Flow，类型安全、可追溯、生命周期感知。</span></div>
+                <div class="followup-item"><b>问：LiveData 和 StateFlow 选哪个？</b><span class="followup-answer">新项目推荐 StateFlow：支持协程，可以在子线程更新值，功能更强大。LiveData 简单但只能在主线程更新，适合 Kotlin 还未全面使用的项目。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q16 -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q16</span><span class="qa-question">讲一下依赖注入是什么，原理是什么</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 依赖注入 = "你要的东西我给你，别自己造"</span><br>
+                反面例子：你要用数据库，自己 new 了一个数据库对象（紧耦合）。<br>
+                正面例子：你声明"我需要数据库"，框架自动给你拿一个现成的（松耦合）。<br>
+                就像去餐厅：不用自己种菜、自己炒菜（new 对象），而是告诉服务员我要什么（声明依赖），厨房做好了端上来（框架注入）。
+            </div>
+
+            <div class="code-block">
+<span class="comment">// ❌ 反面：自己 new 依赖（紧耦合，换数据库实现要改代码）</span>
+<span class="keyword">public class</span> <span class="type">UserViewModel</span> {
+    <span class="keyword">private</span> UserRepository repo;
+    <span class="keyword">public</span> <span class="type">UserViewModel</span>() {
+        <span class="keyword">this</span>.repo = <span class="keyword">new</span> <span class="type">UserRepository</span>();  <span class="comment">// 自己创建，写死了具体实现</span>
+    }
+}
+
+<span class="comment">// ✅ 正面：依赖注入（构造方法传入，灵活可替换）</span>
+<span class="keyword">public class</span> <span class="type">UserViewModel</span> {
+    <span class="keyword">private final</span> UserRepository repo;  <span class="comment">// 只管用，不管创建</span>
+    <span class="keyword">public</span> <span class="type">UserViewModel</span>(UserRepository repo) {  <span class="comment">// 别人把 repo 给我</span>
+        <span class="keyword">this</span>.repo = repo;
+    }
+}
+
+<span class="comment">// 测试时，可以轻松换成 Mock 对象</span>
+UserRepository mockRepo = <span class="keyword">new</span> MockUserRepository();  <span class="comment">// 假的数据库</span>
+UserViewModel vm = <span class="keyword">new</span> UserViewModel(mockRepo);   <span class="comment">// 注入假的，不用改 ViewModel 代码</span>
+            </div>
+
+            <h2>三种注入方式</h2>
+            <ul>
+                <li><b>构造方法注入</b>（最推荐）：通过构造方法传参，依赖明确且不可变</li>
+                <li><b>Setter 注入</b>：通过 setXxx() 方法设置，可随时更换</li>
+                <li><b>字段注入</b>（如 @Inject）：直接给字段赋值，不推荐（依赖不直观）</li>
+            </ul>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：Dagger 和 Hilt 什么关系？</b><span class="followup-answer">Hilt 是 Dagger 的 Android 专用封装，把很多复杂的配置简化了。Hilt 帮你管理 Android 组件的生命周期（Activity 创建时注入，销毁时清除）。</span></div>
+                <div class="followup-item"><b>问：Koin 和 Dagger 区别？</b><span class="followup-answer">Koin 用 Kotlin DSL 在运行时注入（配置简单但报错在运行时），Dagger 在编译时生成代码（编译就检查出错误，性能更好）。大项目用 Dagger，小项目/Kotlin 项目用 Koin。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q17（原 Q18-19） -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q17</span><span class="qa-question">其他：解决过比较难的需求或者 Bug</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 这是开放题，面试官看的是你的"问题解决思路"</span><br>
+                推荐用 <b>STAR 法则</b> 回答：<br>
+                <b>S（Situation）</b>：什么项目、什么背景<br>
+                <b>T（Task）</b>：遇到了什么问题<br>
+                <b>A（Action）</b>：你具体做了什么（用了什么工具、分析了什么）<br>
+                <b>R（Result）</b>：结果怎么样（最好有数据）
+            </div>
+
+            <h2>参考示例：Glide 图片 OOM 问题</h2>
+            <div class="code-block">
+<span class="comment">/**
+ * S：短视频 App，列表页封面图加载
+ * T：2GB 内存的低端机频繁 OOM 崩溃
+ *
+ * A：
+ * 1. 用 LeakCanary + Android Profiler 分析内存
+ *    → 发现 Glide 缓存太大（占了一半可用内存）
+ * 2. 解决方案（按优先级）：
+ *    a. Glide 设置 .override(720, 1280) 限制图片解码尺寸
+ *       （原来加载 4000×3000 的大图，缩小到 720p）
+ *    b. 设置 Glide 的 MemoryCategory.LOW（缓存减半）
+ *    c. 对非透明图片用 RGB_565 格式（每个像素 2 字节）
+ *       替代 ARGB_8888（每个像素 4 字节），内存减半
+ *    d. 列表滑动停止才加载图片（RecyclerView 滚动监听）
+ *    e. 超大图（&gt;4000px）先采样读取宽高，二次压缩
+ *
+ * R：OOM 崩溃率从 0.8% → 0.05%，流畅度提升 40%
+ */</span>
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：遇到不会的 Bug 怎么入手？</b><span class="followup-answer">四步法：（1）先复现，明确触发条件；（2）缩小范围，二分法注释代码；（3）用工具定位（日志/Profiler/LeakCanary）；（4）修复后加测试防止复发。</span></div>
+                <div class="followup-item"><b>问：STAR 法则要注意什么？</b><span class="followup-answer">A 部分要详细，说清楚"为什么选这个方案"而不是"做了什么"。R 部分要有数据（降低多少、提升多少），比模糊的描述更有说服力。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Q18（原 Q20） -->
+    <!-- ============================================================ -->
+    <div class="qa-block">
+        <div class="qa-header"><span class="qa-num">Q18</span><span class="qa-question">两类状态（车辆状态机 / 机械臂充电状态）枚举，能不能抽象为一类以判断不同的组合场景</span></div>
+        <div class="qa-body">
+
+            <div class="concept-box">
+                <span class="c-title">💡 问题在问什么？</span><br>
+                有两类状态：<br>
+                · 车辆状态：空闲/行驶/故障<br>
+                · 充电状态：空闲/充电中/已完成/故障<br>
+                如果分别枚举，组合起来有 3×4=12 种情况。能不能用一种方法管理这些组合，而不需要写 12 个枚举值？
+            </div>
+
+            <h2>方案 1：位掩码（高效、简洁）</h2>
+            <div class="concept-box">
+                <span class="c-title">💡 什么是位掩码？</span><br>
+                用一个 int 的<b>不同二进制位</b>代表不同状态。<br>
+                · 第 0~2 位：车辆状态（001=空闲，010=行驶，100=故障）<br>
+                · 第 3~5 位：充电状态（001000=空闲，010000=充电中，100000=已完成）<br>
+                一个 int 可以同时表示"车辆行驶 + 充电中"，通过 &（与运算）检查。
+            </div>
+
+            <div class="code-block">
+<span class="comment">/**
+ * 位掩码方案：用一个 int 存两种状态
+ * 车辆用低3位，充电用高3位
+ */</span>
+<span class="keyword">public class</span> <span class="type">StatusManager</span> {
+    <span class="comment">// 车辆状态（bit 0-2）</span>
+    <span class="keyword">public static final int</span> V_IDLE   = 1 &lt;&lt; 0;  <span class="comment">// 001 = 1</span>
+    <span class="keyword">public static final int</span> V_MOVE   = 1 &lt;&lt; 1;  <span class="comment">// 010 = 2</span>
+    <span class="keyword">public static final int</span> V_ERROR  = 1 &lt;&lt; 2;  <span class="comment">// 100 = 4</span>
+
+    <span class="comment">// 充电状态（bit 3-5）</span>
+    <span class="keyword">public static final int</span> C_IDLE      = 1 &lt;&lt; 3;  <span class="comment">// 001000 = 8</span>
+    <span class="keyword">public static final int</span> C_CHARGING = 1 &lt;&lt; 4;  <span class="comment">// 010000 = 16</span>
+    <span class="keyword">public static final int</span> C_DONE     = 1 &lt;&lt; 5;  <span class="comment">// 100000 = 32</span>
+    <span class="keyword">public static final int</span> C_ERROR    = 1 &lt;&lt; 6;  <span class="comment">// 1000000 = 64</span>
+
+    <span class="keyword">private int</span> status = V_IDLE | C_IDLE;  <span class="comment">// 初始：空闲+未充电</span>
+
+    <span class="comment">// 判断是否为某种组合：位与运算</span>
+    <span class="keyword">public boolean</span> is(<span class="type">int</span> vehicle, <span class="type">int</span> charge) {
+        <span class="keyword">return</span> (status & vehicle) == vehicle  <span class="comment">// 车辆状态匹配</span>
+            && (status & charge) == charge; <span class="comment">// 充电状态匹配</span>
+    }
+
+    <span class="keyword">public void</span> setVehicle(<span class="type">int</span> s) {
+        status = (status & 0b11111000) | s;  <span class="comment">// 清空车辆位，设置新值</span>
+    }
+}
+
+<span class="comment">// 使用示例</span>
+StatusManager sm = <span class="keyword">new</span> StatusManager();
+sm.setVehicle(StatusManager.V_MOVE);
+sm.setCharge(StatusManager.C_CHARGING);
+<span class="keyword">if</span> (sm.is(StatusManager.V_MOVE, StatusManager.C_CHARGING)) {
+    System.out.println(<span class="string">"行驶中禁止充电！"</span>);
+}
+            </div>
+
+            <div class="followup">
+                <div class="followup-title">🎯 面试常问</div>
+                <div class="followup-item"><b>问：位掩码和状态模式怎么选？</b><span class="followup-answer">状态组合少（10种以内）、需要高性能 → 位掩码。状态多、转换规则复杂、每个组合行为不同 → 状态模式（接口+具体类）。</span></div>
+                <div class="followup-item"><b>问：位运算有什么优点？</b><span class="followup-answer">&（与）、|（或）、~（取反）都是 CPU 单指令，性能极高。一个 int 就能存 32 种布尔状态，非常省内存。</span></div>
+            </div>
+        </div>
+    </div>
+
+    <p style="text-align:center; color:#888; font-size:13px; margin:40px 0 20px;">— END —</p>
+</div>
+
+<script>
+(function() {
+    // ====== 学习工具：笔记 + 标记 + 进度跟踪 ======
+    const STORAGE_KEY = 'study0609';
+
+    function loadData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { mastered: [], flagged: [], notes: {}, highlights: [] };
+        } catch(e) { return { mastered: [], flagged: [], notes: {}, highlights: [] }; }
+    }
+
+    function saveData(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+    }
+
+    let data = loadData();
+
+    // --- 获取所有题块 ---
+    const blocks = document.querySelectorAll('.qa-block');
+    const total = blocks.length;
+
+    // --- 给每个题块添加控制按钮 ---
+    blocks.forEach(function(block) {
+        const header = block.querySelector('.qa-header');
+        const numEl = block.querySelector('.qa-num');
+        const id = numEl ? numEl.textContent.trim() : '';
+
+        // 状态图标
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'qa-status-icon';
+        header.appendChild(iconSpan);
+
+        // 工具按钮区
+        const tools = document.createElement('div');
+        tools.className = 'qa-tools';
+        tools.innerHTML =
+            '<button class="btn-mastered" title="标记为已掌握">✓</button>' +
+            '<button class="btn-flag" title="标记为待复习">⚑</button>' +
+            '<button class="btn-note" title="添加笔记">📝</button>';
+        header.appendChild(tools);
+
+        const btnMastered = tools.querySelector('.btn-mastered');
+        const btnFlag = tools.querySelector('.btn-flag');
+        const btnNote = tools.querySelector('.btn-note');
+
+        // --- 笔记区域 ---
+        const noteDiv = document.createElement('div');
+        noteDiv.className = 'qa-note';
+        noteDiv.innerHTML =
+            '<div class="note-label">📌 笔记</div>' +
+            '<textarea placeholder="在这里记下你的理解或疑问..."></textarea>' +
+            '<div class="note-save">💾 自动保存</div>';
+        block.querySelector('.qa-body').appendChild(noteDiv);
+        const textarea = noteDiv.querySelector('textarea');
+
+        // --- 恢复状态 ---
+        if (data.mastered.indexOf(id) !== -1) {
+            block.classList.add('mastered');
+            iconSpan.textContent = '✓';
+        }
+        if (data.flagged.indexOf(id) !== -1) {
+            block.classList.add('flagged');
+            if (!iconSpan.textContent) iconSpan.textContent = '⚑';
+        }
+        if (data.notes[id] !== undefined) {
+            textarea.value = data.notes[id];
+            noteDiv.classList.add('show');
+        }
+
+        // --- 事件绑定 ---
+        btnMastered.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const idx = data.mastered.indexOf(id);
+            if (idx !== -1) {
+                data.mastered.splice(idx, 1);
+                block.classList.remove('mastered');
+                if (block.classList.contains('flagged')) iconSpan.textContent = '⚑';
+                else iconSpan.textContent = '';
+            } else {
+                data.mastered.push(id);
+                block.classList.add('mastered');
+                iconSpan.textContent = '✓';
+                // 如果已标记 flagged，清除
+                const fi = data.flagged.indexOf(id);
+                if (fi !== -1) { data.flagged.splice(fi, 1); block.classList.remove('flagged'); }
+            }
+            saveData(data);
+            updateProgress();
+        });
+
+        btnFlag.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const idx = data.flagged.indexOf(id);
+            if (idx !== -1) {
+                data.flagged.splice(idx, 1);
+                block.classList.remove('flagged');
+                if (block.classList.contains('mastered')) iconSpan.textContent = '✓';
+                else iconSpan.textContent = '';
+            } else {
+                data.flagged.push(id);
+                block.classList.add('flagged');
+                iconSpan.textContent = '⚑';
+                // 如果已标记 mastered，清除
+                const mi = data.mastered.indexOf(id);
+                if (mi !== -1) { data.mastered.splice(mi, 1); block.classList.remove('mastered'); }
+            }
+            saveData(data);
+            updateProgress();
+        });
+
+        // --- 笔记 ---
+        btnNote.addEventListener('click', function(e) {
+            e.stopPropagation();
+            noteDiv.classList.toggle('show');
+            if (noteDiv.classList.contains('show')) textarea.focus();
+        });
+
+        let noteTimer = null;
+        textarea.addEventListener('input', function() {
+            clearTimeout(noteTimer);
+            noteTimer = setTimeout(function() {
+                if (textarea.value.trim()) {
+                    data.notes[id] = textarea.value;
+                } else {
+                    delete data.notes[id];
+                }
+                saveData(data);
+            }, 500);
+        });
+    });
+
+    // ====== 高亮功能：选中任意文字后按 H 键或点击浮动按钮 ======
+
+    // 创建浮动高亮按钮
+    const floatBtn = document.createElement('div');
+    floatBtn.id = 'hlFloatBtn';
+    floatBtn.textContent = 'H 高亮';
+    Object.assign(floatBtn.style, {
+        position: 'fixed', display: 'none', zIndex: 1000,
+        background: '#ffc107', color: '#333', border: 'none',
+        borderRadius: '6px', padding: '6px 14px', fontSize: '13px',
+        fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+        fontFamily: 'inherit'
+    });
+    document.body.appendChild(floatBtn);
+
+    function getSelectionText() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+        return sel.toString().trim();
+    }
+
+    function getSelectionContext() {
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount) return '';
+        const range = sel.getRangeAt(0);
+        const parent = range.commonAncestorContainer;
+        // 获取父元素文本的前40字作为上下文标识
+        const fullText = parent.textContent || '';
+        return fullText.substring(0, 40).trim();
+    }
+
+    // 浮动按钮位置跟随鼠标
+    document.addEventListener('mouseup', function(e) {
+        const text = getSelectionText();
+        if (text.length > 0 && text.length <= 500) {
+            floatBtn.style.display = 'block';
+            floatBtn.style.left = (e.pageX + 10) + 'px';
+            floatBtn.style.top = (e.pageY - 40) + 'px';
+        } else {
+            floatBtn.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('mousedown', function(e) {
+        if (e.target !== floatBtn && !floatBtn.contains(e.target)) {
+            floatBtn.style.display = 'none';
+        }
+    });
+
+    // 浮动按钮点击高亮
+    floatBtn.addEventListener('click', function() {
+        applyHighlight();
+        floatBtn.style.display = 'none';
+    });
+
+    // 按 H 键高亮选中内容
+    document.addEventListener('keydown', function(e) {
+        // 不在输入框中才生效
+        if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+        if (e.key === 'h' || e.key === 'H') {
+            const text = getSelectionText();
+            if (text.length > 0 && text.length <= 500) {
+                e.preventDefault();
+                applyHighlight();
+                floatBtn.style.display = 'none';
+            }
+        }
+        // 移除高亮：选中高亮文字后按 Shift+H
+        if (e.key === 'H' && e.shiftKey) {
+            e.preventDefault();
+            removeHighlightAtSelection();
+        }
+    });
+
+    function applyHighlight() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+
+        const range = sel.getRangeAt(0);
+        const text = sel.toString().trim();
+        if (!text || text.length > 500) return;
+
+        // 检查是否已经高亮（避免重复包裹）
+        let parent = range.commonAncestorContainer;
+        if (parent.nodeType === 3) parent = parent.parentNode;
+        if (parent.closest('.hl-text')) {
+            // 已高亮，移除高亮
+            removeHighlightElement(parent.closest('.hl-text'));
+            return;
+        }
+
+        // 为高亮生成唯一 key：文本前 50 字符 + 上下文前 30 字符
+        const ctx = getSelectionContext();
+        const key = text.substring(0, 50) + '|||' + ctx.substring(0, 30);
+
+        // 检查是否已经存在相同高亮
+        let exists = false;
+        data.highlights.forEach(function(h) {
+            if (h.key === key) exists = true;
+        });
+        if (exists) return;
+
+        try {
+            // 包裹选中内容
+            const span = document.createElement('span');
+            span.className = 'hl-text';
+            span.dataset.hlKey = key;
+            range.surroundContents(span);
+            sel.removeAllRanges();
+
+            // 存储高亮
+            data.highlights.push({ key: key, text: text, ctx: ctx.substring(0, 30) });
+            saveData(data);
+        } catch(e) {
+            // surroundContents 可能跨元素失败，用简单方法
+            console.warn('高亮范围跨元素，尝试分段处理');
+        }
+    }
+
+    function removeHighlightAtSelection() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+        let parent = sel.getRangeAt(0).commonAncestorContainer;
+        if (parent.nodeType === 3) parent = parent.parentNode;
+        const hl = parent.closest('.hl-text');
+        if (hl) removeHighlightElement(hl);
+    }
+
+    function removeHighlightElement(el) {
+        const key = el.dataset.hlKey;
+        // 展开 span，保留文本
+        const parent = el.parentNode;
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        parent.removeChild(el);
+        parent.normalize(); // 合并相邻文本节点
+
+        // 从存储中移除
+        if (key) {
+            data.highlights = data.highlights.filter(function(h) { return h.key !== key; });
+            saveData(data);
+        }
+    }
+
+    // --- 双击已高亮文字取消高亮 ---
+    document.addEventListener('dblclick', function(e) {
+        const hl = e.target.closest('.hl-text');
+        if (hl) {
+            e.preventDefault();
+            removeHighlightElement(hl);
+        }
+    });
+
+    // --- 恢复高亮：遍历文本节点，匹配存储的高亮 ---
+    function restoreHighlights() {
+        if (!data.highlights || data.highlights.length === 0) return;
+
+        // 遍历所有 qa-body 内的文本节点
+        const walker = document.createTreeWalker(
+            document.querySelector('.container'),
+            NodeFilter.SHOW_TEXT,
+            null,
+            false
+        );
+
+        let textNodes = [];
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            // 跳过代码块内的文本
+            if (node.parentElement.closest('.code-block')) continue;
+            // 跳过已经在 hl-text 中的
+            if (node.parentElement.closest('.hl-text')) continue;
+            textNodes.push(node);
+        }
+
+        data.highlights.forEach(function(hl) {
+            const searchText = hl.text;
+            if (!searchText) return;
+            textNodes.forEach(function(node) {
+                const idx = node.textContent.indexOf(searchText);
+                if (idx !== -1) {
+                    // 检查上下文匹配
+                    const ctxMatch = !hl.ctx || node.textContent.substring(0, 30).indexOf(hl.ctx) !== -1;
+                    if (!ctxMatch) return;
+
+                    const range = document.createRange();
+                    range.setStart(node, idx);
+                    range.setEnd(node, idx + searchText.length);
+
+                    const span = document.createElement('span');
+                    span.className = 'hl-text';
+                    span.dataset.hlKey = hl.key;
+                    try {
+                        range.surroundContents(span);
+                    } catch(e) {
+                        // 跨元素边界时不处理（已用 textNodes 避免）
+                    }
+                }
+            });
+        });
+    }
+
+    restoreHighlights();
+
+    console.log('💡 高亮提示：选中任意文字后按 H 键 或 点击浮动按钮高亮，双击取消高亮');
+
+    // --- 创建顶部工具栏 ---
+    const toolbar = document.createElement('div');
+    toolbar.className = 'study-toolbar';
+    toolbar.innerHTML =
+        '<div class="progress-section">' +
+            '<div class="progress-bar"><div class="seg mastered" style="width:0"></div><div class="seg learning" style="width:0"></div><div class="seg unreviewed" style="width:0"></div></div>' +
+            '<div class="stats">' +
+                '<span><span class="dot green"></span> 已掌握: <b class="cnt-mastered">0</b></span>' +
+                '<span><span class="dot yellow"></span> 待复习: <b class="cnt-flagged">0</b></span>' +
+                '<span><span class="dot gray"></span> 未学习: <b class="cnt-unreviewed">0</b></span>' +
+                '<span>| 进度: <b class="cnt-progress">0%</b></span>' +
+            '</div>' +
+        '</div>' +
+        '<div class="study-actions">' +
+            '<button class="filter-all" data-filter="all">📋 全部</button>' +
+            '<button class="filter-mastered" data-filter="mastered">✓ 已掌握</button>' +
+            '<button class="filter-flagged" data-filter="flagged">⚑ 待复习</button>' +
+            '<button class="filter-unreviewed" data-filter="unreviewed">○ 未学习</button>' +
+            '<button class="danger" id="clearAllBtn">🗑 清除记录</button>' +
+            '<span class="shortcuts">⌨️ <kbd>1</kbd>全部 <kbd>2</kbd>已掌握 <kbd>3</kbd>待复习 <kbd>4</kbd>未学习</span>' +
+        '</div>';
+
+    const container = document.querySelector('.container');
+    container.insertBefore(toolbar, container.firstChild.nextSibling);
+
+    // --- 进度更新 ---
+    function updateProgress() {
+        const mastered = data.mastered.length;
+        const flagged = data.flagged.length;
+        const unreviewed = total - mastered - flagged;
+        const pct = total > 0 ? Math.round((mastered + flagged * 0.5) / total * 100) : 0;
+
+        toolbar.querySelector('.cnt-mastered').textContent = mastered;
+        toolbar.querySelector('.cnt-flagged').textContent = flagged;
+        toolbar.querySelector('.cnt-unreviewed').textContent = unreviewed;
+        toolbar.querySelector('.cnt-progress').textContent = pct + '%';
+
+        toolbar.querySelector('.seg.mastered').style.width = (mastered / total * 100) + '%';
+        toolbar.querySelector('.seg.learning').style.width = (flagged / total * 100) + '%';
+        toolbar.querySelector('.seg.unreviewed').style.width = (unreviewed / total * 100) + '%';
+    }
+    updateProgress();
+
+    // --- 筛选 ---
+    let currentFilter = 'all';
+    toolbar.querySelectorAll('[data-filter]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            currentFilter = this.dataset.filter;
+            applyFilter();
+            toolbar.querySelectorAll('[data-filter]').forEach(function(b) { b.style.borderColor = '#d9d9d9'; });
+            this.style.borderColor = '#4a7cf7';
+        });
+    });
+
+    function applyFilter() {
+        blocks.forEach(function(block) {
+            const numEl = block.querySelector('.qa-num');
+            const id = numEl ? numEl.textContent.trim() : '';
+            const isMastered = data.mastered.indexOf(id) !== -1;
+            const isFlagged = data.flagged.indexOf(id) !== -1;
+
+            switch (currentFilter) {
+                case 'mastered': block.style.display = isMastered ? '' : 'none'; break;
+                case 'flagged': block.style.display = isFlagged ? '' : 'none'; break;
+                case 'unreviewed': block.style.display = (!isMastered && !isFlagged) ? '' : 'none'; break;
+                default: block.style.display = '';
+            }
+        });
+    }
+
+    // --- 清除全部记录 ---
+    document.getElementById('clearAllBtn').addEventListener('click', function() {
+        if (confirm('确认清除所有学习记录？（本地数据将被清空）')) {
+            localStorage.removeItem(STORAGE_KEY);
+            data = { mastered: [], flagged: [], notes: {}, highlights: [] };
+            blocks.forEach(function(block) {
+                block.classList.remove('mastered', 'flagged');
+                block.style.display = '';
+                const icon = block.querySelector('.qa-status-icon');
+                if (icon) icon.textContent = '';
+                const noteDiv = block.querySelector('.qa-note');
+                if (noteDiv) { noteDiv.classList.remove('show'); noteDiv.querySelector('textarea').value = ''; }
+                block.querySelectorAll('.hl-text').forEach(function(el) { el.classList.remove('hl-text'); });
+            });
+            currentFilter = 'all';
+            toolbar.querySelectorAll('[data-filter]').forEach(function(b) { b.style.borderColor = '#d9d9d9'; });
+            toolbar.querySelector('[data-filter="all"]').style.borderColor = '#4a7cf7';
+            updateProgress();
+        }
+    });
+
+    // 默认高亮"全部"按钮
+    toolbar.querySelector('[data-filter="all"]').style.borderColor = '#4a7cf7';
+
+    // --- 键盘快捷键 ---
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey) return;  // 不干扰浏览器快捷键
+        switch (e.key) {
+            case '1': toolbar.querySelector('[data-filter="all"]').click(); e.preventDefault(); break;
+            case '2': toolbar.querySelector('[data-filter="mastered"]').click(); e.preventDefault(); break;
+            case '3': toolbar.querySelector('[data-filter="flagged"]').click(); e.preventDefault(); break;
+            case '4': toolbar.querySelector('[data-filter="unreviewed"]').click(); e.preventDefault(); break;
+        }
+    });
+
+    console.log('📚 学习工具已加载');
+    console.log('⌨️   [1]全部 [2]已掌握 [3]待复习 [4]未学习');
+    console.log('💡 选中文字后按 H 键高亮，Shift+H 取消选中高亮，双击已高亮文字取消');
+})();
+</script>
+</body>
+</html>

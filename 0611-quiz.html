@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0611 面经 · 交互式刷题</title>
+<style>
+:root {
+    --bg: #f5f5f0;
+    --surface: #fff;
+    --text: #2c2c2a;
+    --text-dim: #6b6b63;
+    --accent: #6c5ce7;
+    --correct: #00a86b;
+    --wrong: #d63031;
+    --code-bg: #f0efe9;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    padding: 1rem;
+}
+.container { max-width: 780px; margin: 0 auto; }
+
+.header {
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+}
+.header h1 { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.header p { color: var(--text-dim); font-size: .9rem; margin-top: .2rem; }
+
+.progress-bar {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    justify-content: center;
+    margin: 1rem 0 1.2rem;
+    font-size: .85rem;
+    color: var(--text-dim);
+}
+.progress-track {
+    flex: 1; max-width: 400px; height: 6px;
+    background: #e0ddd8; border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: var(--accent); border-radius: 4px;
+    transition: width .3s;
+}
+.progress-text { font-weight: 600; white-space: nowrap; }
+
+.score-summary {
+    display: flex; gap: 1.5rem; justify-content: center;
+    font-size: .85rem; color: var(--text-dim); margin-bottom: 1rem;
+}
+.score-summary span { font-weight: 700; }
+.score-correct { color: var(--correct); }
+.score-wrong { color: var(--wrong); }
+
+/* ===== 标签颜色 ===== */
+.tag-android { background: #e0f2f1; color: #00695c; }
+.tag-arch    { background: #fff8e1; color: #f57f17; }
+.tag-net     { background: #e3f2fd; color: #1565c0; }
+.tag-java    { background: #fce4ec; color: #c62828; }
+.tag-rx      { background: #fce4ec; color: #d81b60; }
+.tag-git     { background: #ede7f6; color: #5e35b1; }
+
+#quiz-area {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.6rem 1.8rem;
+    border: 1px solid #e0ddd8;
+    min-height: 320px;
+}
+#quiz-area .q-tag {
+    font-size: .7rem; font-weight: 600;
+    padding: .15rem .55rem; border-radius: 30px;
+    display: inline-block; margin-bottom: .6rem;
+}
+
+#quiz-area .q-number {
+    font-size: .8rem; color: var(--text-dim); margin-bottom: .3rem;
+}
+#quiz-area .q-text {
+    font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem;
+    line-height: 1.7;
+}
+#quiz-area .q-text code {
+    background: var(--code-bg); padding: .12rem .4rem;
+    border-radius: 4px; font-size: .88em;
+    font-family: "SF Mono", "Consolas", monospace;
+}
+
+.options { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.options li {
+    background: #f8f8f4; border: 2px solid #edebe6;
+    border-radius: 8px; padding: .6rem .8rem; cursor: pointer;
+    transition: all .15s; font-size: .92rem;
+    display: flex; align-items: center; gap: .5rem;
+}
+.options li:hover:not(.no-hover) { border-color: #ccc8c0; background: #f3f3ef; }
+.options li .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    font-size: .8rem; flex-shrink: 0;
+}
+.options li.selected {
+    border-color: var(--accent); background: rgba(108,92,231,.08);
+}
+.options li.correct {
+    border-color: var(--correct); background: rgba(0,168,107,.1);
+}
+.options li.correct .opt-letter { background: var(--correct); }
+.options li.wrong {
+    border-color: var(--wrong); background: rgba(214,48,49,.08);
+}
+.options li.wrong .opt-letter { background: var(--wrong); }
+.options li.disabled { cursor: default; opacity: .85; }
+.options li.show-correct {
+    border-color: var(--correct); background: rgba(0,168,107,.06);
+}
+.options li.show-correct .opt-letter { background: var(--correct); }
+
+.index-toggle {
+    text-align: center; margin-bottom: .8rem;
+}
+.index-toggle button {
+    background: none; border: 1px dashed var(--text-dim);
+    color: var(--text-dim); padding: .3rem 1rem; border-radius: 20px;
+    font-size: .8rem; cursor: pointer; transition: all .15s;
+}
+.index-toggle button:hover { border-color: var(--accent); color: var(--accent); }
+.index-panel {
+    display: none; flex-wrap: wrap; gap: .35rem;
+    background: var(--surface); border: 1px solid #e0ddd8;
+    border-radius: 10px; padding: .7rem .9rem;
+    margin-bottom: 1rem; justify-content: center;
+}
+.index-panel.show { display: flex; }
+.idx-num {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 600; cursor: pointer;
+    border: 2px solid #e0ddd8; background: #f8f8f4;
+    color: var(--text-dim); transition: all .12s;
+    text-decoration: none;
+}
+.idx-num:hover { border-color: var(--accent); background: rgba(108,92,231,.08); }
+.idx-num.current { border-color: var(--accent); background: var(--accent); color: #fff; }
+.idx-num.correct { border-color: var(--correct); background: rgba(0,168,107,.1); color: var(--correct); }
+.idx-num.wrong { border-color: var(--wrong); background: rgba(214,48,49,.08); color: var(--wrong); }
+
+.btn-row {
+    display: flex; gap: .8rem; margin-top: 1.2rem;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: .55rem 1.4rem; border: none; border-radius: 8px;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #5a4bd1; }
+.btn-primary:disabled { background: #b8b0e0; cursor: not-allowed; }
+.btn-outline {
+    background: transparent; color: var(--accent);
+    border: 2px solid var(--accent);
+}
+.btn-outline:hover { background: var(--accent); color: #fff; }
+.btn-next { background: var(--correct); color: #fff; }
+.btn-next:hover { background: #00955e; }
+.btn-restart { background: #555; color: #fff; }
+.btn-restart:hover { background: #444; }
+
+.result-box {
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    font-size: .9rem;
+    line-height: 1.7;
+    display: none;
+}
+.result-box.show { display: block; }
+.result-correct {
+    background: rgba(0,168,107,.08);
+    border-left: 4px solid var(--correct);
+}
+.result-wrong {
+    background: rgba(214,48,49,.08);
+    border-left: 4px solid var(--wrong);
+}
+.result-box .r-title { font-weight: 700; margin-bottom: .2rem; }
+.result-box .r-exp { color: var(--text-dim); }
+
+/* 修改答案提示 */
+.modify-hint {
+    display: none;
+    font-size: .78rem;
+    color: var(--accent);
+    margin-top: .5rem;
+    text-align: center;
+}
+.modify-hint.show { display: block; }
+
+#result-screen {
+    text-align: center; padding: 2rem 1rem; display: none;
+}
+#result-screen .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 1rem auto; font-size: 2.2rem; font-weight: 700;
+}
+.score-pass { background: rgba(0,168,107,.1); color: var(--correct); }
+.score-fail { background: rgba(214,48,49,.08); color: var(--wrong); }
+#result-screen .detail-row { display: flex; gap: 2rem; justify-content: center; font-size: 1rem; margin: 1rem 0; }
+#result-screen .detail-row span { font-weight: 700; }
+#result-screen .detail-correct { color: var(--correct); }
+#result-screen .detail-wrong { color: var(--wrong); }
+
+.instruction-bar {
+    display: flex; justify-content: center; gap: 1rem;
+    font-size: .78rem; color: var(--text-dim);
+    margin-bottom: .8rem; flex-wrap: wrap;
+}
+.instruction-bar .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.instruction-bar .dot.green { background: var(--correct); }
+.instruction-bar .dot.red { background: var(--wrong); }
+.instruction-bar .dot.purple { background: var(--accent); }
+
+@media (max-width: 600px) {
+    body { padding: .6rem; }
+    #quiz-area { padding: 1.2rem 1rem; }
+    .btn { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>0611 面经 · 刷题模式</h1>
+    <p>基于 0611 详细答案解析 · 答完可修改重新提交</p>
+</div>
+
+<div class="progress-bar">
+    <span class="progress-text" id="progressText">0 / 60</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="score-summary">
+    <div>正确 <span class="score-correct" id="correctCount">0</span></div>
+    <div>错误 <span class="score-wrong" id="wrongCount">0</span></div>
+</div>
+
+<div class="instruction-bar">
+    <span><span class="dot green"></span>正确选项</span>
+    <span><span class="dot red"></span>你的错误选择</span>
+    <span><span class="dot purple"></span>当前选中</span>
+    <span>已答题可点击选项修改答案，重新提交</span>
+</div>
+
+<div class="index-toggle">
+    <button onclick="toggleIndex()">题号索引</button>
+</div>
+<div class="index-panel" id="indexPanel"></div>
+
+<div id="quiz-area"></div>
+
+<div id="result-screen">
+    <h2 style="color:var(--accent);">完成！</h2>
+    <div class="score-circle" id="scoreCircle">0%</div>
+    <div class="detail-row">
+        <div>正确 <span class="detail-correct" id="finalCorrect">0</span></div>
+        <div>错误 <span class="detail-wrong" id="finalWrong">0</span></div>
+    </div>
+    <p style="color:var(--text-dim);" id="finalMsg"></p>
+    <div style="display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="jumpTo(0)">返回浏览</button>
+        <button class="btn btn-restart" onclick="restart()">重新开始</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+// =====================================================================
+// 题库 — 基于 0611 面经详细答案解析 (前18道高频面试题)
+// 共 60 题，每题 4 个选项
+// =====================================================================
+
+const questions = [
+
+    // ========== MVC vs MVVM (Q1 面经) 4题 ==========
+    // 面经配图：MVC 耦合严重，MVVM 数据驱动解耦
+    {
+        id: 1, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'MVC 架构中 Activity 通常扮演什么角色？',
+        opts: [
+            '只扮演 View（视图层）',
+            '只扮演 Controller（控制器）',
+            '常同时兼任 View 和 Controller，导致类臃肿、难以测试',
+            '只扮演 Model（数据层）'
+        ],
+        ans: 2,
+        exp: 'C 正确。MVC 中 Activity 通常既负责 UI 展示（findViewById、设置事件）又负责交互逻辑，导致 Activity 非常臃肿，耦合度高，难以进行单元测试。MVVM 通过 ViewModel 实现了视图和逻辑的分离。'
+    },
+    {
+        id: 2, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'MVVM 中 ViewModel 通过什么方式驱动 View 更新，从而解除对 View 的引用？',
+        opts: [
+            'ViewModel 直接持有 Activity 引用并调用其方法',
+            'ViewModel 通过 LiveData/StateFlow 数据驱动，观察者模式通知 View',
+            'ViewModel 通过反射调用 View 的方法',
+            'ViewModel 使用 Handler 发送消息'
+        ],
+        ans: 1,
+        exp: 'B 正确。MVVM 的核心是 ViewModel 通过 LiveData/Flow 暴露数据，View 观察数据变化自动更新 UI。ViewModel 不持有任何 View 引用，完全通过数据驱动，解耦程度最高。'
+    },
+    {
+        id: 3, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'ViewModel 在 Activity 旋转屏幕时为什么不会被销毁？',
+        opts: [
+            'ViewModel 是单例模式，全局唯一',
+            'ViewModel 存放在 ViewModelStore 中，通过 onRetainNonConfigurationInstance 机制保留并传给新 Activity',
+            'ViewModel 是一个静态类不随 Activity 销毁',
+            'ViewModel 运行在独立的后台进程中'
+        ],
+        ans: 1,
+        exp: 'B 正确。旋转屏幕时 Activity 销毁，但 ViewModelStore 通过 onRetainNonConfigurationInstance() 被系统保留，Activity 重建后通过 getLastNonConfigurationInstance() 取回同一个 ViewModelStore，因此 ViewModel 实例得以存活。'
+    },
+    {
+        id: 4, tag: '架构设计', tagClass: 'tag-arch',
+        q: 'MVP 相比 MVVM 的主要缺点是什么？',
+        opts: [
+            'Presenter 可以复用，但需要手动管理生命周期',
+            'Presenter 需要定义 IView 接口，每个页面一套接口导致接口膨胀；且 Presenter 仍持有 View 接口引用，配置变更后需重新绑定',
+            'MVP 比 MVVM 运行速度慢很多',
+            'MVP 不适用于 Android 平台'
+        ],
+        ans: 1,
+        exp: 'B 正确。MVP 每个页面需要定义 IView 接口（showLoading/hideLoading/onSuccess 等），造成接口爆炸。且 Presenter 通过 IView 接口引用 View，配置变更（如旋转屏幕）后需要重新绑定新的 Activity 实例到 Presenter，比较麻烦。MVVM 用数据驱动彻底消除了 View 引用。'
+    },
+
+    // ========== onSaveInstanceState (Q2 面经) 4题 ==========
+    // 面经配图：onSaveInstanceState 在 onPause 之后、onStop 之前触发
+    {
+        id: 6, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'onSaveInstanceState 在 Activity 生命周期的什么时机触发？',
+        opts: [
+            'onPause() 之后、onStop() 之前',
+            'onStop() 之后、onDestroy() 之前',
+            'onCreate() 之后、onStart() 之前',
+            '用户按返回键时触发'
+        ],
+        ans: 0,
+        exp: 'A 正确。onSaveInstanceState 在 onPause() 之后、onStop() 之前触发。用户按返回键 finish() 不会触发，只有系统可能销毁 Activity 时（旋转屏幕、后台被回收等）才会触发。'
+    },
+    {
+        id: 7, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'onSaveInstanceState 保存的数据存放在哪里？',
+        opts: [
+            '存储在 SharedPreferences 中',
+            '以 Bundle 形式存储在系统维护的 Map 中（ActivityRecord.icicle），序列化为字节数组',
+            '存储在内存卡文件中',
+            '存储在 SQLite 数据库中'
+        ],
+        ans: 1,
+        exp: 'B 正确。数据以 Bundle 形式存在系统维护的一个 Map 中（ActivityRecord.icicle），序列化为字节数组存储在进程的 ActivityManagerService 端。因此数据量有限制（Binder 缓冲区约 1MB），不能存 Bitmap 等大对象。'
+    },
+    {
+        id: 8, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'onSaveInstanceState 和 ViewModel 在数据保存方面如何配合使用？',
+        opts: [
+            '两者功能重复，只需用一个即可',
+            'onSaveInstanceState 适合保存少量序列化数据（进程被杀后恢复），ViewModel 适合保存大量 UI 状态（配置变更时存活），两者配合使用效果最佳',
+            'ViewModel 已经包含 onSaveInstanceState 的功能',
+            'onSaveInstanceState 已废弃，完全用 ViewModel 替代'
+        ],
+        ans: 1,
+        exp: 'B 正确。onSaveInstanceState 适合保存少量序列化数据（如文本输入框内容），适合配置变更+进程被杀。ViewModel 适合保存大量 UI 状态，配置变更时存活，但进程被杀后丢失（可配合 SavedStateHandle 解决）。最佳实践：ViewModel + onSaveInstanceState 配合使用。'
+    },
+    {
+        id: 9, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'onSaveInstanceState 的 Bundle 大小限制是多少？超过会怎样？',
+        opts: [
+            '没有大小限制，可以存任何数据',
+            'Binder 事务缓冲区限制约 1MB，超过会抛出 TransactionTooLargeException',
+            '限制 10MB，超过会静默截断',
+            '限制 512KB，超过会崩溃'
+        ],
+        ans: 1,
+        exp: 'B 正确。Binder 事务缓冲区限制约 1MB。如果 Bundle 太大（含 Bitmap 等），会抛出 TransactionTooLargeException。所以 onSaveInstanceState 只适合存轻量键值对，大对象应通过 ViewModel 或其他持久化方案保存。'
+    },
+
+    // ========== LifecycleOwner (Q3 面经) 3题 ==========
+    // 面经配图：Lifecycle 状态机 CREATED -> STARTED -> RESUMED -> DESTROYED
+    {
+        id: 11, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'LifecycleOwner 接口的主要作用是什么？',
+        opts: [
+            '让组件可以感知 Activity/Fragment 的生命周期事件，自动清理资源，避免内存泄漏',
+            '提供数据绑定功能',
+            '提供依赖注入功能',
+            '提供线程切换功能'
+        ],
+        ans: 0,
+        exp: 'A 正确。LifecycleOwner 表示具有生命周期的对象（Activity/Fragment 默认实现）。通过 getLifecycle() 返回 Lifecycle 对象，其他组件可以注册 LifecycleObserver 来感知生命周期变化，自动在 DESTROYED 时清理资源。'
+    },
+    {
+        id: 12, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'LiveData 与 LifecycleOwner 的关系是什么？',
+        opts: [
+            'LiveData 不需要 LifecycleOwner 也能工作',
+            'LiveData.observe() 传入 LifecycleOwner，当 LifecycleOwner 处于 DESTROYED 时 LiveData 自动移除观察者；处于 STARTED/RESUMED 时活跃才派发数据',
+            'LifecycleOwner 需要 LiveData 才能感知生命周期',
+            'LiveData 和 LifecycleOwner 没有直接关系'
+        ],
+        ans: 1,
+        exp: 'B 正确。LiveData 内部持有 LifecycleOwner 引用，observe() 时注册回调。当 LifecycleOwner 处于 DESTROYED 时 LiveData 自动移除观察者（防止内存泄漏）；处于 STARTED/RESUMED 时活跃才派发数据（防止崩溃）。这就是为什么旋转屏幕不会崩溃。'
+    },
+    {
+        id: 13, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Lifecycle 包含哪些核心状态？',
+        opts: [
+            'ON_CREATE、ON_START、ON_RESUME、ON_PAUSE、ON_STOP、ON_DESTROY',
+            'INITIALIZED、CREATED、STARTED、RESUMED、DESTROYED',
+            'CREATE、START、RESUME、PAUSE、STOP、DESTROY',
+            'CREATED、STARTED、RESUMED、PAUSED、STOPPED、DESTROYED'
+        ],
+        ans: 1,
+        exp: 'B 正确。Lifecycle 的状态是：INITIALIZED -> CREATED -> STARTED -> RESUMED（正向），DESTROYED（终结）。事件是 ON_CREATE、ON_START、ON_RESUME、ON_PAUSE、ON_STOP、ON_DESTROY。状态和事件不同，注意区分。'
+    },
+
+    // ========== Activity vs Fragment (Q4 面经) 3题 ==========
+    // 面经配图：Fragment 生命周期比 Activity 多 onAttach/onDetach/onCreateView/onViewCreated
+    {
+        id: 15, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Fragment 使用 add 和 replace 有什么区别？',
+        opts: [
+            'add 是把 Fragment 叠加到容器上（旧的还在），replace 是把容器清空再添加。add 适合 Tab 切换，replace 适合页面跳转',
+            'add 和 replace 效果完全相同',
+            'add 只能添加一个 Fragment，replace 可以添加多个',
+            'replace 比 add 性能更好'
+        ],
+        ans: 0,
+        exp: 'A 正确。add 是把 Fragment 叠加到容器上（旧的还在），replace 是把容器清空再添加。add 适合 Tab 切换，replace 适合页面跳转。add 时注意 Fragment 叠加可能导致内存问题。'
+    },
+    {
+        id: 16, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下哪种是推荐的最佳 Fragment 通信方式？',
+        opts: [
+            '直接持有 Fragment 引用调用方法',
+            '共享 ViewModel（作用域设为 Activity）',
+            '使用静态方法通信',
+            '通过广播通信'
+        ],
+        ans: 1,
+        exp: 'B 正确。Fragment 通信方式有：1) 共享 ViewModel（推荐） 2) Fragment 结果 API（setFragmentResult） 3) 通过 Activity 做中介 4) EventBus。共享 ViewModel 是最佳实践，天然感知生命周期且无需反注册。'
+    },
+    {
+        id: 17, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Fragment 的生命周期比 Activity 多了哪些回调？',
+        opts: [
+            'onAttach() 和 onDetach()',
+            'onAttach()、onDetach()、onCreateView() 和 onViewCreated()',
+            'onCreateView() 和 onDestroyView()',
+            'onAttach()、onDetach()、onCreateView()、onViewCreated()、onDestroyView()'
+        ],
+        ans: 3,
+        exp: 'D 正确。Fragment 生命周期比 Activity 多出：onAttach/onDetach（绑定/解绑宿主）、onCreateView（创建视图）、onViewCreated（视图创建完成，可 findViewById）、onDestroyView（销毁视图）。这些回调让 Fragment 可以精细控制视图的创建和销毁。'
+    },
+
+    // ========== Handler (Q5 面经) 3题 ==========
+    // 面经配图：Handler = 发送者+接收者，MessageQueue = 邮箱，Looper = 邮递员
+    {
+        id: 19, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Handler 消息机制中，Looper、Handler、MessageQueue 三者的关系是？',
+        opts: [
+            'Handler 持有 MessageQueue，MessageQueue 持有 Looper，Looper 持有 Handler 引用',
+            '一个 Looper 对应一个 MessageQueue，Handler 通过 Looper 向 MessageQueue 发送和处理消息',
+            'Looper 和 Handler 一一对应，MessageQueue 是全局共享的',
+            'MessageQueue 持有 Handler，Handler 持有 Looper'
+        ],
+        ans: 1,
+        exp: 'B 正确。Looper 在创建时同时创建一个 MessageQueue，一个 Looper 对应一个 MessageQueue。Handler 通过构造参数指定 Looper（默认当前线程），Handler.sendMessage() 将消息放入 MessageQueue，Looper.loop() 循环取出消息并 dispatch 到 Handler.handleMessage()。'
+    },
+    {
+        id: 20, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Handler 导致内存泄漏的典型原因和解决方案是？',
+        opts: [
+            'Handler 是静态的，不需要修复',
+            '非静态内部类 Handler 持有外部 Activity 的隐式引用。解决：1) 用 static 内部类 + WeakReference 2) onDestroy 时 removeCallbacksAndMessages(null)',
+            'Handler 本身就会泄漏，需要用 HandlerThread 替代',
+            'Handler 内存泄漏无法避免'
+        ],
+        ans: 1,
+        exp: 'B 正确。非静态内部类 Handler 会持有外部 Activity 的隐式引用。如果 Handler 有延迟消息，在消息执行前 Activity 被销毁，Activity 无法被 GC 回收。解决方案：1) 声明为 static 内部类 + WeakReference 持有 Activity 2) Activity onDestroy 时调用 handler.removeCallbacksAndMessages(null) 清除所有消息。'
+    },
+    {
+        id: 21, tag: 'Android核心', tagClass: 'tag-android',
+        q: '子线程中创建 Handler 需要执行哪些步骤？',
+        opts: [
+            '直接 new Handler() 即可',
+            '先 Looper.prepare() 初始化 Looper 和 MessageQueue，然后 new Handler()，最后 Looper.loop() 启动消息循环',
+            '先 Looper.loop()，然后 new Handler()',
+            '子线程不能创建 Handler'
+        ],
+        ans: 1,
+        exp: 'B 正确。子线程创建 Handler 必须：1) Looper.prepare() 初始化当前线程的 Looper 和 MessageQueue 2) new Handler(Looper.myLooper()) 3) Looper.loop() 启动消息循环。主线程在 ActivityThread.main() 中已自动 prepare + loop，所以主线程可以直接 new Handler()。'
+    },
+
+    // ========== 线程通信 (Q6 面经) 3题 ==========
+    // 面经配图：Handler / runOnUiThread / View.post / LiveData / RxJava / 协程
+    {
+        id: 23, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 中子线程更新 UI 的常用方式有哪些？',
+        opts: [
+            '只有 Handler 可以实现',
+            'Handler、runOnUiThread、View.post、LiveData.postValue、RxJava observeOn 主线程、协程 withContext(Main)',
+            '只有 AsyncTask 可以实现',
+            '子线程可以直接更新 UI'
+        ],
+        ans: 1,
+        exp: 'B 正确。Android 子线程更新 UI 的常用方式：1) Handler（底层机制） 2) Activity.runOnUiThread()（封装 Handler） 3) View.post()（View 内部 Handler） 4) LiveData.postValue()（生命周期感知） 5) RxJava observeOn(AndroidSchedulers.mainThread()) 6) 协程 withContext(Dispatchers.Main)。AsyncTask 已弃用。'
+    },
+    {
+        id: 24, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'View.post() 为什么能拿到 View 的宽高？',
+        opts: [
+            'View.post 在 View 初始化时同步执行，此时已有宽高',
+            'View.post 把 Runnable 加入到 View 关联的 Handler 消息队列，该 Handler 在 ViewRootImpl 创建时初始化，此时 View 已完成布局测量',
+            'View.post 在 onCreate 之前执行',
+            'View.post 能拿到宽高是因为它直接调用了 getWidth'
+        ],
+        ans: 1,
+        exp: 'B 正确。View.post 把 Runnable 加入到 View 关联的 Handler 消息队列。View 的 Handler 在 ViewRootImpl 创建时初始化，此时 View 已 layout 完成。而 onCreate 中直接 getWidth 为 0 是因为还未布局。所以 View.post 的 Runnable 执行时已有宽高。'
+    },
+    {
+        id: 25, tag: 'Android核心', tagClass: 'tag-android',
+        q: '协程相比 Handler 在线程通信方面的优势是？',
+        opts: [
+            '协程性能比 Handler 好 10 倍',
+            '协程用同步写法写异步代码，没有回调嵌套。withContext(Main) 直接在协程体内切回主线程，像单线程一样顺序执行，自动支持取消和结构化并发',
+            '协程不需要 Looper，更轻量',
+            '协程只能在 Kotlin 中使用，Handler 可以在 Java 中使用'
+        ],
+        ans: 1,
+        exp: 'B 正确。协程的优势：1) 同步写法写异步代码，没有回调嵌套 2) withContext(Dispatchers.Main) 直接在协程体内切回主线程 3) 自动支持取消 4) 结构化并发保证作用域内所有协程完成后自动清理。Handler 需要手动管理消息和生命周期。'
+    },
+
+    // ========== Context (Q7 面经) 2题 ==========
+    // 面经配图：不同 Context 类型对比（Application/Activity/Service/BR）
+    {
+        id: 27, tag: 'Android核心', tagClass: 'tag-android',
+        q: '为什么 Dialog 不能用 Application Context 创建？',
+        opts: [
+            'Application Context 引用数量有限',
+            'Application Context 没有 window token，Dialog 窗口附着需要 token，会报 BadTokenException',
+            'Application Context 无法访问资源文件',
+            'Application Context 不是 Context 子类'
+        ],
+        ans: 1,
+        exp: 'B 正确。Dialog 需要 window token 来附着窗口，token 由 WindowManager 分配并与 Activity 绑定。Application Context 没有 window token，使用时会报 BadTokenException。这是 Android 的安全机制，防止应用随意弹窗。'
+    },
+    {
+        id: 28, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下哪种 Context 启动 Activity 不需要设置 FLAG_ACTIVITY_NEW_TASK？',
+        opts: [
+            'Application Context',
+            'Activity Context',
+            'Service Context',
+            'BroadcastReceiver Context'
+        ],
+        ans: 1,
+        exp: 'B 正确。只有 Activity Context 可以在标准模式下启动 Activity（因为它有自己的任务栈）。Application、Service、BroadcastReceiver 的 Context 都需要 FLAG_ACTIVITY_NEW_TASK 来启动 Activity，因为它们在当前任务栈之外。'
+    },
+
+    // ========== RecyclerView (Q8 面经) 3题 ==========
+    // 面经配图：RecyclerView 三级缓存 AttachedScrap -> Cache -> RecycledViewPool
+    {
+        id: 31, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'RecyclerView 的三级缓存中，哪一级的 ViewHolder 复用时不需重新绑定数据？',
+        opts: [
+            '只有 AttachedScrap',
+            'AttachedScrap 和 Cache（默认 2 个）',
+            'RecycledViewPool 和 Cache',
+            '所有三级缓存都需要重新 onBind'
+        ],
+        ans: 1,
+        exp: 'B 正确。RecyclerView 三级缓存：1) AttachedScrap（屏幕内紧邻复用） 2) Cache（默认 2 个，刚移出屏幕，数据仍有效） 3) RecycledViewPool（池中，默认 5 个同类型 ViewHolder）。前两级数据有效无需重新绑定，第三级需要重新 onBind。'
+    },
+    {
+        id: 32, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下哪个不是 RecyclerView 对比 ListView 的优势？',
+        opts: [
+            '强制使用 ViewHolder 模式，避免重复 findViewById',
+            '通过 LayoutManager 灵活控制布局方向（纵向/横向/网格）',
+            '自动管理 item 点击事件，无需设置 OnItemClickListener',
+            '支持 DiffUtil 局部刷新，性能更高'
+        ],
+        ans: 2,
+        exp: 'C 正确。RecyclerView 没有提供 setOnItemClickListener，需要开发者自己在 Adapter 的 onBindViewHolder 中设置点击事件。这是一个设计取舍：让 Adapter 完全控制 item 交互。其他三个选项都是 RecyclerView 的优势。'
+    },
+    {
+        id: 33, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'DiffUtil 在 RecyclerView 中的主要作用是？',
+        opts: [
+            '自动为 item 添加分隔线',
+            '计算新老数据集的差异，只对有变化的 item 进行局部刷新，避免 notifyDataSetChanged() 全量刷新',
+            '优化图片加载',
+            '自动缓存 ViewHolder'
+        ],
+        ans: 1,
+        exp: 'B 正确。DiffUtil 通过 Eugene W. Myers 的差异算法计算两个列表的最小更新操作集（增/删/改/移），配合 ListAdapter 自动 dispatch 动画更新。相比 notifyDataSetChanged() 全量闪刷，DiffUtil 实现精确的局部动画刷新，用户体验更好。'
+    },
+
+    // ========== 屏幕适配 (Q9 面经) 3题 ==========
+    // 面经配图：dp/px 换算公式，density 概念
+    {
+        id: 35, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'dp 转换为 px 的公式是？',
+        opts: [
+            'px = dp * (dpi / 160)',
+            'px = dp * 160 / dpi',
+            'px = dp / (dpi * 160)',
+            'px = dp + dpi - 160'
+        ],
+        ans: 0,
+        exp: 'A 正确。px = dp * (dpi / 160)。以 mdpi（160dpi，1x）为基准，在 xhdpi（320dpi，2x）设备上 1dp = 2px。dp 与密度无关，保证在不同密度设备上物理尺寸大致相同。'
+    },
+    {
+        id: 36, tag: 'Android核心', tagClass: 'tag-android',
+        q: '今日头条屏幕适配方案的核心原理是？',
+        opts: [
+            '为每种屏幕尺寸写不同的布局文件',
+            '修改 density 值，使所有设备的屏幕宽度都等于设计稿宽度（如 360dp）',
+            '使用百分比布局组件',
+            '通过运行时检测屏幕密度动态调整字体大小'
+        ],
+        ans: 1,
+        exp: 'B 正确。核心公式：density = 屏幕总 px / 目标总 dp（如 360dp）。适配后，布局写 360dp 在所有设备上都占满屏幕宽度。优点是"一套设计稿适配所有屏幕"，缺点是全局修改可能影响其他三方库的显示。'
+    },
+    {
+        id: 37, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'sp 和 dp 的关键区别是什么？',
+        opts: [
+            'sp 和 dp 没有区别，可以互换',
+            'sp 会跟随用户系统字体大小设置变化，dp 不会跟随字体变化',
+            'sp 用于所有尺寸，dp 已弃用',
+            'sp 用于精确布局，dp 用于模糊布局'
+        ],
+        ans: 1,
+        exp: 'B 正确。sp = scale-independent pixel，专用于字体大小。当用户系统设置中调整"字体大小"或开启"高对比度文字"模式时，sp 值等比放大，dp 值不变。建议字体用 sp，布局尺寸用 dp，保证无障碍体验。'
+    },
+
+    // ========== 动画 (Q10 面经) 3题 ==========
+    // 面经配图：补间动画 vs 属性动画
+    {
+        id: 39, tag: 'Android核心', tagClass: 'tag-android',
+        q: '属性动画（ObjectAnimator）和补间动画（View Animation）的关键区别是？',
+        opts: [
+            '补间动画需要 API 21 以上，属性动画不需要',
+            '补间动画只改变绘制位置不改变实际属性，属性动画真正改变对象的属性值',
+            '属性动画只适用于 View，补间动画可用于任意对象',
+            '两者没有区别'
+        ],
+        ans: 1,
+        exp: 'B 正确。补间动画只改变 View 的绘制位置（矩阵变换），不改变 View 的实际坐标和触摸区域。属性动画通过 setter 反射真正改变对象的属性值（位置和尺寸都变），移动后的按钮可以点击新位置。属性动画适用于任意对象。'
+    },
+    {
+        id: 40, tag: 'Android核心', tagClass: 'tag-android',
+        q: '属性动画每帧的绘制由什么机制触发？',
+        opts: [
+            '通过 Timer 定时每秒 60 次触发',
+            '通过 Choreographer 注册 FrameCallback，等待 vsync 信号，每 16ms 触发',
+            '通过 Handler.postDelayed 每 16ms 发送消息',
+            '通过线程 while(true) 循环不断重绘'
+        ],
+        ans: 1,
+        exp: 'B 正确。属性动画底层使用 Choreographer 注册 FrameCallback，等待系统 vsync（垂直同步信号）回调，默认 60fps。Choreographer 保证动画和显示器刷新同步，不掉帧。如果 CPU/GPU 处理不及，会自动掉帧。'
+    },
+    {
+        id: 41, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'ValueAnimator 和 ObjectAnimator 的关系是？',
+        opts: [
+            'ValueAnimator 继承自 ObjectAnimator',
+            'ObjectAnimator 继承自 ValueAnimator，ObjectAnimator 自动将变化的值设置到对象的指定属性上',
+            '两者没有关系，是不同的 API',
+            'ValueAnimator 只做数学计算，ObjectAnimator 只作用于 View'
+        ],
+        ans: 1,
+        exp: 'B 正确。ObjectAnimator 继承自 ValueAnimator。ValueAnimator 只产生变化的值序列，需要手动 addUpdateListener 应用值。ObjectAnimator 直接指定目标对象和属性名，自动调用对应 setter 设置属性值，使用更简便。'
+    },
+
+    // ========== WebView (Q11 面经) 3题 ==========
+    // 面经配图：SafeWebView 安全防护措施
+    {
+        id: 43, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'SafeWebView 相比普通 WebView 的安全改进不包括？',
+        opts: [
+            '禁止 file:// 协议读取本地文件',
+            '增强 @JavascriptInterface 接口校验，移除危险接口',
+            '自动加载广告拦截规则',
+            '进行 URL 白名单校验'
+        ],
+        ans: 2,
+        exp: 'C 正确。SafeWebView 的安全措施包括：禁止 file 协议（防止读取本地文件）、增强 JS 接口校验、SSL 错误默认拒绝、URL 白名单检测。自动加载广告拦截规则不是 SafeWebView 的标配功能，需要额外集成。'
+    },
+    {
+        id: 44, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'WebView 内存泄漏的典型处理方式是什么？',
+        opts: [
+            '使用弱引用持有 WebView 引用即可自动回收',
+            '在 Activity onResume 中调用 webView.destroy()',
+            '创建 WebView 时用 Application Context，onDestroy 中调用 webView.destroy() 并从父视图移除',
+            'WebView 没有内存泄漏问题'
+        ],
+        ans: 2,
+        exp: 'C 正确。WebView 内存泄漏典型处理：1) 在代码中 new WebView(getApplicationContext()) 而非 XML 声明（避免持有 Activity 引用） 2) onDestroy 时 webView.destroy() 3) 从父容器 removeView。只有 destroy 后 WebView 才会释放 native 资源并从父视图移除。'
+    },
+    {
+        id: 45, tag: 'Android核心', tagClass: 'tag-android',
+        q: '@JavascriptInterface 注解在 WebView 中的作用是？',
+        opts: [
+            '将 Java 方法暴露给 JavaScript，H5 页面可通过 window.Android.xxx() 调用 Native 方法',
+            '允许 JavaScript 代码注入到 Java 中执行',
+            '用于标记该方法只能在主线程调用',
+            '用于标记该方法已废弃'
+        ],
+        ans: 0,
+        exp: 'A 正确。addJavascriptInterface(new Object(){ @JavascriptInterface public void share(){...} }, "Android") 后，H5 中调用 window.Android.share() 即可触发 Native 方法。@JavascriptInterface 是安全注解，只有带此注解的方法才能被 JS 调用，防止反射攻击。'
+    },
+
+    // ========== SharedPreferences (Q12 面经) 3题 ==========
+    // 面经配图：SP apply() 异步写入内存+文件 vs commit() 同步写入文件
+    {
+        id: 47, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'SharedPreferences 的 apply() 和 commit() 的区别是？',
+        opts: [
+            'apply() 是同步写入并返回 boolean，commit() 是异步写入返回 void',
+            'apply() 先写入内存后异步写磁盘，commit() 同步写入磁盘文件并返回 boolean',
+            '两者没有区别，只是命名不同',
+            'commit() 已被废弃，必须使用 apply()'
+        ],
+        ans: 1,
+        exp: 'B 正确。apply() 立即写入内存 HashMap 后返回，异步写入磁盘文件，无返回值。commit() 同步写入磁盘文件，返回 boolean 表示是否成功。推荐用 apply()，且 Activity onStop 前会同步等待写磁盘完成。'
+    },
+    {
+        id: 48, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下哪个不是 SharedPreferences 的缺点？',
+        opts: [
+            '首次加载时将整个 XML 文件全部读入内存',
+            '写入磁盘操作不完全安全',
+            '不支持复杂类型和跨进程读写',
+            '写入速度比直接操作 SQLite 慢'
+        ],
+        ans: 3,
+        exp: 'D 正确。SharedPreferences 直接将数据写入内存 HashMap，写入速度比 SQLite 快（SQLite 需要解析 SQL、写 WAL 日志等）。SP 主要缺点：全量加载到内存（文件大时卡 UI）、写入磁盘不全部安全、不支持复杂类型。官方推荐 Jetpack DataStore 替代。'
+    },
+    {
+        id: 50, tag: 'Android核心', tagClass: 'tag-android',
+        q: '什么情况下应该使用 SharedPreferences 的 commit() 而非 apply()？',
+        opts: [
+            '任何时候都应该用 apply()，commit() 已废弃',
+            '当需要知道写入是否成功，如返回结果给用户或做判断时，用 commit() 因为它返回 boolean 表示结果',
+            '当网络请求频繁时用 commit()',
+            '写入数据量大时用 commit()'
+        ],
+        ans: 1,
+        exp: 'B 正确。commit() 同步写入并返回 boolean（成功/失败），适合需要确切写结果时使用。apply() 异步写入没有返回值。一般情况下推荐 apply()（性能好，Activity onStop 前会等待写磁盘）。'
+    },
+
+    // ========== Room (Q13 面经) 4题 ==========
+    // 面经配图：Room 三层 Entity/DAO/Database
+    {
+        id: 51, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Room 的三个核心组件是什么？',
+        opts: [
+            'Entity, DAO, Database',
+            'Model, View, Controller',
+            'Table, Query, Migration',
+            'Repository, ViewModel, LiveData'
+        ],
+        ans: 0,
+        exp: 'A 正确。Room 三大组件：1) Entity 映射数据库表结构（@Entity） 2) DAO 定义数据操作接口（@Dao），含 @Insert/@Query/@Update/@Delete 3) Database 数据库实例，继承 RoomDatabase，单例模式，编译时自动生成实现类。'
+    },
+    {
+        id: 52, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Room 数据库表结构变更时，正确的迁移方式是？',
+        opts: [
+            '直接删除 App 重新安装',
+            '编写 Migration 类，指定新旧版本号和 ALTER TABLE SQL，通过 addMigrations() 注册',
+            'Room 会自动迁移，无需任何操作',
+            '修改 @Entity 注解中的 version 即可'
+        ],
+        ans: 1,
+        exp: 'B 正确。Room 迁移步骤：编写 Migration(startVersion, endVersion) 类，在 migrate() 中写 ALTER TABLE ADD COLUMN 等 SQL，通过 databaseBuilder.addMigrations() 注册。如果没有提供迁移，version 增加会抛异常（可 fallbackToDestructiveMigration 降级处理）。'
+    },
+    {
+        id: 53, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Room 为什么默认不允许在主线程操作数据库？',
+        opts: [
+            '子线程没有 SQLite 驱动',
+            '防止主线程 IO 导致 ANR（Application Not Responding），强制开发者使用异步方式',
+            'Room 只支持主线程操作',
+            '主线程操作数据库会抛 NullPointerException'
+        ],
+        ans: 1,
+        exp: 'B 正确。Room 默认不允许在主线程执行 DB 操作，否则直接抛异常，强制开发者通过协程、RxJava 或 ExecutorService 异步执行。这是好的设计实践，因为数据库操作可能较慢，在主线程执行会导致 UI 卡顿甚至 ANR。可通过 allowMainThreadQueries() 关闭检查，但不推荐。'
+    },
+    {
+        id: 54, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Room 中 @Transaction 注解的作用是？',
+        opts: [
+            '标记该函数在子线程中执行',
+            '标记该函数中的所有 DAO 操作在一个数据库事务中原子执行，保证全部成功或全部回滚',
+            '标记该函数只读不可修改数据',
+            '标记该函数不需要返回结果'
+        ],
+        ans: 1,
+        exp: 'B 正确。@Transaction 保证函数内的所有数据库操作在同一事务中执行。如果中间某步失败，整个事务回滚，数据不会处于"半更新"状态。典型场景如 delete + insert 替换数据，需要原子性保证数据一致性。'
+    },
+
+    // ========== 内部/外部存储 (Q14 面经) 3题 ==========
+    // 面经配图：内部存储 /data/data/  vs  外部存储 /storage/emulated/0/
+    {
+        id: 55, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 内部存储和外部存储的关键区别是？',
+        opts: [
+            '内部存储位于设备上的存储芯片，外部存储位于 SD 卡',
+            '内部存储是 App 私有空间不需权限，外部存储其他 App 可访问',
+            '内部存储容量大，外部存储容量小',
+            '内部存储速度比外部存储速度快'
+        ],
+        ans: 1,
+        exp: 'B 正确。内部存储（/data/data/包名/）是 App 私有空间，其他 App 无法访问，不需要权限，卸载时自动删除。外部存储分为公共空间（DCIM 等，需权限）和 App 私有空间（Android/data/包名/，无权限），卸载可能不删除公共文件。'
+    },
+    {
+        id: 56, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 10（API 29）引入的分区存储（Scoped Storage）要求 App 如何访问外部存储的共享媒体文件？',
+        opts: [
+            '直接使用 File API 访问任意路径',
+            '通过 MediaStore API 访问共享媒体文件，或通过 SAF（Storage Access Framework）访问其他文件',
+            '必须申请所有文件读写权限（MANAGE_EXTERNAL_STORAGE）',
+            '只能访问自己 Android/data/ 目录'
+        ],
+        ans: 1,
+        exp: 'B 正确。Scoped Storage 限制 App 不能随意访问外部存储根目录，只能通过 MediaStore 访问共享媒体文件（图片、视频、音频），或通过 SAF 系统文件选择器访问其他文件。自己的 Android/data/ 目录仍可直接访问。'
+    },
+    {
+        id: 57, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'getCacheDir() 和 getExternalCacheDir() 的区别是什么？',
+        opts: [
+            'getCacheDir() 返回内部存储缓存目录，系统空间不足时可自动清除；getExternalCacheDir() 返回外部存储缓存目录，系统也可清除。两者都适合存放临时文件',
+            'getCacheDir() 用于存储图片，getExternalCacheDir() 用于存储日志',
+            'getCacheDir() 不会被清除，getExternalCacheDir() 会被清除',
+            'getCacheDir() 需要权限，getExternalCacheDir() 不需要'
+        ],
+        ans: 0,
+        exp: 'A 正确。getCacheDir() 返回内部存储的缓存目录（/data/data/包名/cache/），系统空间不足时可自动清除其内容。getExternalCacheDir() 返回外部私有存储的缓存目录（Android/data/包名/cache/），系统也可清除。两者都适合存放临时数据，如 Glide 图片缓存。'
+    },
+
+    // ========== 版本控制 (Q15 面经) 2题 ==========
+    // 面经配图：git merge 产生 merge commit vs git rebase 线性历史
+    {
+        id: 59, tag: 'Git', tagClass: 'tag-git',
+        q: 'git merge 和 git rebase 在冲突处理上的区别是？',
+        opts: [
+            'merge 和 rebase 的冲突处理方式完全相同',
+            'merge 只需处理一次冲突（合并时处理），rebase 每个提交都可能产生冲突需要依次处理',
+            'rebase 不会产生冲突，merge 会',
+            'merge 冲突需要手动解决，rebase 冲突自动解决'
+        ],
+        ans: 1,
+        exp: 'B 正确。merge 只在一次合并时产生冲突，处理完后生成一个 merge commit。rebase 将当前分支的每个提交在目标分支上重放，每个提交都可能与目标分支产生冲突，需要依次处理并用 git rebase --continue 继续。rebase 产生线性历史更清晰。'
+    },
+    {
+        id: 61, tag: 'Git', tagClass: 'tag-git',
+        q: 'git rebase 冲突后，想要放弃 rebase 回到之前的状态，应执行什么命令？',
+        opts: [
+            'git rebase --abort',
+            'git rebase --skip',
+            'git rebase --continue',
+            'git reset --hard HEAD'
+        ],
+        ans: 0,
+        exp: 'A 正确。git rebase --continue 用于解决冲突后继续 rebase；git rebase --skip 跳过当前提交；git rebase --abort 放弃整个 rebase 操作，回到开始 rebase 之前的状态。rebase 冲突比较麻烦时，可以用 abort 放弃。'
+    },
+
+    // ========== 布局 (Q16 面经) 4题 ==========
+    // 面经配图：ConstraintLayout vs RelativeLayout 性能对比
+    {
+        id: 62, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'ConstraintLayout 相比 RelativeLayout 的主要性能优势是？',
+        opts: [
+            'ConstraintLayout 是用 C++ 写的，而 RelativeLayout 是 Java 写的',
+            'RelativeLayout 需要两次 onMeasure，ConstraintLayout 约束一次测量即可确定所有子 View 位置',
+            'ConstraintLayout 不支持嵌套，RelativeLayout 支持多层嵌套',
+            'RelativeLayout 只支持 API 21 以上'
+        ],
+        ans: 1,
+        exp: 'B 正确。RelativeLayout 需要两次 onMeasure（先测量子 View，再根据相对关系调整位置）。ConstraintLayout 使用约束系统（Cassowary 算法），一次 onMeasure 即可确定所有子 View 的位置和大小，效率更高。嵌套越深 RelativeLayout 越慢。'
+    },
+    {
+        id: 63, tag: 'Android核心', tagClass: 'tag-android',
+        q: '以下哪个布局最适合作为 Fragment 容器？',
+        opts: [
+            'LinearLayout',
+            'RelativeLayout',
+            'FrameLayout',
+            'GridLayout'
+        ],
+        ans: 2,
+        exp: 'C 正确。FrameLayout 最适合作为 Fragment 容器。FragmentContainerView 是 FrameLayout 的专用升级版。因为 Fragment 切换时通常是一个 Fragment 完全覆盖另一个，FrameLayout 的叠放特性非常适合这种"占位容器"场景，且性能开销最小。'
+    },
+    {
+        id: 64, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'ConstraintLayout 中的 Barrier 组件的作用是？',
+        opts: [
+            '创建一个虚拟栅栏，阻止子 View 超出边界',
+            '根据多个 View 的最宽/最窄边界创建一条动态参考线，其他 View 可以约束到此线上',
+            '添加安全区域边距',
+            '限制 View 的点击区域'
+        ],
+        ans: 1,
+        exp: 'B 正确。Barrier 是 ConstraintLayout 中的虚拟辅助线，根据一组 View 的边界动态定位位置。比如 label1 和 label2 中最长的是哪个，Barrier 的 end 就在哪个右侧，右侧的 Value 约束到 Barrier 的 end，保证始终对齐。适用于动态列表项布局。'
+    },
+    {
+        id: 65, tag: 'Android核心', tagClass: 'tag-android',
+        q: 'Android 布局嵌套过深会导致什么问题？',
+        opts: [
+            '只增加 APK 大小，不影响运行时性能',
+            '增加测量（Measure）、布局（Layout）和绘制（Draw）的时间，可能导致 UI 卡顿和掉帧',
+            '嵌套不深会导致渲染失真',
+            '嵌套越多，UI 显示越精致'
+        ],
+        ans: 1,
+        exp: 'B 正确。布局嵌套过深会显著增加 onMeasure 和 onLayout 的调用次数，因为每个 ViewGroup 都需要递归遍历子 View。特别是 RelativeLayout 和 LinearLayout 嵌套时，可能导致多次 measure 计算。推荐用 ConstraintLayout 扁平化布局，减少嵌套。'
+    },
+
+    // ========== OkHttp (Q17 面经) 4题 ==========
+    // 面经配图：OkHttp 责任链/拦截器模式
+    {
+        id: 66, tag: '网络协议', tagClass: 'tag-net',
+        q: 'OkHttp 的内部请求处理使用了什么设计模式？',
+        opts: [
+            '单例模式',
+            '装饰模式',
+            '责任链模式',
+            '观察者模式'
+        ],
+        ans: 2,
+        exp: 'C 正确。OkHttp 内部使用责任链模式的经典实现：多个 Interceptor 按顺序连接成链，每个 Interceptor 可修改 Request，调用 chain.proceed(request) 传递给下一个 Interceptor，最后修改 Response。Application Interceptor 在请求前添加，Network Interceptor 在连接后添加。'
+    },
+    {
+        id: 67, tag: '网络协议', tagClass: 'tag-net',
+        q: 'OkHttp 连接池（ConnectionPool）的默认配置是？',
+        opts: [
+            '最大 10 个空闲连接，存活 2 分钟',
+            '最大 5 个空闲连接，存活 5 分钟',
+            '最大 20 个空闲连接，存活 1 分钟',
+            '没有连接池，每个请求都新建连接'
+        ],
+        ans: 1,
+        exp: 'B 正确。OkHttp 的 ConnectionPool 默认最大 5 个空闲连接、保持时间 5 分钟。每个请求优先从池中取可复用的连接（减少 TCP 三次握手），没有则新建。内部用 Deque<RealConnection> 管理连接，有独立线程定期清理空闲连接。'
+    },
+    {
+        id: 68, tag: '网络协议', tagClass: 'tag-net',
+        q: 'Retrofit 和 OkHttp 的关系是？',
+        opts: [
+            'Retrofit 和 OkHttp 是竞争产品，功能完全独立',
+            'Retrofit 封装了 OkHttp，提供声明式 API 接口（注解）、自动 JSON 解析、RxJava/协程集成等上层能力',
+            'OkHttp 封装了 Retrofit，更底层',
+            '两者没有关系，可以独立使用'
+        ],
+        ans: 1,
+        exp: 'B 正确。Retrofit 是对 OkHttp 的上层封装。OkHttp 处理底层 HTTP 通信、连接池、缓存等；Retrofit 提供 @GET/@POST 注解定义接口、GsonConverterFactory 解析 JSON、CallAdapter 适配 RxJava/协程。OkHttpClient 作为 Retrofit.Builder().client() 传入复用。'
+    },
+    {
+        id: 69, tag: '网络协议', tagClass: 'tag-net',
+        q: 'OkHttp 的缓存机制是如何工作的？',
+        opts: [
+            'OkHttp 默认自动缓存所有请求结果',
+            'OkHttp 遵循 HTTP 缓存协议，根据响应头（Cache-Control、ETag、Last-Modified）决定是否缓存和有效期，并存入 Cache 目录',
+            'OkHttp 只将响应缓存在内存中，无大小限制',
+            'OkHttp 不支持缓存'
+        ],
+        ans: 1,
+        exp: 'B 正确。OkHttp 的缓存遵循 HTTP 协议语义：1) 响应有 Cache-Control: max-age=3600 在指定时间内直接返回缓存 2) ETag/Last-Modified 做条件请求（返回 304 Not Modified 时使用缓存） 3) 通过 OkHttpClient.Builder().cache(Cache(directory, maxSize)) 配置缓存目录和大小。'
+    },
+
+    // ========== 协程/OkHttp/RxJava (Q18 面经) 6题 ==========
+    // 面经配图：OkHttp 并发控制 / RxJava 背压 / 协程 vs Handler
+    {
+        id: 70, tag: '网络协议', tagClass: 'tag-net',
+        q: 'OkHttp 默认的并发配置是什么？达到限制后会怎样？',
+        opts: [
+            'maxRequests=20，超过直接抛异常',
+            'maxRequests=64，maxRequestsPerHost=5，超过的请求进入等待队列排队',
+            'maxRequests=10，maxRequestsPerHost=2，超过自动丢弃',
+            'OkHttp 没有并发限制'
+        ],
+        ans: 1,
+        exp: 'B 正确。OkHttp Dispatcher 默认 maxRequests=64（全局最大并发请求数）、maxRequestsPerHost=5（同一 Host 最大并发数）。超过限制的 AsyncCall 进入 readyAsyncCalls 等待队列，有空位时从队列取出执行，超过不会丢失也不会抛异常。'
+    },
+    {
+        id: 71, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'RxJava 中背压（Backpressure）是指什么问题？',
+        opts: [
+            '上游返回的数据格式错误导致下游解析失败',
+            '上游 Observable 发射速度超过下游 Observer 处理速度，数据堆积导致 OOM',
+            'RxJava 操作符调用顺序不正确导致编译报错',
+            '当 Observable 为空时产生的线程安全问题'
+        ],
+        ans: 1,
+        exp: 'B 正确。背压即"生产速度 > 消费速度"，导致数据在缓冲区堆积，严重时 OOM。解决方案：1) 使用 Flowable（支持背压）替代 Observable 2) 使用 onBackpressureBuffer/Drop/Latest 等策略 3) 使用 flatMap + maxConcurrency 控制并发数。'
+    },
+    {
+        id: 72, tag: 'RxJava', tagClass: 'tag-rx',
+        q: '使用 RxJava 的 flatMap 控制并发数时，通过哪个参数限制最大并发？',
+        opts: [
+            'flatMap 的第二个参数 maxConcurrency',
+            'subscribeOn(Schedulers.io()) 的线程数',
+            'observeOn(AndroidSchedulers.mainThread()) 的线程数',
+            '通过 CompositeDisposable 控制'
+        ],
+        ans: 0,
+        exp: 'A 正确。RxJava 的 flatMap(Function, int maxConcurrency) 第二个参数控制最大并发数。如 flatMap(id -> api.getUser(id), 5) 表示同一时刻最多只有 5 个请求在并发执行，其余排队等待，是控制并发数的经典方式。'
+    },
+    {
+        id: 73, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'RxJava 的 zip 操作符的主要作用是？',
+        opts: [
+            '将多个 Observable 并发执行，等待全部完成后合并它们的结果再统一发射',
+            '将多个 Observable 串行执行',
+            '过滤掉重复的发射项',
+            '将 Observable 转换为 Flowable'
+        ],
+        ans: 0,
+        exp: 'A 正确。zip 操作符将多个 Observable 并发发射，等所有 Observable 都发射完数据后通过 Function 将结果合并为一项发射出去。典型场景如同时请求用户信息和用户配置，合并后展示到页面。'
+    },
+    {
+        id: 74, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'RxJava 中 switchMap 操作符适用于什么场景？',
+        opts: [
+            '适用于搜索框联想等场景：用户每输入一个新字符，自动取消上一个尚未完成的网络请求，避免旧请求覆盖新结果',
+            '适用于缓存数据场景',
+            '适用于数据库批量写入场景',
+            '适用于页面初始化场景'
+        ],
+        ans: 0,
+        exp: 'A 正确。switchMap 和 flatMap 类似，但关键区别：当有新的 Observable 发射时，switchMap 会立即取消（dispose）上一个还没完成的 Observable。经典搜索框场景：用户输入 "ab" → 发送请求 A，又输入 "c" → 取消 A 发送请求 B，保证最终结果匹配最新的输入。'
+    },
+    {
+        id: 75, tag: 'RxJava', tagClass: 'tag-rx',
+        q: 'CompositeDisposable 在 RxJava 中的作用是？',
+        opts: [
+            '加速 Observable 的发射速度',
+            '管理多个 Disposable 的容器，通过 clear() 一次性取消所有订阅，适合在 Activity/Fragment onDestroy 时使用防止内存泄漏',
+            '合并多个 Observable 的数据',
+            '为 Observable 提供缓存'
+        ],
+        ans: 1,
+        exp: 'B 正确。CompositeDisposable 是一个 Disposable 容器。每次创建订阅（subscribe 返回 Disposable），add 到 CompositeDisposable 中。在 Activity/Fragment onDestroy 时调用 compositeDisposable.clear()，一次性取消所有订阅，防止 Activity 销毁后回调导致内存泄漏。'
+    },
+];
+
+
+
+
+// =====================================================================
+// 应用状态
+// =====================================================================
+let current = 0;            // 当前题号索引
+let correct = 0;            // 正确数
+let wrong = 0;              // 错误数
+let answered = false;       // 当前题目是否已答
+let selected = -1;          // 当前选中的选项索引
+let records = [];           // records[idx] = { selected, isCorrect } 或 undefined
+let modifyMode = false;     // 是否处于修改答案模式
+
+// =====================================================================
+// 渲染当前题目
+// =====================================================================
+function render() {
+    const area = document.getElementById('quiz-area');
+    if (current >= questions.length) { showResult(); return; }
+
+    const q = questions[current];
+    const rec = records[current];
+    answered = !!rec;
+    selected = rec ? rec.selected : -1;
+    modifyMode = false;
+
+    // 更新进度条
+    document.getElementById('progressText').textContent = `${current + 1} / ${questions.length}`;
+    const answeredCount = records.filter(r => r !== undefined).length;
+    document.getElementById('progressFill').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    let html = `
+        <span class="q-tag ${q.tagClass}">${q.tag}</span>
+        <div class="q-number">第 ${current + 1} 题（共 ${questions.length} 题）</div>
+        <div class="q-text">${q.q}</div>
+        <ul class="options" id="optList">`;
+
+    // 渲染四个选项
+    q.opts.forEach((o, i) => {
+        const cls = [];
+        if (rec) {
+            // 已答题状态：显示正确/错误标记
+            if (i === q.ans) cls.push('correct');                      // 正确选项绿色
+            if (i === rec.selected && i !== q.ans) cls.push('wrong');   // 错误选项红色
+            if (i === q.ans && rec.selected !== q.ans) cls.push('show-correct'); // 提示正确选项
+            if (i === selected) cls.push('selected');                   // 当前选中
+        } else {
+            // 未答题状态
+            if (i === selected) cls.push('selected');
+        }
+        // 选项始终可点击（允许修改答案）
+        html += `<li data-idx="${i}" class="${cls.join(' ')}" onclick="select(${i})">
+            <span class="opt-letter">${letters[i]}</span> ${o}</li>`;
+    });
+
+    const showResult = rec != null;
+    // 按钮区
+    html += `</ul>
+        <div class="modify-hint ${rec ? 'show' : ''}" id="modifyHint">点击其他选项可修改答案，重新提交</div>
+        <div class="btn-row">
+            <button class="btn btn-outline" id="btnPrev" onclick="prevQ()"${current === 0 ? ' style="display:none"' : ''}>← 上一题</button>
+            <button class="btn btn-primary" id="btnConfirm" onclick="confirm()" ${selected === -1 ? 'disabled' : ''}>${rec ? '修改答案' : '确认答案'}</button>
+            <button class="btn btn-next" id="btnNext" onclick="nextQ()" style="${showResult ? '' : 'display:none'}">下一题 →</button>
+        </div>
+        <div class="result-box ${showResult ? 'show' : ''}" id="resultBox">${showResult ? getResultHTML(rec) : ''}</div>`;
+
+    area.innerHTML = html;
+
+    // 如果未答题但已选选项，启用确认按钮
+    if (!rec && selected !== -1) {
+        document.getElementById('btnConfirm').disabled = false;
+    }
+
+    rebuildIndex();
+}
+
+// =====================================================================
+// 生成结果 HTML
+// =====================================================================
+function getResultHTML(rec) {
+    const isCorrect = rec.isCorrect;
+    const q = questions[current];
+    const cls = isCorrect ? 'result-correct' : 'result-wrong';
+    const icon = isCorrect ? '+' : '-';
+    const label = isCorrect ? '正确' : '错误';
+    return `<div class="r-title" style="color:${isCorrect ? 'var(--correct)' : 'var(--wrong)'}">${icon} ${label}</div><div class="r-exp">${q.exp}</div>`;
+}
+
+// =====================================================================
+// 选择选项（支持已答题修改）
+// =====================================================================
+function select(idx) {
+    const items = document.querySelectorAll('#optList li');
+    if (!items.length) return;
+
+    if (answered) {
+        // ============ 已答题：修改答案模式 ============
+        // 清除所有选项的样式，然后高亮当前选中
+        items.forEach((li, i) => {
+            li.className = '';
+            li.classList.toggle('selected', i === idx);
+        });
+        selected = idx;
+        modifyMode = true;
+        // 启用确认按钮，文字改为"修改答案"
+        document.getElementById('btnConfirm').disabled = false;
+        document.getElementById('btnConfirm').textContent = '修改答案';
+        // 隐藏结果框
+        document.getElementById('resultBox').innerHTML = '';
+        document.getElementById('resultBox').classList.remove('show');
+        // 隐藏"下一题"按钮（修改答案后需要重新提交才能继续）
+        document.getElementById('btnNext').style.display = 'none';
+        return;
+    }
+
+    // ============ 未答题：正常选择 ============
+    items.forEach((li, i) => {
+        li.classList.toggle('selected', i === idx);
+    });
+    selected = idx;
+    document.getElementById('btnConfirm').disabled = false;
+}
+
+// =====================================================================
+// 确认/修改答案
+// =====================================================================
+function confirm() {
+    if (selected === -1) return;
+    const q = questions[current];
+    const rec = records[current];
+    const isCorrect = selected === q.ans;
+
+    // 调整计数（如果是修改答案）
+    if (rec) {
+        if (rec.isCorrect && !isCorrect) { correct--; wrong++; }
+        if (!rec.isCorrect && isCorrect) { correct++; wrong--; }
+    } else {
+        if (isCorrect) correct++; else wrong++;
+    }
+
+    // 存储记录
+    records[current] = { selected, isCorrect };
+
+    // 更新分数显示
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+
+    saveState();
+    render();
+}
+
+// =====================================================================
+// 导航
+// =====================================================================
+function nextQ() {
+    if (current < questions.length - 1) {
+        current++;
+        render();
+    } else {
+        showResult();
+    }
+}
+
+function prevQ() {
+    if (current > 0) {
+        current--;
+        render();
+    }
+}
+
+function toggleIndex() {
+    document.getElementById('indexPanel').classList.toggle('show');
+}
+
+function rebuildIndex() {
+    const panel = document.getElementById('indexPanel');
+    let html = '';
+    for (let i = 0; i < questions.length; i++) {
+        const rec = records[i];
+        let cls = '';
+        if (i === current) cls = 'current';
+        else if (rec) cls = rec.isCorrect ? 'correct' : 'wrong';
+        html += `<a class="idx-num ${cls}" onclick="jumpTo(${i})">${i + 1}</a>`;
+    }
+    panel.innerHTML = html;
+}
+
+function jumpTo(idx) {
+    current = idx;
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    render();
+}
+
+// =====================================================================
+// 本地存储
+// =====================================================================
+function saveState() {
+    try {
+        localStorage.setItem('quiz0611_records', JSON.stringify(records));
+        localStorage.setItem('quiz0611_correct', correct);
+        localStorage.setItem('quiz0611_wrong', wrong);
+    } catch(e) {}
+}
+
+function loadState() {
+    try {
+        const r = localStorage.getItem('quiz0611_records');
+        const c = localStorage.getItem('quiz0611_correct');
+        const w = localStorage.getItem('quiz0611_wrong');
+        if (r) {
+            const parsed = JSON.parse(r);
+            records = parsed.map(v => v === null ? undefined : v);
+        }
+        if (c !== null) { correct = parseInt(c, 10); }
+        if (w !== null) { wrong = parseInt(w, 10); }
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('wrongCount').textContent = wrong;
+    } catch(e) {}
+}
+
+// =====================================================================
+// 结果页面
+// =====================================================================
+function showResult() {
+    const total = questions.length;
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('progressText').textContent = `${total} / ${total}`;
+    document.getElementById('progressFill').style.width = '100%';
+
+    const pct = Math.round((correct / total) * 100);
+    const circle = document.getElementById('scoreCircle');
+    circle.textContent = pct + '%';
+    circle.className = `score-circle ${pct >= 60 ? 'score-pass' : 'score-fail'}`;
+    document.getElementById('finalCorrect').textContent = correct;
+    document.getElementById('finalWrong').textContent = wrong;
+    document.getElementById('finalMsg').textContent =
+        pct >= 90 ? '优秀！0611 面经知识点掌握非常扎实！' :
+        pct >= 70 ? '不错！继续巩固薄弱环节，再看一遍答案解析。' :
+        pct >= 60 ? '及格线附近，建议对照 0611 面经答案解析系统复习。' :
+        '需要花时间系统复习 0611 面经的全部知识点。';
+    rebuildIndex();
+}
+
+// =====================================================================
+// 重新开始
+// =====================================================================
+function restart() {
+    current = 0; correct = 0; wrong = 0; answered = false; selected = -1; records = []; modifyMode = false;
+    document.getElementById('correctCount').textContent = '0';
+    document.getElementById('wrongCount').textContent = '0';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    try {
+        localStorage.removeItem('quiz0611_records');
+        localStorage.removeItem('quiz0611_correct');
+        localStorage.removeItem('quiz0611_wrong');
+    } catch(e) {}
+    render();
+}
+
+// =====================================================================
+// 启动
+// =====================================================================
+loadState();
+render();
+</script>
+</body>
+</html>

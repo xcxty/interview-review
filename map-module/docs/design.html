@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高德地图多层绘制模块 — 设计方案</title>
+<style>
+  :root {
+    --primary: #1677ff;
+    --primary-light: #e6f4ff;
+    --border: #e8e8e8;
+    --bg: #f5f7fa;
+    --card: #fff;
+    --text: #1f1f1f;
+    --text-secondary: #666;
+    --success: #52c41a;
+    --warning: #faad14;
+    --error: #ff4d4f;
+    --radius: 8px;
+    --shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+  .navbar h1 { font-size: 18px; font-weight: 600; }
+  .navbar .badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  .toc h2 { font-size: 15px; margin-bottom: 12px; color: var(--text-secondary); }
+  .toc ol { padding-left: 20px; }
+  .toc ol li { margin: 4px 0; }
+  .toc a { color: var(--primary); text-decoration: none; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  section h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary-light);
+  }
+  section h3 {
+    font-size: 16px;
+    margin: 20px 0 10px;
+    color: var(--text-secondary);
+  }
+  section p, section li { font-size: 14px; color: #444; }
+  section ul, section ol { padding-left: 20px; }
+  section li { margin: 4px 0; }
+  .arch {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 0;
+  }
+  .arch-box {
+    display: inline-block;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    padding: 8px 20px;
+    background: var(--primary-light);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 3px 0;
+  }
+  .arch-box.gray {
+    border-color: #d9d9d9;
+    background: #fafafa;
+    color: #666;
+  }
+  .arch-box.green {
+    border-color: var(--success);
+    background: #f6ffed;
+    color: var(--success);
+  }
+  .arch-box.orange {
+    border-color: var(--warning);
+    background: #fffbe6;
+    color: #d48806;
+  }
+  .arch-arrow { color: #bbb; font-size: 16px; line-height: 1; }
+  .flow {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  code {
+    background: #f5f5f5;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 13px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 6px;
+    padding: 16px 20px;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.5;
+  }
+  pre .kw { color: #c586c0; }
+  pre .tp { color: #4ec9b0; }
+  pre .cm { color: #6a9955; }
+  pre .str { color: #ce9178; }
+  pre .fn { color: #dcdcaa; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  th { background: #fafafa; font-weight: 600; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .tag.static { background: #e6f7ff; color: #1890ff; }
+  .tag.dynamic { background: #fff7e6; color: #d46b08; }
+  @media (max-width: 640px) {
+    .container { padding: 16px 12px; }
+    section { padding: 20px 16px; }
+    .navbar { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h1>🗺️ 地图多层绘制模块</h1>
+  <span class="badge">v1.0</span>
+</div>
+
+<div class="container">
+
+<!-- 目录 -->
+<div class="toc">
+  <h2>📋 目录</h2>
+  <ol>
+    <li><a href="#overview">概述</a></li>
+    <li><a href="#arch">架构总览</a></li>
+    <li><a href="#classes">核心类设计</a></li>
+    <li><a href="#layers">图层实现</a></li>
+    <li><a href="#click">元素点击流程</a></li>
+    <li><a href="#dynamic">动态图层刷新</a></li>
+    <li><a href="#perf">性能优化</a></li>
+    <li><a href="#manager">LayerManager</a></li>
+    <li><a href="#dataflow">数据流总图</a></li>
+    <li><a href="#notes">注意事项</a></li>
+    <li><a href="#ext">扩展性</a></li>
+  </ol>
+</div>
+
+<!-- 1. 概述 -->
+<section id="overview">
+  <h2>1. 概述</h2>
+  <p>基于高德地图 SDK，实现多图层分层绘制的地图模块。各图层支持独立数据源、显隐控制、点击交互，自动跟随手势缩放/平移。</p>
+  <h3>核心特性</h3>
+  <ul>
+    <li>各图层独立管理，继承同一抽象基类</li>
+    <li>覆盖物绑定业务数据（id + type + 原始数据）</li>
+    <li>统一点击回调，按 type 分发业务逻辑</li>
+    <li>静态图层（一次加载）+ 动态图层（按需刷新）</li>
+    <li>LOD 分级渲染 + 差量更新 + 图标缓存 + 批量添加</li>
+  </ul>
+</section>
+
+<!-- 2. 架构总览 -->
+<section id="arch">
+  <h2>2. 架构总览</h2>
+  <div class="arch">
+    <div class="arch-box">LayerManager（图层管理器）</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0">
+      <div class="arch-box gray">ParkingLayer</div>
+      <div class="arch-box gray">ElevatorLayer</div>
+      <div class="arch-box gray">RoadLayer</div>
+      <div class="arch-box orange">FavoriteLayer</div>
+    </div>
+    <div class="arch-arrow">▲ 继承 ▲</div>
+    <div class="arch-box green">MapOverlayLayer（抽象基类）</div>
+    <div class="arch-arrow">▼ add 覆盖物 ▼</div>
+    <div class="arch-box" style="border-color:#1677ff">AMap（高德地图 SDK）</div>
+  </div>
+</section>
+
+<!-- 3. 核心类设计 -->
+<section id="classes">
+  <h2>3. 核心类设计</h2>
+
+  <h3>3.1 MapOverlayLayer（抽象基类）</h3>
+  <pre><span class="kw">public abstract class</span> <span class="tp">MapOverlayLayer</span> {
+    <span class="kw">protected</span> <span class="tp">AMap</span> aMap;
+    <span class="kw">protected</span> <span class="tp">List</span>&lt;Object&gt; overlays;
+    <span class="kw">protected</span> <span class="tp">Map</span>&lt;Object, <span class="tp">OverlayData</span>&gt; overlayDataMap;
+    <span class="kw">protected</span> <span class="tp">OnElementClickListener</span> listener;
+    <span class="kw">protected boolean</span> visible;
+    <span class="kw">protected boolean</span> initialized;
+
+    <span class="cm">// 子类实现：解析 proto，创建覆盖物</span>
+    <span class="kw">public abstract void</span> <span class="fn">loadData</span>(<span class="tp">byte</span>[] protoData);
+
+    <span class="cm">// 绑定覆盖物点击事件 + 数据</span>
+    <span class="kw">protected</span> &lt;T&gt; T <span class="fn">bindClick</span>(T overlay, <span class="tp">OverlayData</span> data);
+
+    <span class="cm">// 移除所有覆盖物，清理映射表</span>
+    <span class="kw">public void</span> <span class="fn">removeAll</span>();
+
+    <span class="cm">// 批量控制显隐</span>
+    <span class="kw">public void</span> <span class="fn">setVisible</span>(<span class="kw">boolean</span> visible);
+
+    <span class="kw">public void</span> <span class="fn">setOnElementClickListener</span>(<span class="tp">OnElementClickListener</span> l);
+  }</pre>
+
+  <h3>3.2 OverlayData</h3>
+  <pre><span class="kw">public class</span> <span class="tp">OverlayData</span> {
+    <span class="kw">public final</span> <span class="tp">String</span> id;       <span class="cm">// 唯一标识</span>
+    <span class="kw">public final</span> <span class="tp">String</span> type;     <span class="cm">// "parking" / "elevator" / "road" / "favorite"</span>
+    <span class="kw">public final</span> <span class="tp">Object</span> rawData;  <span class="cm">// 原始 proto 对象</span>
+  }</pre>
+</section>
+
+<!-- 4. 图层实现 -->
+<section id="layers">
+  <h2>4. 图层实现</h2>
+
+  <table>
+    <tr><th>图层</th><th>标签</th><th>覆盖物类型</th><th>数据</th><th>绘制方式</th></tr>
+    <tr>
+      <td>ParkingLayer</td><td><span class="tag static">静态</span></td>
+      <td>Polygon</td><td>Proto（4角坐标）</td><td>填充矩形 + 描边</td>
+    </tr>
+    <tr>
+      <td>ElevatorLayer</td><td><span class="tag static">静态</span></td>
+      <td>Marker</td><td>Proto（坐标）</td><td>图标 Marker</td>
+    </tr>
+    <tr>
+      <td>RoadLayer</td><td><span class="tag static">静态</span></td>
+      <td>Polyline</td><td>Proto（点集）</td><td>路径线</td>
+    </tr>
+    <tr>
+      <td>FavoriteLayer</td><td><span class="tag dynamic">动态</span></td>
+      <td>Marker</td><td>API（收藏列表）</td><td>收藏标签图标</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 5. 点击流程 -->
+<section id="click">
+  <h2>5. 元素点击流程</h2>
+  <div class="flow">
+    <div class="arch-box gray">用户点击覆盖物</div>
+    <div class="arch-arrow">▼</div>
+    <div class="arch-box gray">onElementClick(OverlayData data)</div>
+    <div class="arch-arrow">▼ type 分发 ▼</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <div class="arch-box" style="border-color:#52c41a">parking → ParkingSlotDetail</div>
+      <div class="arch-box" style="border-color:#faad14">elevator → ElevatorPoint</div>
+      <div class="arch-box" style="border-color:#ff4d4f">favorite → FavoriteSpot</div>
+    </div>
+    <div class="arch-arrow">▼</div>
+    <div class="arch-box green">弹出详情卡片</div>
+  </div>
+</section>
+
+<!-- 6. 动态图层 -->
+<section id="dynamic">
+  <h2>6. 动态图层刷新（收藏示例）</h2>
+  <div class="flow">
+    <div class="arch-box gray">用户点击收藏</div>
+    <div class="arch-arrow">▼</div>
+    <div class="arch-box gray">请求修改云端数据库</div>
+    <div class="arch-arrow">▼</div>
+    <div class="arch-box gray">请求获取所有收藏车位</div>
+    <div class="arch-arrow">▼</div>
+    <div class="arch-box orange">FavoriteLayer.refresh()</div>
+    <div class="arch-arrow">▼ 差量更新 ▼</div>
+    <div style="display:flex;gap:12px">
+      <div class="arch-box" style="border-color:#ff4d4f">删除已取消的 Marker</div>
+      <div class="arch-box" style="border-color:#52c41a">新增收藏的 Marker</div>
+    </div>
+  </div>
+
+  <h3>差量更新核心代码</h3>
+  <pre><span class="kw">public void</span> <span class="fn">refresh</span>(<span class="tp">List</span>&lt;<span class="tp">FavoriteSpot</span>&gt; newData) {
+    <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; newIds = newData.stream()
+        .map(s -> s.<span class="fn">getId</span>()).collect(Collectors.<span class="fn">toSet</span>());
+
+    <span class="cm">// 删除已取消的</span>
+    <span class="kw">for</span> (<span class="tp">Iterator</span>&lt;<span class="tp">Map</span>.Entry&lt;<span class="tp">String</span>, <span class="tp">Marker</span>&gt;&gt; it =
+         markerCache.entrySet().iterator(); it.<span class="fn">hasNext</span>();) {
+        <span class="tp">Map</span>.Entry&lt;<span class="tp">String</span>, <span class="tp">Marker</span>&gt; e = it.<span class="fn">next</span>();
+        <span class="kw">if</span> (!newIds.<span class="fn">contains</span>(e.<span class="fn">getKey</span>())) {
+            e.<span class="fn">getValue</span>().<span class="fn">remove</span>();
+            it.<span class="fn">remove</span>();
+            overlays.<span class="fn">remove</span>(e.<span class="fn">getValue</span>());
+        }
+    }
+
+    <span class="cm">// 新增收藏的</span>
+    <span class="kw">for</span> (<span class="tp">FavoriteSpot</span> spot : newData) {
+        <span class="kw">if</span> (!markerCache.<span class="fn">containsKey</span>(spot.<span class="fn">getId</span>())) {
+            <span class="tp">Marker</span> m = <span class="fn">createFavoriteMarker</span>(spot);
+            markerCache.<span class="fn">put</span>(spot.<span class="fn">getId</span>(), m);
+            overlays.<span class="fn">add</span>(m);
+        }
+    }
+}</pre>
+</section>
+
+<!-- 7. 性能优化 -->
+<section id="perf">
+  <h2>7. 性能优化</h2>
+
+  <h3>7.1 LOD 分级渲染</h3>
+  <pre><span class="fn">aMap</span>.setOnCameraChangeListener(<span class="kw">new</span> <span class="tp">AMap</span>.OnCameraChangeListener() {
+    <span class="nd">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onCameraChangeFinish</span>(<span class="tp">CameraPosition</span> pos) {
+        <span class="kw">float</span> zoom = pos.zoom;
+        parkingLayer.<span class="fn">setVisible</span>(zoom >= 16);       <span class="cm">// &lt;16 隐藏车位</span>
+        parkingLayer.<span class="fn">setSimplified</span>(zoom &lt; 18);     <span class="cm">// 16~18 简化</span>
+        elevatorLayer.<span class="fn">setVisible</span>(zoom >= 15);
+        roadLayer.<span class="fn">setVisible</span>(zoom >= 14);
+    }
+});</pre>
+
+  <h3>效果</h3>
+  <table>
+    <tr><th>缩放级别</th><th>显示图层</th><th>覆盖物数量</th></tr>
+    <tr><td>≥ 18</td><td>所有图层</td><td>全量（可控 &lt;500）</td></tr>
+    <tr><td>16 ~ 18</td><td>车位简化 + 电梯 + 道路 + 收藏</td><td>中等</td></tr>
+    <tr><td>14 ~ 16</td><td>道路 + 收藏</td><td>少量</td></tr>
+    <tr><td>&lt; 14</td><td>仅收藏标签</td><td>极少量</td></tr>
+  </table>
+
+  <h3>7.2 差量更新</h3>
+  <p>动态层刷新时只增删变更的覆盖物，避免全量 <code>removeAll()</code> 重建。</p>
+
+  <h3>7.3 图标缓存</h3>
+  <pre><span class="kw">public class</span> <span class="tp">IconCache</span> {
+    <span class="kw">private static</span> <span class="tp">Map</span>&lt;<span class="tp">Integer</span>, <span class="tp">BitmapDescriptor</span>&gt; cache = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public static</span> <span class="tp">BitmapDescriptor</span> <span class="fn">get</span>(<span class="tp">Context</span> ctx, <span class="kw">int</span> resId) {
+        <span class="kw">return</span> cache.<span class="fn">computeIfAbsent</span>(resId,
+            id -> <span class="tp">BitmapDescriptorFactory</span>.<span class="fn">fromResource</span>(id));
+    }
+}</pre>
+
+  <h3>7.4 批量添加</h3>
+  <p>批量创建覆盖物时用 <code>List</code> 构造，减少 JNI 单次调用的开销。</p>
+</section>
+
+<!-- 8. LayerManager -->
+<section id="manager">
+  <h2>8. LayerManager（统一管理器）</h2>
+  <pre><span class="kw">public class</span> <span class="tp">LayerManager</span> {
+    <span class="kw">private</span> <span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">MapOverlayLayer</span>&gt; layers = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">registerLayer</span>(<span class="tp">String</span> name, <span class="tp">MapOverlayLayer</span> layer);
+    <span class="kw">public</span> &lt;T <span class="kw">extends</span> <span class="tp">MapOverlayLayer</span>&gt; T <span class="fn">getLayer</span>(<span class="tp">String</span> name);
+    <span class="kw">public void</span> <span class="fn">showLayer</span>(<span class="tp">String</span> name);
+    <span class="kw">public void</span> <span class="fn">hideLayer</span>(<span class="tp">String</span> name);
+    <span class="kw">public void</span> <span class="fn">showAll</span>();
+    <span class="kw">public void</span> <span class="fn">hideAll</span>();
+    <span class="kw">public void</span> <span class="fn">refreshLayer</span>(<span class="tp">String</span> name);        <span class="cm">// 动态层刷新</span>
+    <span class="kw">public void</span> <span class="fn">reloadLayer</span>(<span class="tp">String</span> name, <span class="tp">byte</span>[] data);  <span class="cm">// 静态层重载</span>
+    <span class="kw">public void</span> <span class="fn">destroy</span>();  <span class="cm">// 释放所有图层资源</span>
+}</pre>
+</section>
+
+<!-- 9. 数据流 -->
+<section id="dataflow">
+  <h2>9. 数据流总图</h2>
+  <div class="arch">
+    <div class="arch-box" style="border-color:#722ed1">云端服务器</div>
+    <div class="arch-arrow">◄ Proto/JSON ►</div>
+    <div class="arch-box" style="border-color:#722ed1">ElementDataRepo</div>
+    <div class="arch-arrow">▼</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <div class="arch-box gray">ParkingLayer (静态)</div>
+      <div class="arch-box orange">FavoriteLayer (动态)</div>
+      <div class="arch-box gray">ElevatorLayer (静态)</div>
+    </div>
+    <div class="arch-arrow">▼ add 覆盖物 ▼</div>
+    <div class="arch-box" style="border-color:#1677ff">AMap（高德地图 SDK）</div>
+  </div>
+</section>
+
+<!-- 10. 注意事项 -->
+<section id="notes">
+  <h2>10. 注意事项</h2>
+  <ol>
+    <li><strong>Polygon 数量控制</strong> — &lt;500 直接用 Polygon，&gt;1000 需降级或 TileOverlay</li>
+    <li><strong>内存泄漏</strong> — <code>removeAll()</code> 必须同时清理 <code>overlayDataMap</code> 和 <code>markerCache</code></li>
+    <li><strong>主线程</strong> — <code>refresh()</code> 和 <code>loadData()</code> 应在主线程调用（高德 SDK 要求）</li>
+    <li><strong>Proto 解析</strong> — 建议在子线程解析，解析完毕切回主线程创建覆盖物</li>
+    <li><strong>图标资源</strong> — BitmapDescriptor 全局缓存，避免多次 <code>fromResource</code></li>
+  </ol>
+</section>
+
+<!-- 11. 扩展性 -->
+<section id="ext">
+  <h2>11. 扩展性</h2>
+  <p>新增一个图层的步骤：</p>
+  <ol>
+    <li>继承 <code>MapOverlayLayer</code>，实现 <code>loadData()</code></li>
+    <li>在 <code>loadData()</code> 中解析 proto，创建覆盖物，调用 <code>bindClick()</code></li>
+    <li>在 <code>ElementDataRepository</code> 中增加对应的详情查询接口</li>
+    <li>在 <code>OnElementClickListener</code> 的 switch 中增加 type 分支</li>
+    <li>通过 <code>LayerManager.registerLayer()</code> 注册</li>
+  </ol>
+  <p style="margin-top:12px;color:var(--text-secondary)">无需修改任何已有代码即可扩展。</p>
+</section>
+
+</div>
+</body>
+</html>

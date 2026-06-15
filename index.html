@@ -1,1230 +1,430 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Java / Android 笔试高频题 · 精讲</title>
-    <style>
-        :root {
-            --bg: #f5f5f0;
-            --surface: #ffffff;
-            --card: #ffffff;
-            --border: #e0ddd8;
-            --text: #2c2c2a;
-            --text-dim: #6b6b63;
-            --accent: #6c5ce7;
-            --accent-light: rgba(108,92,231,.08);
-            --correct: #00a86b;
-            --wrong: #d63031;
-            --code-bg: #f0efe9;
-            --tag-choice-bg: #e8e6f7;
-            --tag-short-bg: #e0f0ea;
-        }
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-            line-height: 1.75;
-            padding: 2rem 1rem;
-        }
-        .container { max-width: 900px; margin: 0 auto; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试复习资料库 · Interview Review Hub</title>
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+                 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #f0f4ff 0%, #f8f9fe 50%, #f0faf0 100%);
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
 
-        /* header */
-        .header {
-            text-align: center;
-            padding: 2rem 1rem 1.8rem;
-        }
-        .header h1 {
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: var(--accent);
-            letter-spacing: -.5px;
-        }
-        .header p {
-            color: var(--text-dim);
-            margin-top: .4rem;
-            font-size: .95rem;
-        }
+  /* ===== Hero ===== */
+  .hero {
+    background: linear-gradient(135deg, #4a7cf7 0%, #6c63ff 50%, #7c4dff 100%);
+    border-radius: 0 0 32px 32px;
+    padding: 48px 24px 36px;
+    margin: 0 -20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60%; left: -20%;
+    width: 140%; height: 140%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-size: 30px; color: #fff; font-weight: 700;
+    letter-spacing: 0.5px; position: relative;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.85); font-size: 15px;
+    margin-top: 8px; position: relative;
+  }
+  .hero .stats {
+    display: flex; justify-content: center; gap: 24px;
+    margin-top: 20px; position: relative;
+  }
+  .hero .stats .stat-item {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border-radius: 12px; padding: 12px 20px;
+    text-align: center;
+  }
+  .hero .stats .stat-num { font-size: 22px; font-weight: 700; color: #fff; }
+  .hero .stats .stat-label { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
 
-        /* toc */
-        .toc {
-            background: var(--surface);
-            border-radius: 12px;
-            padding: 1.4rem 1.8rem;
-            margin-bottom: 2rem;
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 3px rgba(0,0,0,.04);
-        }
-        .toc h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: .8rem;
-            color: var(--text-dim);
-        }
-        .toc ol {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: .15rem 2rem;
-            padding-left: 1.3rem;
-        }
-        .toc li {
-            font-size: .9rem;
-            padding: .15rem 0;
-        }
-        .toc a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-        .toc a:hover { text-decoration: underline; }
+  /* ===== Section ===== */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 18px; font-weight: 700; color: #1a1a2e;
+    padding: 12px 0 12px 14px;
+    border-left: 4px solid #4a7cf7;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .icon { font-size: 20px; }
+  .section-title .badge {
+    background: #4a7cf7; color: #fff; font-size: 11px;
+    padding: 2px 10px; border-radius: 20px; margin-left: 8px;
+  }
 
-        /* card */
-        .card {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 1.6rem 1.8rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 3px rgba(0,0,0,.04);
-            transition: border-color .15s;
-        }
-        .card:hover { border-color: #ccc8c0; }
-        .card .q-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: .6rem;
-            flex-wrap: wrap;
-        }
-        .tag {
-            font-size: .7rem;
-            font-weight: 600;
-            padding: .15rem .55rem;
-            border-radius: 30px;
-            letter-spacing: .3px;
-        }
-        .tag-choice { background: var(--tag-choice-bg); color: var(--accent); }
-        .tag-short { background: var(--tag-short-bg); color: #1a8a6a; }
+  /* ===== Card Grid ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    transition: all 0.25s ease;
+    border: 1px solid rgba(0,0,0,0.04);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(74,124,247,0.12);
+    border-color: rgba(74,124,247,0.2);
+  }
+  .card:active { transform: translateY(-1px); }
 
-        .q-text {
-            background: var(--code-bg);
-            padding: .75rem 1rem;
-            border-radius: 8px;
-            font-size: .92rem;
-            margin-bottom: 1rem;
-            border-left: 3px solid var(--accent);
-        }
-        .answer-box {
-            background: var(--accent-light);
-            border: 1px solid rgba(108,92,231,.15);
-            border-radius: 8px;
-            padding: .9rem 1.1rem;
-            margin-bottom: 1rem;
-        }
-        .answer-box .label {
-            font-size: .75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            color: var(--accent);
-            margin-bottom: .3rem;
-        }
-        .answer-box .content {
-            font-size: .95rem;
-            line-height: 1.8;
-        }
-        .correct-opt { color: var(--correct); font-weight: 700; }
-        .wrong-opt { color: var(--wrong); font-weight: 700; text-decoration: line-through; }
+  .card .card-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .card .card-tag.study     { background: #e8f5e9; color: #2e7d32; }
+  .card .card-tag.quiz      { background: #fff3e0; color: #e65100; }
+  .card .card-tag.guide     { background: #e3f2fd; color: #1565c0; }
+  .card .card-tag.android   { background: #f3e5f5; color: #7b1fa2; }
+  .card .card-tag.hot       { background: #fce4ec; color: #c62828; }
 
-        .analysis {
-            color: var(--text-dim);
-            font-size: .9rem;
-            line-height: 1.9;
-        }
-        .analysis strong { color: var(--text); }
-        .analysis ul, .analysis ol { padding-left: 1.3rem; margin-top: .3rem; }
-        .analysis li { margin-bottom: .25rem; }
+  .card .card-title {
+    font-size: 16px; font-weight: 600; color: #1a1a2e;
+    margin-bottom: 6px; line-height: 1.4;
+  }
+  .card .card-desc {
+    font-size: 13px; color: #666;
+    line-height: 1.5; flex: 1;
+  }
+  .card .card-meta {
+    font-size: 11px; color: #999;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid #f0f0f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card .card-meta .card-size { color: #bbb; }
+  .card .card-arrow {
+    color: #4a7cf7; font-size: 18px;
+    transition: transform 0.2s;
+  }
+  .card:hover .card-arrow { transform: translateX(3px); }
 
-        .options {
-            margin: .6rem 0 .8rem;
-            padding: 0;
-            list-style: none;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: .3rem .6rem;
-            font-size: .9rem;
-        }
-        .options li {
-            background: #f8f8f4;
-            border: 1px solid #edebe6;
-            border-radius: 6px;
-            padding: .35rem .55rem;
-            line-height: 1.6;
-        }
-        .options li .opt-label {
-            font-weight: 700;
-            color: var(--accent);
-            margin-right: .3rem;
-        }
-        /* 你的答案标记 */
-        .options li.your-ans {
-            border-color: var(--accent);
-            background: rgba(108,92,231,.06);
-        }
-        .options li.your-ans::after {
-            content: " ← 你的选择";
-            font-size: .7rem;
-            color: var(--accent);
-            font-weight: 600;
-            margin-left: .3rem;
-        }
-        .options li.correct-opt-li {
-            border-color: var(--correct);
-            background: rgba(0,168,107,.06);
-        }
-        @media (max-width: 600px) {
-            .options { grid-template-columns: 1fr; }
-        }
+  /* ===== Featured Card (for 0611) ===== */
+  .card.featured {
+    background: linear-gradient(135deg, #f0f4ff 0%, #f8f0ff 100%);
+    border: 2px solid #4a7cf7;
+    grid-column: 1 / -1;
+  }
+  .card.featured .card-title { font-size: 18px; }
+  .card.featured .card-desc { font-size: 14px; }
 
-        code, .inline-code {
-            background: var(--code-bg);
-            padding: .12rem .45rem;
-            border-radius: 4px;
-            font-family: "SF Mono", "Consolas", "Monaco", monospace;
-            font-size: .85em;
-            color: #5a4bd1;
-        }
-        pre.code-block {
-            background: var(--code-bg);
-            padding: .9rem 1.1rem;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: .84rem;
-            line-height: 1.7;
-            margin: .5rem 0;
-            border: 1px solid var(--border);
-            font-family: "SF Mono", "Consolas", "Monaco", monospace;
-            tab-size: 4;
-        }
+  /* ===== Raw Text Link ===== */
+  .raw-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #999; text-decoration: none;
+    padding: 2px 8px; border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .raw-link:hover { background: #f5f5f5; color: #666; }
 
-        .info-note {
-            background: #f0f7f4;
-            border-left: 3px solid #2d9d78;
-            padding: .6rem 1rem;
-            border-radius: 6px;
-            font-size: .88rem;
-            margin-top: .6rem;
-            color: var(--text-dim);
-        }
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center; padding: 32px 0 16px;
+    color: #999; font-size: 13px;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+  }
+  .footer a { color: #4a7cf7; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
 
-        .wrong-badge {
-            display: inline-block;
-            background: rgba(214,48,49,.1);
-            color: var(--wrong);
-            font-size: .7rem;
-            font-weight: 700;
-            padding: .05rem .5rem;
-            border-radius: 30px;
-            margin-left: .4rem;
-        }
-        .right-badge {
-            display: inline-block;
-            background: rgba(0,168,107,.1);
-            color: var(--correct);
-            font-size: .7rem;
-            font-weight: 700;
-            padding: .05rem .5rem;
-            border-radius: 30px;
-            margin-left: .4rem;
-        }
-
-        /* concept definitions */
-        .concept-title {
-            font-size: .82rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin: .8rem 0 .4rem;
-            padding-top: .2rem;
-            border-top: 1px dashed var(--border);
-        }
-        .concept-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: .4rem .8rem;
-        }
-        .concept-item {
-            background: #fafaf6;
-            border: 1px solid #edebe6;
-            border-radius: 6px;
-            padding: .45rem .6rem;
-            font-size: .82rem;
-            line-height: 1.6;
-        }
-        .concept-item .term {
-            font-weight: 700;
-            color: var(--text);
-        }
-        .concept-item .def {
-            color: var(--text-dim);
-        }
-        @media (max-width: 600px) {
-            .concept-grid { grid-template-columns: 1fr; }
-            body { padding: 1rem .6rem; }
-            .card { padding: 1.2rem 1rem; }
-            .toc ol { grid-template-columns: 1fr; }
-        }
-
-        /* sort visualization */
-        .sort-vis { font-family: "SF Mono", "Consolas", "Monaco", monospace; background: #f8f8f4; border: 1px solid #edebe6; border-radius: 8px; padding: .8rem 1rem; margin: .5rem 0; font-size: .82rem; line-height: 1.7; white-space: pre; overflow-x: auto; }
-        .sort-vis .arrow { color: var(--accent); font-weight: 700; }
-        .sort-vis .highlight { background: rgba(108,92,231,.12); border-radius: 3px; padding: 0 .15rem; }
-        .sort-vis .pivot { color: #d63031; font-weight: 700; }
-        .sort-vis .sorted { color: var(--correct); }
-        .sort-vis .swap { color: #e17055; font-weight: 700; }
-        .sort-note { font-size: .85rem; color: var(--text-dim); margin: .3rem 0 .6rem; }
-
-        .code-block-small {
-            background: var(--code-bg);
-            padding: .7rem 1rem;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: .82rem;
-            line-height: 1.6;
-            margin: .4rem 0;
-            border: 1px solid var(--border);
-            font-family: "SF Mono", "Consolas", "Monaco", monospace;
-            tab-size: 4;
-        }
-
-        /* table in q8 */
-        .sort-table {
-            border-collapse: collapse;
-            margin: .5rem 0;
-            font-size: .88rem;
-            width: 100%;
-        }
-        .sort-table th {
-            text-align: left;
-            padding: .35rem .6rem;
-            border-bottom: 1px solid var(--border);
-        }
-        .sort-table td {
-            padding: .3rem .6rem;
-            border-bottom: 1px solid #edebe6;
-        }
-    </style>
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .hero { padding: 36px 20px 28px; border-radius: 0 0 24px 24px; }
+    .hero h1 { font-size: 24px; }
+    .hero .stats { flex-wrap: wrap; gap: 12px; }
+    .hero .stats .stat-item { padding: 10px 16px; flex: 1; min-width: 80px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .card.featured { grid-column: 1; }
+  }
+</style>
 </head>
 <body>
+
 <div class="container">
+  <!-- ===== Hero ===== -->
+  <div class="hero">
+    <h1>&#x1F4DA; 面试复习资料库</h1>
+    <p>收集整理的面经、技术指南与刷题工具 — 逐题精讲，持续更新</p>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-num" id="studyCount">0</div>
+        <div class="stat-label">精讲面经</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="quizCount">0</div>
+        <div class="stat-label">刷题测验</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="guideCount">0</div>
+        <div class="stat-label">技术指南</div>
+      </div>
+    </div>
+  </div>
 
-<div class="header">
-    <h1>笔试高频题 · 精讲</h1>
-    <p>Java 基础 · Android 核心 · 算法 · 计算机网络</p>
+  <!-- ===== 0611 Android 面经（置顶推荐） ===== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">&#x1F525;</span>
+      今日推荐
+      <span class="badge">NEW</span>
+    </div>
+    <div class="card-grid">
+      <a href="0611%E9%9D%A2%E7%BB%8Fandroid-%E7%AD%94%E6%A1%88%E7%89%88.html" class="card featured">
+        <span class="card-tag android">ANDROID</span>
+        <div class="card-title">0611 Android 面经 · 精讲版</div>
+        <div class="card-desc">
+          涵盖 27 道高频 Android 面试题：MVC/MVVM 架构、Handler 原理、RecyclerView 回收复用、
+          LifecycleOwner、屏幕适配、OkHttp 封装、Room 数据库、协程 &amp; Compose … 每道题配有概念讲解、代码示例、面试追问。
+        </div>
+        <div class="card-meta">
+          <span>&#x1F4C5; 2026-06-14 &middot; 27 题</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <a href="0611-quiz.html" class="card">
+        <span class="card-tag quiz">刷题</span>
+        <div class="card-title">0611 Android 刷题测验</div>
+        <div class="card-desc">针对 Android 面经的交互式选择题 + 简答题，可自测掌握程度。</div>
+        <div class="card-meta">
+          <span>选择题 + 简答题</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <a href="0611%E9%9D%A2%E7%BB%8Fandroid-%E9%A2%98%E7%9B%AE%E7%89%88.txt" class="card" style="background:#fafafa;">
+        <span class="card-tag" style="background:#ececec;color:#666;">原始题目</span>
+        <div class="card-title">0611 面经 · 题目版</div>
+        <div class="card-desc">仅含面试题目的文本文件，适合快速过题或打印。</div>
+        <div class="card-meta">
+          <span>纯文本</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== 0609 面经 ===== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">&#x1F4D6;</span>
+      0609 通用面经
+    </div>
+    <div class="card-grid">
+      <a href="0609%E9%9D%A2%E7%BB%8F-%E7%AD%94%E6%A1%88%E7%89%88.html" class="card">
+        <span class="card-tag study">精讲</span>
+        <div class="card-title">0609 面经 · 答案版</div>
+        <div class="card-desc">综合面经精讲，涵盖 Java、Android、计算机网络、数据结构等高频考题。</div>
+        <div class="card-meta">
+          <span>&#x1F4C5; 2026-06-09</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <a href="0609-quiz.html" class="card">
+        <span class="card-tag quiz">刷题</span>
+        <div class="card-title">0609 刷题测验</div>
+        <div class="card-desc">基于 0609 面经的交互式刷题工具。</div>
+        <div class="card-meta">
+          <span>选择题 + 简答题</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <a href="0609%E9%9D%A2%E7%BB%8F-%E9%97%AE%E9%A2%98%E7%89%88.txt" class="card" style="background:#fafafa;">
+        <span class="card-tag" style="background:#ececec;color:#666;">原始题目</span>
+        <div class="card-title">0609 面经 · 问题版</div>
+        <div class="card-desc">面试题目列表，适合快速浏览。</div>
+        <div class="card-meta">
+          <span>纯文本</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== 0604 面经 ===== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">&#x1F4D8;</span>
+      0604 面经
+    </div>
+    <div class="card-grid">
+      <a href="0604-index.html" class="card">
+        <span class="card-tag study">精讲</span>
+        <div class="card-title">0604 面经 · 精讲版</div>
+        <div class="card-desc">早期面经整理，包含 Java 基础、Android 核心、网络协议等题目详解。</div>
+        <div class="card-meta">
+          <span>&#x1F4C5; 2026-06-04</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <a href="0604-quiz.html" class="card">
+        <span class="card-tag quiz">刷题</span>
+        <div class="card-title">0604 刷题测验</div>
+        <div class="card-desc">0604 面经配套刷题工具。</div>
+        <div class="card-meta">
+          <span>选择题</span>
+          <span class="card-arrow">&#x2192;</span>
+        </div>
+      </a>
+
+      <div>
+        <a href="0604%E9%9D%A2%E7%BB%8F-%E5%9B%9E%E7%AD%94%E7%89%88.txt" class="raw-link">&#x1F4DD; 回答版.txt</a>
+        <a href="0604%E9%9D%A2%E7%BB%8F-%E9%A2%98%E7%9B%AE%E7%89%88.txt" class="raw-link">&#x1F4DD; 题目版.txt</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 技术指南 ===== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">&#x1F527;</span>
+      技术指南
+    </div>
+    <div class="card-grid">
+      <a href="okhttp-restful-guide.html" class="card">
+        <span class="card-tag guide">网络</span>
+        <div class="card-title">OkHttp &amp; RESTful API 指南</div>
+        <div class="card-desc">OkHttp 核心用法、拦截器链、连接池、RESTful 设计规范与最佳实践。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="retrofit-guide.html" class="card">
+        <span class="card-tag guide">网络</span>
+        <div class="card-title">Retrofit 使用指南</div>
+        <div class="card-desc">Retrofit 注解详解、Converter 定制、与 OkHttp 集成、错误处理策略。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="rxjava-guide.html" class="card">
+        <span class="card-tag guide">异步</span>
+        <div class="card-title">RxJava 操作符详解</div>
+        <div class="card-desc">常用操作符图鉴、线程调度、背压策略、与 LiveData/协程对比。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="glide_viewpager_summary.html" class="card">
+        <span class="card-tag guide">UI</span>
+        <div class="card-title">Glide &amp; ViewPager 总结</div>
+        <div class="card-desc">Glide 图片加载缓存策略、ViewPager 懒加载与 Fragment 生命周期联动。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="map-api-guide.html" class="card">
+        <span class="card-tag guide">地图</span>
+        <div class="card-title">地图 API 开发指南</div>
+        <div class="card-desc">高德/百度地图集成、定位、Marker、POI 搜索、路线规划等。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="mqtt-guide.html" class="card">
+        <span class="card-tag guide">通信</span>
+        <div class="card-title">MQTT 协议与接入指南</div>
+        <div class="card-desc">MQTT 协议原理、Android 端 Eclipse Paho 集成、QoS 等级、保活与重连。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="git-build-guide.html" class="card">
+        <span class="card-tag guide">工具</span>
+        <div class="card-title">Git 构建与协作指南</div>
+        <div class="card-desc">Git 工作流、分支策略、冲突解决、CI/CD 构建配置实践。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="payment.html" class="card">
+        <span class="card-tag guide">支付</span>
+        <div class="card-title">支付接入笔记</div>
+        <div class="card-desc">微信/支付宝支付接入流程、回调处理、订单状态机。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== 其他资源 ===== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">&#x1F4CB;</span>
+      其他资源
+    </div>
+    <div class="card-grid">
+      <a href="histogram_equalization.html" class="card">
+        <span class="card-tag guide">算法</span>
+        <div class="card-title">直方图均衡化</div>
+        <div class="card-desc">图像处理算法详解：原理、公式推导、Android 实现代码。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="%E9%9D%A2%E8%AF%95%E9%97%AE%E9%A2%98%E5%BA%93.md" class="card" style="background:#fafafa;">
+        <span class="card-tag" style="background:#ececec;color:#666;">文档</span>
+        <div class="card-title">面试问题库 (Markdown)</div>
+        <div class="card-desc">完整面试问题清单 Markdown 文件，可用于检索和整理。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+
+      <a href="%E7%AE%80%E5%8E%86-0604.pdf" class="card" style="background:#fafafa;">
+        <span class="card-tag" style="background:#ececec;color:#666;">PDF</span>
+        <div class="card-title">简历 0604 版</div>
+        <div class="card-desc">个人简历 PDF 版本。</div>
+        <div class="card-meta"><span class="card-arrow">&#x2192;</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="footer">
+    <a href="https://github.com/xcxty/interview-review" target="_blank">GitHub 仓库</a>
+    &middot; 持续更新 &middot; 祝面试顺利 &#x1F680;
+  </div>
 </div>
 
-<!-- ======================== 目录 ======================== -->
-<div class="toc">
-    <h2>目录</h2>
-    <ol>
-        <li><a href="#c1">ArrayList vs LinkedList</a></li>
-        <li><a href="#c2">HashMap 红黑树转换</a></li>
-        <li><a href="#c3">堆 vs 栈</a></li>
-        <li><a href="#c4">String 常量池比较</a></li>
-        <li><a href="#c5">ConstraintLayout Guideline</a></li>
-        <li><a href="#c6">RecyclerView 复用</a></li>
-        <li><a href="#c7">TCP 三次握手</a></li>
-        <li><a href="#c8">O(n log n) 排序</a></li>
-        <li><a href="#s1">LaunchMode</a></li>
-        <li><a href="#s2">触摸事件分发</a></li>
-        <li><a href="#s3">View 绘制流程</a></li>
-        <li><a href="#s4">内存泄漏 / OOM</a></li>
-        <li><a href="#s5">快速排序</a></li>
-        <li><a href="#s6">双重校验锁单例</a></li>
-        <li><a href="#sort1">快速排序（图解+代码）</a></li>
-        <li><a href="#sort2">归并排序（图解+代码）</a></li>
-        <li><a href="#sort3">冒泡排序（图解+代码）</a></li>
-        <li><a href="#sort4">插入排序（图解+代码）</a></li>
-        <li><a href="#algo1">算法实战 · 删除数组中的指定字符</a></li>
-    </ol>
-</div>
+<script>
+  // Auto-count resources
+  function countAll() {
+    let study = 0, quiz = 0, guide = 0;
+    document.querySelectorAll('.card-tag').forEach(t => {
+      if (t.classList.contains('study')  || t.classList.contains('android')) study++;
+      else if (t.classList.contains('quiz'))  quiz++;
+      else if (t.classList.contains('guide')) guide++;
+    });
+    document.getElementById('studyCount').textContent = study;
+    document.getElementById('quizCount').textContent = quiz;
+    document.getElementById('guideCount').textContent = guide;
+  }
+  countAll();
+</script>
 
-<!-- ============================================================ -->
-<!--                         选择题                                  -->
-<!-- ============================================================ -->
-
-<!-- 第1题 -->
-<div class="card" id="c1">
-    <div class="q-title">
-        <span>1. ArrayList 和 LinkedList 的主要区别</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="right-badge">你答对了</span>
-    </div>
-    <div class="q-text">Java 中，ArrayList 和 LinkedList 的主要区别是？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> LinkedList 占用内存比 ArrayList 小</li>
-        <li><span class="opt-label">B.</span> ArrayList 是线程安全的，LinkedList 不是</li>
-        <li class="correct-opt-li"><span class="opt-label">C.</span> ArrayList 随机访问快，LinkedList 增删（非首尾）相对快</li>
-        <li><span class="opt-label">D.</span> LinkedList 底层是数组实现的</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">C</span> — ArrayList 随机访问快，LinkedList 增删（非首尾）相对快。</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong><br>
-        <ul>
-            <li><strong>A 错</strong>：<code>LinkedList</code> 内存占用 <strong>更大</strong>。每个节点需要存储前驱 + 后继指针（双向链表），而 ArrayList 底层是连续数组，只需要存数据本身（有少量预留容量空间）。</li>
-            <li><strong>B 错</strong>：两者都是 <strong>非线程安全</strong> 的。想要线程安全的 List 请用 <code>CopyOnWriteArrayList</code> 或 <code>Collections.synchronizedList()</code>。</li>
-            <li><strong>C 对</strong>：
-                <ul>
-                    <li>ArrayList 底层是数组，内存连续 + 支持 CPU 缓存预取，<code>get(i)</code> 是 O(1)。LinkedList 需要从头部/尾部遍历，<code>get(i)</code> 是 O(n)。</li>
-                    <li>LinkedList 的增删（<strong>非首尾</strong>）只需要修改前后节点的指针，O(1)；ArrayList 需要移动后续元素（System.arraycopy），O(n)。</li>
-                </ul>
-            </li>
-            <li><strong>D 错</strong>：LinkedList 底层是 <strong>双向链表</strong>，不是数组。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">CPU 缓存预取</span><br><span class="def">CPU 从内存读数据时，除了读目标数据，还会把相邻内存的数据一并读入高速缓存。数组内存连续，遍历时 CPU 能提前加载后续元素，极快；链表节点分散在各处，无法预取，每次访问都可能缓存未命中。</span></div>
-            <div class="concept-item"><span class="term">O(1)、O(n) 表示什么？</span><br><span class="def">算法的时间复杂度。O(1) 表示不管数据多大，操作时间恒定；O(n) 表示时间随数据量线性增长；O(log n) 表示时间随数据量对数增长（如二分查找）。</span></div>
-            <div class="concept-item"><span class="term">System.arraycopy</span><br><span class="def">Java 的 native 数组拷贝方法。ArrayList 在中间插入/删除时，需要调用它移动后续元素的位置，代价 O(n)，数据量大时很慢。</span></div>
-            <div class="concept-item"><span class="term">双向链表</span><br><span class="def">每个节点有 data + prev（指向前一个节点）+ next（指向后一个节点）。LinkedList 正/LinkedList 反遍历都支持，但每个节点多存了两个指针，内存开销更大。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第2题 -->
-<div class="card" id="c2">
-    <div class="q-title">
-        <span>2. HashMap 链表转红黑树的条件</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="right-badge">你答对了</span>
-    </div>
-    <div class="q-text">HashMap 在处理 Hash 冲突时，当链表长度达到 8 <strong>且</strong> 数组长度达到 64 时，会将链表转换为？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> 动态数组 (ArrayList)</li>
-        <li class="correct-opt-li"><span class="opt-label">B.</span> 红黑树 (Red-Black Tree)</li>
-        <li><span class="opt-label">C.</span> 双向链表 (Doubly Linked List)</li>
-        <li><span class="opt-label">D.</span> 最小堆 (Min Heap)</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">B</span> — 红黑树 (Red-Black Tree)</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong><br>
-        这是 Java 8 引入的优化。当哈希冲突严重时，一条链表可能变得很长，查询退化为 O(n)。链表长度 ≥ 8 <strong>且</strong> 数组长度 ≥ 64 时，链表 → 红黑树（查询 O(log n)）。<br><br>
-        <strong>为什么是 8？</strong> 根据泊松分布，在负载因子 0.75 下，链表长度达到 8 的概率极低（约 0.00000006），所以大多数情况不需要树化，保持链表更轻量。<br><br>
-        <strong>为什么还要要求数组 ≥ 64？</strong> 如果数组太小（&lt; 64），应该先扩容（resize）来分散节点，而不是树化。扩容后 hash 重新分布，链表自然会变短。
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">Hash 冲突（通俗理解）</span><br><span class="def">想象一排有编号的储物柜（数组）。存数据时先用公式（hash 函数）算出放几号柜。但柜子是有限的（比如 16 个），要存的东西可能成千上万，必然出现多个不同的 key 算出同一个柜号的情况，这就是 hash 冲突。<br>HashMap 的解决方式：在柜子里挂一个篮子（链表），把冲突的东西都放进去。取的时候先找到柜子，再在篮子里一个个翻。如果篮子里东西太多（超过 8 个），就把篮子换成带格子的收纳盒（红黑树），翻起来更快。</span></div>
-            <div class="concept-item"><span class="term">数组下标 vs 内存地址</span><br><span class="def">柜子编号 = 数组下标（如 table[3]），不是内存地址。数组下标告诉你去哪个位置找，但那个位置存的是"引用（指针）"，指向堆内存中的链表头节点。真正的 key/value 对象存在堆的其他位置。</span></div>
-            <div class="concept-item"><span class="term">红黑树</span><br><span class="def">一种自平衡的二叉查找树，增删查时间复杂度都是 O(log n)。相比链表的 O(n)，数据量大时快很多。但节点需要存颜色、左/右子树指针，空间开销比链表大。</span></div>
-            <div class="concept-item"><span class="term">泊松分布</span><br><span class="def">用来描述"稀有事件"发生概率的数学模型。HashMap 用泊松分布计算在负载因子 0.75 下链表长度的概率，结果：长度 8 的概率 ≈ 0.00000006，几乎不会发生。</span></div>
-            <div class="concept-item"><span class="term">负载因子 (load factor)</span><br><span class="def">HashMap 的扩容阈值 = 数组长度 × 负载因子。默认 0.75 是时间与空间的平衡选择：太高（如 1）则冲突增多，太低（如 0.5）则浪费空间。</span></div>
-            <div class="concept-item"><span class="term">扩容 (resize)</span><br><span class="def">当元素数量超过阈值时，数组扩大为原来的 2 倍，所有元素重新计算下标放入新数组。扩容后数据更分散，冲突减少。</span></div>
-            <div class="concept-item"><span class="term">同一个柜子里怎么区分谁是谁？</span><br><span class="def">链表/红黑树的每个节点存的不是单纯的值，而是 <code>key + value</code> 键值对。取数据时：①找到柜子 → ②遍历链表，逐个比较 <code>key.equals(你要找的 key)</code> → ③匹配上了就返回对应的 value。所以即使"苹果"和"香蕉"都在 3 号柜，HashMap 也能通过 key 区分开来。</span></div>
-            <div class="concept-item"><span class="term">树化 vs 链化</span><br><span class="def">链表结构简单但查询 O(n)；红黑树查询 O(log n) 但节点更重。HashMap 的策略是"尽量保持链表，只有冲突严重时才树化"，兼顾了大多数情况下的性能和内存。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第3题 -->
-<div class="card" id="c3">
-    <div class="q-title">
-        <span>3. 堆 (Heap) 和栈 (Stack) 的区别</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="wrong-badge">你答错了</span>
-    </div>
-    <div class="q-text">堆 (Heap) 和栈 (Stack) 在内存管理上的主要区别是？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> 栈中的数据生命周期比堆中的长</li>
-        <li><span class="opt-label">B.</span> 栈由开发人员手动申请和释放</li>
-        <li class="correct-opt-li"><span class="opt-label">C.</span> 栈用于存储局部变量和方法调用，堆用于存储对象实例</li>
-        <li class="your-ans"><span class="opt-label">D.</span> 栈的存储空间通常远大于堆</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">C</span> — 栈用于存储局部变量和方法调用，堆用于存储对象实例。</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong><br>
-        <ul>
-            <li><strong>A 错</strong>：栈中的局部变量和方法调用帧是 <strong>方法执行完立即出栈销毁</strong>，比堆中的对象生命周期 <strong>短</strong> 得多。堆中的对象由 GC 管理，可能存活多个 GC 周期。</li>
-            <li><strong>B 错</strong>：栈由 JVM <strong>自动</strong> 分配和释放（方法出入栈）。手动申请/释放的是堆（new / 垃圾回收）。</li>
-            <li><strong>C 对</strong>：每个线程有独立的虚拟机栈，存储局部变量、操作数栈、方法出口等。所有线程共享堆，存储对象实例和数组。</li>
-            <li><strong>D 错</strong>：栈空间通常只有几百 KB ~ 几 MB（可通过 -Xss 设置），堆空间可配置到 GB 级别（-Xms / -Xmx）。栈空间 <strong>远小于</strong> 堆空间。</li>
-        </ul>
-        <div class="info-note">
-            <strong>记忆口诀</strong>：栈小自生自灭（自动分配释放，存局部变量），堆大共享回收（new 对象，GC 管理）。
-        </div>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">GC (垃圾回收)</span><br><span class="def">Garbage Collection，JVM 自动回收不再被引用的堆内存对象。开发者不需要手动 free/delete，GC 定期扫描并回收。但这也意味着对象什么时候被回收是不确定的。</span></div>
-            <div class="concept-item"><span class="term">-Xss / -Xms / -Xmx</span><br><span class="def">JVM 启动参数。-Xss 设置每个线程栈的大小（默认 1MB），-Xms 设置堆的初始大小，-Xmx 设置堆的最大大小。例如：-Xms512m -Xmx2g -Xss256k。</span></div>
-            <div class="concept-item"><span class="term">虚拟机栈 vs 本地方法栈</span><br><span class="def">虚拟机栈执行 Java 方法，每个方法调用对应一个栈帧的入栈/出栈。本地方法栈执行 native 方法（如 C 写的底层方法）。两者都是线程私有的。</span></div>
-            <div class="concept-item"><span class="term">操作数栈</span><br><span class="def">栈帧中的一块区域，用来执行字节码指令。例如 iadd 指令从操作数栈弹出两个数相加再压入结果。它是 JVM 执行引擎的工作台。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第4题 -->
-<div class="card" id="c4">
-    <div class="q-title">
-        <span>4. String 字面量比较</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="wrong-badge">你答错了</span>
-    </div>
-    <div class="q-text">String s1 = "abc"; String s2 = "abc"; 则 s1 == s2 的结果是？</div>
-    <ul class="options">
-        <li class="correct-opt-li"><span class="opt-label">A.</span> true，因为它们指向字符串常量池中的同一个对象</li>
-        <li><span class="opt-label">B.</span> 编译报错</li>
-        <li class="your-ans"><span class="opt-label">C.</span> false，因为 == 比较的是内存地址，它们是两个对象</li>
-        <li><span class="opt-label">D.</span> 不确定，取决于 JVM 版本</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">A</span> — true，因为它们指向字符串常量池中的同一个对象。</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong> 这是一道高频坑题。<br><br>
-        <code>"abc"</code> 是 <strong>字符串字面量</strong>，JVM 在类加载时会将其放入 <strong>字符串常量池</strong>。<br><br>
-        当遇到 <code>String s1 = "abc"</code> 时，JVM 先去常量池找有没有 <code>"abc"</code>：
-        <ul>
-            <li>没有 → 在常量池中创建，让 s1 指向它</li>
-            <li>有 → 直接复用已有对象</li>
-        </ul>
-        所以 <code>s1</code> 和 <code>s2</code> 指向的是 <strong>同一个常量池对象</strong>，<code>==</code> 比较内存地址，结果为 <code>true</code>。<br><br>
-        <strong>对比坑</strong>：如果是 <code>new String("abc")</code>，会在堆上创建新对象，此时 <code>==</code> 为 false。<br>
-        想要比较内容请用 <code>s1.equals(s2)</code>。
-        <div class="info-note">
-            你的答案 C 是常见的"直觉错误"——很多人认为 == 比较地址所以一定是 false，但没考虑到常量池的复用机制。
-        </div>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">字符串常量池 (String Pool)</span><br><span class="def">JVM 在堆中划出的一块特殊区域，专门存放字符串字面量。当多个变量用相同字面量赋值时，复用同一对象，节省内存。Java 7+ 中常量池从"永久代"移到了堆中。</span></div>
-            <div class="concept-item"><span class="term">字符串字面量</span><br><span class="def">代码中直接用双引号写的字符串，比如 <code>"abc"</code>。与 <code>new String("abc")</code> 不同，字面量由 JVM 自动放入常量池管理。</span></div>
-            <div class="concept-item"><span class="term">== 与 equals() 的区别</span><br><span class="def"><code>==</code> 比较的是内存地址（是不是同一个对象），<code>equals()</code> 比较的是内容（字符序列是否相同）。String 类重写了 equals 来比较字符内容。</span></div>
-            <div class="concept-item"><span class="term">永久代 / 元空间</span><br><span class="def">JVM 的方法区实现。永久代（Java 7 及以前）是堆的一部分，有大小限制；元空间（Java 8+）使用本地内存（系统内存），默认无上限，不容易 OOM。常量池在 Java 7 中从永久代移到了堆。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第5题 -->
-<div class="card" id="c5">
-    <div class="q-title">
-        <span>5. ConstraintLayout Guideline</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="right-badge">你答对了</span>
-    </div>
-    <div class="q-text">关于 ConstraintLayout 的 'Guideline' 描述正确的是？</div>
-    <ul class="options">
-        <li class="correct-opt-li"><span class="opt-label">A.</span> 它主要用于辅助定位，可以在运行时通过代码动态移动位置</li>
-        <li><span class="opt-label">B.</span> 它会增加布局的嵌套层级，导致渲染变慢</li>
-        <li><span class="opt-label">C.</span> 它是一个对用户可见的辅助线，可以设置背景颜色</li>
-        <li><span class="opt-label">D.</span> 它只能设置垂直方向，不能设置水平方向</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">A</span> — 它主要用于辅助定位，可以在运行时通过代码动态移动位置。</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong>
-        <ul>
-            <li><strong>A 对</strong>：Guideline 是一条虚拟辅助线，默认不可见，用来辅助多个 View 对齐。可以通过 <code>setGuidelineBegin()</code> / <code>setGuidelineEnd()</code> / <code>setGuidelinePercent()</code> 动态改变位置。</li>
-            <li><strong>B 错</strong>：Guideline 是 <strong>轻量级</strong> 的辅助工具，不会增加布局嵌套层级。相反，它 <strong>减少</strong> 了嵌套。</li>
-            <li><strong>C 错</strong>：Guideline 是不可见的辅助线，不能设置背景颜色。</li>
-            <li><strong>D 错</strong>：Guideline 有 <code>horizontal</code> 和 <code>vertical</code> 两种方向。</li>
-        </ul>
-        <div class="info-note">
-            这道题略有争议：A 的"可以在运行时通过代码动态移动位置"是成立的。不过有些面试官认为 Guideline 的最佳实践是"尽量在布局中定好不做动态修改"，但选项本身是对的。
-        </div>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">Guideline 是什么</span><br><span class="def">ConstraintLayout 中的虚拟辅助线（不可见），用来给其他 View 提供对齐参考。可以设置为距左边/上边固定距离（begin），或距右边/下边固定距离（end），或百分比位置（percent）。</span></div>
-            <div class="concept-item"><span class="term">布局嵌套层级</span><br><span class="def">布局文件中 ViewGroup 的嵌套深度。嵌套越深，measure/layout/draw 阶段遍历越慢。用 Guideline 代替嵌套 LinearLayout 可以减少层级，提升布局渲染性能。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第6题 -->
-<div class="card" id="c6">
-    <div class="q-title">
-        <span>6. RecyclerView 复用机制</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="right-badge">你答对了</span>
-    </div>
-    <div class="q-text">关于 RecyclerView 的复用机制，下列说法正确的是？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> RecyclerView 只存在一个缓存池</li>
-        <li><span class="opt-label">B.</span> onBindViewHolder 每次都会 new ViewHolder</li>
-        <li><span class="opt-label">C.</span> 不同 viewType 共用同一个缓存池</li>
-        <li class="correct-opt-li"><span class="opt-label">D.</span> RecyclerView 会优先从 attached scrap 中取 View</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">D</span> — RecyclerView 会优先从 attached scrap 中取 View</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong>
-        RecyclerView 的缓存分为 <strong>4 级</strong>，优先级从高到低：
-        <ol>
-            <li><strong>Scrap (脏视图)</strong> — 屏幕上但被 detach 的 ViewHolder（如 layout 过程中）。不移出 RecyclerView，复用速度最快。</li>
-            <li><strong>Cache (缓存池)</strong> — 最多 2 个（默认），刚刚划出屏幕的 ViewHolder，无需重新 bind。</li>
-            <li><strong>ViewCacheExtension</strong> — 开发者自定义缓存（几乎不用）。</li>
-            <li><strong>RecycledViewPool (回收池)</strong> — 缓存数量较多，按 viewType 分类，需要重新 bind。</li>
-        </ol>
-        所以优先从 scrap 取是对的。<br><br>
-        <ul>
-            <li><strong>A 错</strong>：有 <strong>多级缓存</strong>，不是只有一个池。</li>
-            <li><strong>B 错</strong>：<code>onBindViewHolder</code> 只在 ViewHolder 需要重新绑定时调用。如果从 scrap 或 cache 复用则不需要重新 bind。</li>
-            <li><strong>C 错</strong>：不同 viewType 有 <strong>各自的缓存池</strong>（在 RecycledViewPool 中用 SparseArray 按 viewType 分类存储）。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">ViewHolder</span><br><span class="def">RecyclerView 的"视图容器"，持有 item 布局中所有需要操作的 View 引用（如 TextView、ImageView），避免重复 findViewById。通过复用 ViewHolder 避免重复创建 View。</span></div>
-            <div class="concept-item"><span class="term">Scrap 和 detach</span><br><span class="def">Scrap 是 RecyclerView 中的一级缓存。detach 表示将 View 从父布局临时移除但未销毁，常用于布局过程中的临时回收。因为 ViewHolder 仍与 RecyclerView 关联，复用代价最小。</span></div>
-            <div class="concept-item"><span class="term">bind (绑定数据)</span><br><span class="def">onBindViewHolder() 将数据设置到 ViewHolder 的各个 View 上。如果从 Scrap 或 Cache 复用，ViewHolder 的"旧数据"还在，不需要重新创建和绑定，效率高。</span></div>
-            <div class="concept-item"><span class="term">SparseArray</span><br><span class="def">Android 提供的键值对容器，类似 HashMap 但 key 只能是 int，且内部用两个数组实现（不用 Entry 对象），内存占用小，适合少量数据（几百以内）的场景。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第7题 -->
-<div class="card" id="c7">
-    <div class="q-title">
-        <span>7. TCP 三次握手第三次握手的作用</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="wrong-badge">你答错了</span>
-    </div>
-    <div class="q-text">在 TCP 三次握手过程中，第三次握手的主要作用是？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> 建立连接</li>
-        <li class="your-ans"><span class="opt-label">B.</span> 告知客户端服务器在线</li>
-        <li class="correct-opt-li"><span class="opt-label">C.</span> 防止历史连接请求干扰</li>
-        <li><span class="opt-label">D.</span> 传输首个业务数据</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">C</span> — 防止历史连接请求干扰</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong>
-        先回忆三次握手流程：
-        <ol>
-            <li><strong>客户端 → 服务端：SYN</strong> (seq = x)</li>
-            <li><strong>服务端 → 客户端：SYN+ACK</strong> (seq = y, ack = x+1)</li>
-            <li><strong>客户端 → 服务端：ACK</strong> (seq = x+1, ack = y+1)</li>
-        </ol>
-        <strong>第三次握手的核心作用：防止失效的 SYN 报文建立错误连接。</strong><br><br>
-        假设客户端发送了一个 SYN，但网络延迟导致这个 SYN 在连接释放后才到达服务端。如果没有第三次握手：
-        <ul>
-            <li>服务端收到这个"旧 SYN"后以为要建立新连接，发送 SYN+ACK 后就认为连接已建立（即"两次握手"的情况）。</li>
-            <li>客户端根本没有建立连接的意图，不会理会这个 SYN+ACK → 服务端白等，浪费资源。</li>
-        </ul>
-        有第三次握手：
-        <ul>
-            <li>客户端收到服务端的 SYN+ACK 后，发现 <strong>ack 号不对/状态不对</strong> → 发送 RST 重置连接，服务端收到后释放资源。</li>
-        </ul>
-        <div class="info-note">
-            <strong>你的想法</strong>（告知客户端服务器在线）在第二次握手时就已经完成了。<br>
-            <strong>D 选项</strong>（传输首个业务数据）—— 第三次握手 ACK 包理论上可以携带数据，但这 <strong>不是</strong> 它的主要设计目的。
-        </div>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">SYN / ACK / RST 是什么</span><br><span class="def">TCP 报文头部的标志位（Flag）。SYN（同步）发起连接；ACK（确认）确认收到数据；RST（重置）强制断开连接。每个标志位都是 1 bit，可以组合使用，如 SYN+ACK。</span></div>
-            <div class="concept-item"><span class="term">seq / ack (序列号 / 确认号)</span><br><span class="def">seq = 本报文的第一个字节的序号，用来保证数据有序和不丢包。ack = 期望对方下次发送的 seq，同时表示 ack-1 及之前的数据都收到了。三次握手中 seq 和 ack 互相确认。</span></div>
-            <div class="concept-item"><span class="term">失效报文 / 历史连接</span><br><span class="def">客户端之前发送的 SYN 因为网络拥塞延迟了，等客户端已经放弃、连接早已释放后，这个 SYN 才到达服务端。这就是"失效的历史连接请求"。</span></div>
-            <div class="concept-item"><span class="term">两次握手为什么不行</span><br><span class="def">如果只用两次握手，服务端收到 SYN 后就分配资源并认为连接已建立，无法区分是"新的合法请求"还是"延迟的旧请求"，导致服务端资源浪费。第三次握手让客户端有机会拒绝旧的连接。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 第8题 -->
-<div class="card" id="c8">
-    <div class="q-title">
-        <span>8. 最坏也是 O(n log n) 的排序</span>
-        <span class="tag tag-choice">选择题</span>
-        <span class="right-badge">你答对了</span>
-    </div>
-    <div class="q-text">下列排序算法时间复杂度为 O(n log n)，且最坏情况也是 O(n log n) 的是？</div>
-    <ul class="options">
-        <li><span class="opt-label">A.</span> 快速排序</li>
-        <li><span class="opt-label">B.</span> 冒泡排序</li>
-        <li class="correct-opt-li"><span class="opt-label">C.</span> 归并排序</li>
-        <li><span class="opt-label">D.</span> 插入排序</li>
-    </ul>
-    <div class="answer-box">
-        <div class="label">正确答案</div>
-        <div class="content"><span class="correct-opt">C</span> — 归并排序</div>
-    </div>
-    <div class="analysis">
-        <strong>解析：</strong>
-
-        <table class="sort-table">
-            <tr><th>算法</th><th>平均</th><th>最坏</th><th>空间</th></tr>
-            <tr><td>快速排序</td><td>O(n log n)</td><td style="color:var(--wrong);">O(n&#178;)</td><td>O(log n)</td></tr>
-            <tr><td>冒泡排序</td><td style="color:var(--wrong);">O(n&#178;)</td><td style="color:var(--wrong);">O(n&#178;)</td><td>O(1)</td></tr>
-            <tr><td style="color:var(--correct);font-weight:600;">归并排序</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td></tr>
-            <tr><td>插入排序</td><td style="color:var(--wrong);">O(n&#178;)</td><td style="color:var(--wrong);">O(n&#178;)</td><td>O(1)</td></tr>
-        </table>
-        归并排序采用 <strong>分治</strong> 策略：将数组对半拆分再合并，无论数据分布如何，层数固定为 log n，每层合并总代价 O(n)，所以 <strong>任何情况下都是 O(n log n)</strong>。
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">分治 (Divide and Conquer)</span><br><span class="def">把一个大问题拆成多个相同类型的小问题（分），分别解决后再合并结果（治）。归并排序：把数组对半拆到只剩 1 个元素（天然有序），再两两合并成有序数组。</span></div>
-            <div class="concept-item"><span class="term">原地排序 (In-place)</span><br><span class="def">排序过程中只需要常量级的额外空间 O(1)，不需要创建大量辅助数组。快排是原地排序（通过交换元素实现），归并通常需要 O(n) 的辅助数组来合并，不是原地排序。</span></div>
-            <div class="concept-item"><span class="term">稳定排序</span><br><span class="def">如果两个相等元素的相对顺序在排序前后保持一致，就是稳定的。归并是稳定排序；快排是不稳定的（分区交换可能改变相等元素的顺序）。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================ -->
-<!--                         简答题                                  -->
-<!-- ============================================================ -->
-
-<!-- 简答1 -->
-<div class="card" id="s1">
-    <div class="q-title">
-        <span>简答 1. Activity 启动模式</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">Activity 的启动模式（LaunchMode）有哪些？请举例说明 SingleTask 和 SingleTop 的区别及应用场景。</div>
-    <div class="answer-box">
-        <div class="label">最佳回答</div>
-        <div class="content">
-            Android 有 <strong>4 种</strong>启动模式：standard、singleTop、singleTask、singleInstance。<br><br>
-            <strong>SingleTask</strong>：启动 Activity 时，系统会在 <strong>taskAffinity 对应的任务栈</strong> 中查找是否存在该 Activity 的实例。如果存在，则将该实例 <strong>以上的所有 Activity 出栈销毁</strong>，并回调其 onNewIntent()；如果不存在则新建实例入栈。<br>
-            应用场景：应用 <strong>主页面 / 首页</strong>（从通知、外部链接跳转回来时，确保首页在最上层，并清除首页之上的页面）。<br><br>
-            <strong>SingleTop</strong>：启动 Activity 时，如果该 Activity 已经位于 <strong>栈顶</strong>，则复用该实例（回调 onNewIntent），不会创建新实例；如果不在栈顶，则创建新实例入栈。<br>
-            应用场景：<strong>消息通知详情页</strong>、<strong>搜索页面</strong>（用户连续收到多条推送通知，点开时不应创建多个相同的详情页叠在一起）。
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>你的回答分析：</strong>
-        <ul>
-            <li><span style="color:var(--wrong);font-weight:700;">SingleTop 理解有误</span>：你写的是"栈内有则将其移动到栈顶"——SingleTop 没有"移动到栈顶"的机制。它只判断栈顶：如果在栈顶就复用，不在栈顶就创建新实例。把 Activity 移回栈顶是 <strong>SingleTask</strong> 的特性。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">记忆混淆</span>：似乎把 SingleTask 的"清除之上 Activity"特性和 SingleTop 的特性混在一起了。</li>
-            <li>场景举例方向是对的，但 SingleTop 的"TAB 页"场景其实不太准确——很多 TAB 切换是用 SingleTask 来保证 TAB 页唯一的。</li>
-        </ul>
-        <strong>4 种模式速记：</strong>
-        <ul>
-            <li><strong>standard</strong>：默认，每次启动都创建新实例，放入启动它的 Activity 所在栈。</li>
-            <li><strong>singleTop</strong>：栈顶复用，不在栈顶则创建新实例。</li>
-            <li><strong>singleTask</strong>：栈内唯一，有则复用 + 清除上方，无则创建新栈/新实例。</li>
-            <li><strong>singleInstance</strong>：独占一个任务栈，该栈只能有这一个 Activity。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">taskAffinity</span><br><span class="def">Activity 的"任务栈偏好"，声明了该 Activity 希望被放入哪个任务栈。SingleTask 按 taskAffinity 查找栈。不设置时，默认使用所在应用的包名作为 affinity。</span></div>
-            <div class="concept-item"><span class="term">onNewIntent()</span><br><span class="def">当 SingleTop（栈顶）或 SingleTask（已有实例）复用已有 Activity 时，不会重新 onCreate，而是调用 onNewIntent() 把最新的 Intent 传进来。常用于通知点击后更新页面数据。</span></div>
-            <div class="concept-item"><span class="term">任务栈 (Task)</span><br><span class="def">Android 管理 Activity 的"后进先出"栈结构。用户按返回键时栈顶 Activity 出栈。一个应用可以有多个栈（不同 taskAffinity）。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 简答2 -->
-<div class="card" id="s2">
-    <div class="q-title">
-        <span>简答 2. 触摸事件分发机制</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">请简述 Android 中触摸事件的分发机制。</div>
-    <div class="answer-box">
-        <div class="label">最佳回答</div>
-        <div class="content">
-            Android 触摸事件分发遵循 <strong>Activity → ViewGroup → View</strong> 的传递链路，核心涉及三个方法：<br><br>
-            <ol>
-                <li><strong>dispatchTouchEvent()</strong> — 事件分发的入口，决定是否将事件传递给下级。</li>
-                <li><strong>onInterceptTouchEvent()</strong> — 拦截器（只有 ViewGroup 有）。返回 true 表示拦截事件，不再传递给子 View，转而执行自己的 onTouchEvent()。</li>
-                <li><strong>onTouchEvent()</strong> — 事件消费/处理。返回 true 表示消费事件，返回 false 则事件向上回传（由上级处理）。</li>
-            </ol>
-            <strong>详细流程：</strong><br>
-            事件从 Activity.dispatchTouchEvent() 开始 → PhoneWindow → DecorView → 根 ViewGroup。<br>
-            在 ViewGroup 中：dispatchTouchEvent() → 检测是否需要拦截(onInterceptTouchEvent) → 不拦截则遍历子 View 找到点击区域内的子 View → 将事件传递给子 View 的 dispatchTouchEvent()。<br>
-            事件分为 <strong>一个 ACTION_DOWN + N 个 ACTION_MOVE + 一个 ACTION_UP</strong>。同一序列事件从 DOWN 开始确定目标 View（由 onTouchEvent 是否消费 DOWN 决定），后续 MOVE/UP 都只发给这个目标 View。<br><br>
-            <strong>onTouch 和 onTouchEvent 的关系</strong>（你答对的部分）：<br>
-            View.dispatchTouchEvent 内部会先执行 <code>onTouch()</code>（View.OnTouchListener），如果 onTouch 返回 true 则不再执行 onTouchEvent()；返回 false 则继续执行 onTouchEvent()。onTouch 优先级高于 onTouchEvent。
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>你的回答分析：</strong>
-        <ul>
-            <li><span style="color:var(--correct);font-weight:700;">onTouch 和 onTouchEvent 的关系说对了</span>——这是你这道题答得最好的部分。</li>
-            <li>"层层拦截，向下传递"方向是对的，但缺少三个核心方法的具体命名和调用顺序。</li>
-            <li>缺少的关键知识点：Activity → Window → ViewGroup → View 的完整链路、onInterceptTouchEvent 的作用、事件序列（DOWN 决定后续事件绑定谁）、事件向上回传机制。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">dispatchTouchEvent()</span><br><span class="def">触摸事件分发的入口方法。每个 View（包括 ViewGroup）都有。返回 true 表示事件在当前层级被消费；false 表示不消费，事件向上回传。ViewGroup 在其中会调用 onInterceptTouchEvent。</span></div>
-            <div class="concept-item"><span class="term">onInterceptTouchEvent()</span><br><span class="def">只有 ViewGroup 有的方法。返回 true 表示当前 ViewGroup 要"拦截"事件，不再传递给子 View，转自己处理。常用于滑动冲突解决（如 ScrollView 拦截子 View 的滑动事件）。</span></div>
-            <div class="concept-item"><span class="term">为什么普通 View 没有 onInterceptTouchEvent？</span><br><span class="def">因为普通 View（TextView、Button 等）没有子 View，没什么好拦截的。它只需要决定"这个事件我消费吗？"——这个决定由 onTouchEvent() 来做。onInterceptTouchEvent 的作用是"要不要拦着不让往下传"，没子 View 就根本不需要这个决策。如果想在 View 层面"拦截"处理，用 onTouch（Listener）返回 true 即可，它会在 onTouchEvent 之前执行。</span></div>
-            <div class="concept-item"><span class="term">onTouchEvent()</span><br><span class="def">实际处理触摸事件的回调。返回 true 表示消费事件（后续 MOVE/UP 继续发给我），false 表示不消费（事件向上回传给父 View 的 onTouchEvent）。</span></div>
-            <div class="concept-item"><span class="term">事件序列 (Event Sequence)</span><br><span class="def">一次完整的触摸交互 = 1 个 ACTION_DOWN + 0~N 个 ACTION_MOVE + 1 个 ACTION_UP。系统保证同一序列的事件都发给同一个 View（由 DOWN 事件返回 true 的 View 决定）。</span></div>
-            <div class="concept-item"><span class="term">PhoneWindow / DecorView</span><br><span class="def">Activity 的窗口实现。PhoneWindow 是 Window 的唯一实现类，DecorView 是根 ViewGroup（包含标题栏 + 内容区域）。事件从 Activity 传到 PhoneWindow 再传到 DecorView。</span></div>
-            <div class="concept-item"><span class="term">事件向上回传</span><br><span class="def">如果某个 View 的 onTouchEvent 返回 false（不消费），事件会交给它的父 ViewGroup 的 onTouchEvent 处理。如果最顶层也不消费，最终 Activity 的 onTouchEvent 会处理。</span></div>
-            <div class="concept-item" style="grid-column:1/-1;background:#f0ede8;"><span class="term">一句话总结事件流向</span><br><span class="def">
-向下传递 (父 → 子): 发生在 ViewGroup 的 dispatchTouchEvent 内部遍历子 View 时<br>
-是否拦截不让往下传: ViewGroup 用 onInterceptTouchEvent 决定<br>
-事件到了手上是否消费: View 用 onTouchEvent 决定<br>
-事件不消费怎么办: 向上回传给父 View 的 onTouchEvent
-            </span></div>
-            <div class="concept-item" style="grid-column:1/-1;font-size:.85rem;text-align:center;background:#f8f8f4;border:1px dashed var(--border);">
-                <span class="def">🔗 深入了解：<a href="https://cloud.tencent.com/developer/article/2438290" target="_blank" style="color:var(--accent);">Android 触摸事件分发机制详解</a></span>
-            </div>
-    </div>
-</div>
-
-<!-- 简答3 -->
-<div class="card" id="s3">
-    <div class="q-title">
-        <span>简答 3. View 绘制流程</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">请描述 Android 中 View 的绘制流程。invalidate() 和 requestLayout() 各有什么作用？</div>
-    <div class="answer-box">
-        <div class="label">最佳回答</div>
-        <div class="content">
-            Android 中 View 的绘制分 <strong>3 个阶段</strong>：<br><br>
-            <ol>
-                <li><strong>Measure（测量）</strong> — 递归调用 <code>measure()</code> → <code>onMeasure()</code>，根据父 View 的约束（MeasureSpec）确定每个 View 的宽高尺寸。</li>
-                <li><strong>Layout（布局）</strong> — 递归调用 <code>layout()</code> → <code>onLayout()</code>，根据测量结果确定每个 View 在屏幕上的位置（left, top, right, bottom）。</li>
-                <li><strong>Draw（绘制）</strong> — 递归调用 <code>draw()</code> → <code>onDraw()</code>，使用 Canvas 绘制 View 的内容。绘制顺序：背景 → 自身内容 → 子 View → 装饰（滚动条等）。</li>
-            </ol>
-            <strong>invalidate()</strong>：只触发 <strong>draw 阶段</strong>（onDraw 重新调用），不会重新 measure 和 layout。当 View 的内容发生变化但大小/位置不变时使用，比如文字颜色改变、进度条更新等。<br><br>
-            <strong>requestLayout()</strong>：触发 <strong>measure + layout + draw</strong> 全流程。当 View 的尺寸、位置或约束发生变化时使用，比如文本内容变长需要重新测量宽度、动态修改 padding 等。
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>你的回答分析：</strong>
-        <ul>
-            <li><span style="color:var(--correct);font-weight:700;">invalidate 和 requestLayout 的区别说对了</span>（不动布局 vs 重新定位）。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">缺少核心的 measure / layout / draw 三阶段</span>——这是这道题最基础的部分，不提会让面试官觉得你对 View 工作原理只有模糊理解。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">MeasureSpec</span><br><span class="def">父 View 传下来的"测量规格"，包含模式和大小。模式有 3 种：EXACTLY（确定大小，如 match_parent 或具体 dp）、AT_MOST（最大不超过，如 wrap_content）、UNSPECIFIED（无限制，如 ScrollView 内部）。</span></div>
-            <div class="concept-item"><span class="term">scheduleTraversals()</span><br><span class="def">ViewRootImpl 的方法，当 invalidate() 或 requestLayout() 被调用时，最终会触发此方法。它会在下一个 vsync（垂直同步信号）到来时执行一次完整的 measure→layout→draw。</span></div>
-            <div class="concept-item"><span class="term">Canvas</span><br><span class="def">Android 的绘图 API，封装了各种绘制操作：drawText、drawBitmap、drawRect、drawPath 等。View 的 onDraw(Canvas canvas) 就是通过 Canvas 来绘制内容的。</span></div>
-            <div class="concept-item"><span class="term">递归遍历</span><br><span class="def">ViewGroup 的 measure/layout/draw 方法会先处理自身，再遍历所有子 View 调用对应方法，子 View 如果也是 ViewGroup 则继续递归。整棵 View 树的三个阶段都是自顶向下遍历的。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 简答4 -->
-<div class="card" id="s4">
-    <div class="q-title">
-        <span>简答 4. 内存泄漏 / OOM</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">你在项目中遇到过哪些内存泄漏或 OOM 场景？请列举两个案例并说明排查工具和解决方法。</div>
-    <div class="answer-box">
-        <div class="label">最佳回答</div>
-        <div class="content">
-            <strong>案例一：单例持有了 Activity Context</strong><br>
-            场景：工具类单例中传入了 Activity 的 Context 并作为成员变量持有，Activity 销毁时单例仍持有其引用导致无法 GC。<br>
-            排查：LeakCanary 自动检测泄漏，堆栈信息指出泄漏引用链：<code>AppManager → context(MainActivity)</code>。<br>
-            解决：使用 Application Context 替换，或者用 WeakReference 包装 Context。<br><br>
-            <strong>案例二：Handler 非静态内部类 + 延迟消息</strong><br>
-            场景：Activity 中匿名 Handler 处理延迟消息。Activity 退出时消息仍在 MessageQueue 中，Handler 持有外部 Activity 引用导致泄漏。<br>
-            排查：LeakCanary / Android Profiler dump heap → 搜索 Activity 实例，查看 GC Root 引用链。<br>
-            解决：Handler 声明为静态内部类 + WeakReference 持有 Activity，在 onDestroy 中 removeCallbacksAndMessages(null)。<br><br>
-            <strong>案例三：大图/资源未释放导致 OOM</strong><br>
-            场景：ViewPager 加载多张大图时，没有在页面不可见时释放 Bitmap。<br>
-            排查：Android Profiler 的 Memory 面板中观察 Heap 大小变化，定位大 Bitmap 分配点。<br>
-            解决：使用 Glide 等图片库；使用 LRU Cache 控制内存上限。
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>评价：这道题你答得最好！</strong>
-        <ul>
-            <li>场景具体、多样（单例 Context / RxJava / Handler / EventBus）</li>
-            <li>排查工具正确（LeakCanary / Android Profiler）</li>
-            <li>解决原则清晰（长生命周期不持有短生命周期引用）</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">WeakReference (弱引用)</span><br><span class="def">Java 引用类型之一。被 WeakReference 引用的对象，只要 GC 发生（不管内存够不够），就会立即被回收。常用于解决内存泄漏：让长生命周期对象通过 WeakReference 持有短生命周期对象。</span></div>
-            <div class="concept-item"><span class="term">ReferenceQueue</span><br><span class="def">和 WeakReference 配合使用的队列。当弱引用指向的对象被 GC 回收后，该弱引用会被自动放入 ReferenceQueue。LeakCanary 就是利用这个机制来检测泄漏的。</span></div>
-            <div class="concept-item"><span class="term">GC Root</span><br><span class="def">JVM 判断对象是否可达的起点。GC 从 GC Root 开始遍历，不可达的对象会被回收。常见的 GC Root 有：栈中的局部变量、静态变量、活跃线程等。内存泄漏就是因为 GC Root 持有了一个本应被回收的对象的引用。</span></div>
-            <div class="concept-item"><span class="term">Heap Dump / Heap Snapshot</span><br><span class="def">将 Java 堆中所有对象的快照导出成一个文件（.hprof）。用 MAT（Memory Analyzer Tool）或 Android Profiler 分析这个文件，可以查看每个类的实例数量、占用内存、引用链。</span></div>
-            <div class="concept-item"><span class="term">LRU Cache (最近最少使用缓存)</span><br><span class="def">当缓存容量达到上限时，淘汰最久没有使用的条目。Android 中的 LruCache 常用于图片内存缓存，保证图片总内存不超过设定值，避免 OOM。</span></div>
-            <div class="concept-item"><span class="term">LeakCanary 原理</span><br><span class="def">在 Activity/Fragment 的 onDestroy 后，LeakCanary 用 WeakReference 引用该对象，然后等待 GC。如果 GC 后 WeakReference 没有被放入 ReferenceQueue（对象没有被回收），说明存在泄漏 → dump heap 并分析引用链告诉你是哪里泄漏的。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 简答5 -->
-<div class="card" id="s5">
-    <div class="q-title">
-        <span>简答 5. 快速排序</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">快排（Quick Sort）的基本思想及其最坏时间复杂度。</div>
-    <div class="answer-box">
-        <div class="label">最佳回答</div>
-        <div class="content">
-            <strong>基本思想：</strong> 分治（Divide and Conquer）。<br>
-            <ol>
-                <li>从数组中选一个元素作为 <strong>基准（pivot）</strong>。</li>
-                <li><strong>分区（partition）</strong>：将数组重新排列，使小于基准的元素放在基准左边，大于基准的放在右边。基准元素到达最终位置。</li>
-                <li>递归地对左右两个子数组重复步骤 1、2。</li>
-            </ol>
-            <strong>平均时间复杂度：</strong>O(n log n)<br>
-            <strong>最坏时间复杂度：O(n&#178;)</strong><br><br>
-            最坏情况：每次选中的 pivot 都是当前子数组中 <strong>最小或最大</strong> 的元素（如数组已经有序且每次都选第一个元素作为 pivot）。此时分区极度不均衡，递归深度 = n，每层扫描 n-1 / n-2 / ... 个元素，总 O(n&#178;)。<br><br>
-            <strong>如何避免最坏情况？</strong>
-            <ul>
-                <li>三数取中法（选 left / mid / right 的中位数作为 pivot）</li>
-                <li>随机选取 pivot</li>
-                <li>当递归到小规模数组时切换为插入排序</li>
-            </ul>
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>你留空了</strong>，快排是最高频的算法题之一，面试几乎必问，建议把上面的回答背下来。<br>
-        附加加分点：
-        <ul>
-            <li>空间复杂度：O(log n) ~ O(n)（递归栈深度）</li>
-            <li>稳定性：<strong>不稳定</strong>（分区可能交换相等元素的相对顺序）</li>
-            <li>和归并排序对比：快排是 <strong>原地排序</strong>（空间好），归并是 <strong>稳定排序</strong>。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">pivot (基准 / 枢轴)</span><br><span class="def">从数组中选出来的"标杆"元素，分区后左边都 ≤ 它，右边都 ≥ 它。选 pivot 的方式决定了快排的效率：选得好 → 两边均匀 O(n log n)，选得差 → 一边倒 O(n&#178;)。</span></div>
-            <div class="concept-item"><span class="term">partition (分区)</span><br><span class="def">将数组按 pivot 分成左右两半，边遍历边交换，最终 pivot 到达正确位置。常见的实现有 Lomuto 分区和 Hoare 分区（后者性能更好，交换次数少）。</span></div>
-            <div class="concept-item"><span class="term">三数取中法</span><br><span class="def">取数组第一个、中间、最后一个元素，选择这三个数的中位数作为 pivot。这样至少保证 pivot 不是最小也不是最大，避免最坏情况。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- 简答6 -->
-<div class="card" id="s6">
-    <div class="q-title">
-        <span>简答 6. 双重校验锁单例</span>
-        <span class="tag tag-short">简答题</span>
-    </div>
-    <div class="q-text">请写一个双重校验锁单例的构造代码。</div>
-    <div class="answer-box">
-        <div class="label">标准答案</div>
-        <div class="content">
-<pre class="code-block">public class Singleton {
-    private static volatile Singleton singleton;
-
-    private Singleton() {}
-
-    public static Singleton getInstance() {
-        if (singleton == null) {               // 第一次检查（无锁）
-            synchronized (Singleton.class) {   // 类级别锁
-                if (singleton == null) {       // 第二次检查（加锁后）
-                    singleton = new Singleton();
-                }
-            }
-        }
-        return singleton;
-    }
-}</pre>
-        </div>
-    </div>
-    <div class="analysis">
-        <strong>你的代码问题分析：</strong>
-        <ul>
-            <li><span style="color:var(--wrong);font-weight:700;">语法错误</span>：类定义用了 <code>()</code>，应为 <code>class Singleton {}</code>。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">嵌套 synchronized</span>：写了 <code>synchronized(this) { synchronized(lock) { ... } }</code>，双重 synchronized 嵌套没有意义，增加了锁代价。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">没有外层 if 判断</span>：正确结构是"外层 if 无锁快速判断 → synchronized 加锁 → 内层 if"。你让每个线程都直接进 synchronized，退化为"懒汉式"。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">没有 volatile（最严重的 bug）</span>：new Singleton() 分为 3 步——①分配内存 ②初始化对象 ③引用赋值。JVM 可能重排 ② 和 ③，导致其他线程读到未初始化完成的对象。volatile 禁止重排。</li>
-            <li><span style="color:var(--wrong);font-weight:700;">属性和锁都不是 static</span>：单例的实例和获取方法都是 static 的，锁也必须是 static 的（类级别锁）。</li>
-        </ul>
-        <div class="concept-title">概念解析</div>
-        <div class="concept-grid">
-            <div class="concept-item"><span class="term">volatile 关键字</span><br><span class="def">Java 关键字，两个作用：①保证变量的内存可见性（一个线程修改后，其他线程立即可见）；②禁止指令重排序（JVM 不会对 volatile 变量的读写指令进行重排）。</span></div>
-            <div class="concept-item"><span class="term">指令重排 (Instruction Reordering)</span><br><span class="def">JVM / CPU 在不改变单线程语义的前提下，调整指令执行顺序来提高性能。多线程下，"不改变语义"就不成立了——<code>new Singleton()</code> 的②③可能被重排，导致其他线程拿到半初始化的对象。</span></div>
-            <div class="concept-item"><span class="term">happens-before 原则</span><br><span class="def">JMM (Java 内存模型) 定义的多线程可见性规则。如果一个操作 happens-before 另一个操作，则前者的执行结果对后者可见。volatile 有一个 happens-before 规则：对 volatile 变量的写 happens-before 于后续对同一变量的读。</span></div>
-            <div class="concept-item"><span class="term">懒汉式 vs 饿汉式</span><br><span class="def">饿汉式：类加载时就创建实例（<code>private static final Singleton INSTANCE = new Singleton()</code>），简单但可能浪费资源。懒汉式：首次调用 getInstance 时才创建，节省资源但需要处理线程安全。</span></div>
-            <div class="concept-item"><span class="term">类级别锁 vs 对象级别锁</span><br><span class="def"><code>synchronized(this)</code> 锁的是"当前对象"，而 static 方法中的锁必须是类级别的。用 <code>synchronized(Singleton.class)</code> 锁的是整个类的 Class 对象，所有线程调用此 static 方法时共用这把锁。</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================ -->
-<!--                 四种排序 · 图解 + Java 实现                      -->
-<!-- ============================================================ -->
-
-<div class="card" id="sort1">
-    <div class="q-title"><span>附1. 快速排序 · 图解 + Java 实现</span></div>
-    <div class="q-text">Quick Sort — 选基准，分区，递归</div>
-
-    <strong>图解（以 [5, 3, 8, 4, 2] 选第一个为 pivot 为例）：</strong>
-    <div class="sort-vis">初始:        [5  3  8  4  2]    pivot = <span class="pivot">5</span>
-                              ↑
-                            low/high
-
-第1轮分区:    [<span class="sorted">2</span>  3  4]  [<span class="pivot">5</span>]  [8]        ← 5 到达最终位置
-               ↙          ↑        ↘
-        递归左半         已归位    递归右半
-
-左半 [2 3 4]:  pivot=<span class="pivot">2</span>
-  [<span class="sorted">2</span>]  [3  4]                       ← 2 归位
-          ↙
-     [<span class="sorted">3</span>]  [<span class="sorted">4</span>]                        ← 3,4 归位 (4作pivot)
-
-右半 [8]: 已只有一个元素, 天然有序
-
-最终:  [<span class="sorted">2</span>  <span class="sorted">3</span>  <span class="sorted">4</span>  <span class="sorted">5</span>  <span class="sorted">8</span>]</div>
-    <div class="sort-note">🔑 每次选一个 pivot，比它小的放左边，大的放右边，pivot 到正确位置后递归处理左右两边。</div>
-
-    <strong>Java 实现：</strong>
-<pre class="code-block-small">public void quickSort(int[] arr, int l, int r) {
-    if (l >= r) return;
-    int p = partition(arr, l, r);
-    quickSort(arr, l, p - 1);
-    quickSort(arr, p + 1, r);
-}
-int partition(int[] arr, int l, int r) {
-    int pivot = arr[l], i = l, j = r;
-    while (i &lt; j) {
-        while (i &lt; j && arr[j] &gt;= pivot) j--;
-        while (i &lt; j && arr[i] &lt;= pivot) i++;
-        if (i &lt; j) swap(arr, i, j);
-    }
-    swap(arr, l, i);
-    return i;
-}
-void swap(int[] a, int i, int j) {
-    int t = a[i]; a[i] = a[j]; a[j] = t;
-}</pre>
-    <div style="margin-bottom:.4rem;"></div>
-    <div class="concept-title">要点</div>
-    <div class="concept-grid">
-        <div class="concept-item"><span class="term">时间复杂度</span><br><span class="def">平均 O(n log n)，最坏 O(n&#178;)（已有序 + 每次都选最值当 pivot）。</span></div>
-        <div class="concept-item"><span class="term">空间复杂度</span><br><span class="def">O(log n) ~ O(n)（递归栈深度）。</span></div>
-        <div class="concept-item"><span class="term">稳定性</span><br><span class="def"><strong>不稳定</strong>，分区时交换可能打乱相等元素的顺序。</span></div>
-        <div class="concept-item"><span class="term">特点</span><br><span class="def"><strong>原地排序</strong>，不需要额外数组。实际应用中通常是速度最快的通用排序。</span></div>
-    </div>
-</div>
-
-<div class="card" id="sort2">
-    <div class="q-title"><span>附2. 归并排序 · 图解 + Java 实现</span></div>
-    <div class="q-text">Merge Sort — 先拆到底，再两两合并</div>
-
-    <strong>图解（以 [5, 3, 8, 4, 2] 为例）：</strong>
-    <div class="sort-vis">拆分阶段（分）:                       合并阶段（治）:
-                                     [5  3  8  4  2]
-              ↙        ↘                  ↙        ↘
-        [5  3  8]      [4  2]        [3  5  8]    [2  4]
-         ↙    ↘         ↙  ↘           ↙  ↘        ↙  ↘
-     [5  3]   [8]     [4]  [2]      [3  5]  [8]   [4]  [2]
-      ↙  ↘                           ↙  ↘
-    [5]  [3]                        [5]  [3]
-
-合并: 比较两个有序数组的头部, 取较小的放入辅助数组
-     [<span class="pivot">3</span>  <span class="pivot">5</span>] + [<span class="pivot">8</span>]  → 比较 3 vs 8 → [3];  5 vs 8 → [3,5];  只剩8 → [3,5,8]
-     [<span class="pivot">2</span>  <span class="pivot">4</span>]           → [2];  4 → [2,4]
-     合并 [3,5,8] + [2,4]:  2 &lt; 3 → [2];  3 &lt; 4 → [2,3];  4 &lt; 5 → [2,3,4];  5 &lt; 8 → [2,3,4,5];  8 → [2,3,4,5,8] ✅</div>
-    <div class="sort-note">🔑 分治：一半一半拆到只剩 1 个元素（天然有序），再两两合并成有序数组。</div>
-
-    <strong>Java 实现：</strong>
-<pre class="code-block-small">public void mergeSort(int[] arr, int l, int r) {
-    if (l &gt;= r) return;
-    int mid = l + (r - l) / 2;
-    mergeSort(arr, l, mid);
-    mergeSort(arr, mid + 1, r);
-    merge(arr, l, mid, r);
-}
-void merge(int[] arr, int l, int mid, int r) {
-    int[] tmp = new int[r - l + 1];
-    int i = l, j = mid + 1, k = 0;
-    while (i &lt;= mid && j &lt;= r)
-        tmp[k++] = arr[i] &lt;= arr[j] ? arr[i++] : arr[j++];
-    while (i &lt;= mid) tmp[k++] = arr[i++];
-    while (j &lt;= r)   tmp[k++] = arr[j++];
-    for (i = 0; i &lt; tmp.length; i++)
-        arr[l + i] = tmp[i];
-}</pre>
-    <div style="margin-bottom:.4rem;"></div>
-    <div class="concept-title">要点</div>
-    <div class="concept-grid">
-        <div class="concept-item"><span class="term">时间复杂度</span><br><span class="def">任何情况下都是 O(n log n)（无论数据分布，拆分层数固定 log n）。</span></div>
-        <div class="concept-item"><span class="term">空间复杂度</span><br><span class="def">O(n)（需要辅助数组合并）。</span></div>
-        <div class="concept-item"><span class="term">稳定性</span><br><span class="def"><strong>稳定</strong>，相等元素不会交换顺序。</span></div>
-        <div class="concept-item"><span class="term">特点</span><br><span class="def">不是原地排序，需要额外 O(n) 空间。但性能稳定，适合大数据量外部排序。</span></div>
-    </div>
-</div>
-
-<div class="card" id="sort3">
-    <div class="q-title"><span>附3. 冒泡排序 · 图解 + Java 实现</span></div>
-    <div class="q-text">Bubble Sort — 相邻比较，大的往后冒</div>
-
-    <strong>图解（以 [5, 3, 8, 4, 2] 为例）：</strong>
-    <div class="sort-vis">第1轮: 5-3比较 → 交换 → [<span class="swap">3</span>  <span class="swap">5</span>  8  4  2]
-            5-8不动 → [3  5  8  4  2]
-            <span class="swap">8-4交换</span> → [3  5  <span class="swap">4</span>  <span class="swap">8</span>  2]
-            <span class="swap">8-2交换</span> → [3  5  4  <span class="swap">2</span>  <span class="sorted">8</span>]   ← 8 冒泡到位
-
-第2轮: 3-5不动 → [3  5  4  2  8]
-            <span class="swap">5-4交换</span> → [3  <span class="swap">4</span>  <span class="swap">5</span>  2  8]
-            <span class="swap">5-2交换</span> → [3  4  <span class="swap">2</span>  <span class="sorted">5</span>  8]   ← 5 到位
-
-第3轮: 3-4不动 → [3  4  2  5  8]
-            <span class="swap">4-2交换</span> → [3  <span class="swap">2</span>  <span class="sorted">4</span>  5  8]   ← 4 到位
-
-第4轮: <span class="swap">3-2交换</span> → [<span class="swap">2</span>  <span class="sorted">3</span>  4  5  8]   ← 3 到位，只剩 2，排序完成 ✅</div>
-    <div class="sort-note">🔑 每一轮从头到尾两两比较，大的交换到后面。每轮至少让一个元素到最终位置（像气泡冒到水面）。</div>
-
-    <strong>Java 实现：</strong>
-<pre class="code-block-small">public void bubbleSort(int[] arr) {
-    int n = arr.length;
-    for (int i = 0; i &lt; n - 1; i++) {
-        boolean swapped = false;              // 优化: 没有交换说明已有序
-        for (int j = 0; j &lt; n - 1 - i; j++) {
-            if (arr[j] &gt; arr[j + 1]) {
-                int t = arr[j];
-                arr[j] = arr[j + 1];
-                arr[j + 1] = t;
-                swapped = true;
-            }
-        }
-        if (!swapped) break;                  // 提前结束
-    }
-}</pre>
-    <div style="margin-bottom:.4rem;"></div>
-    <div class="concept-title">要点</div>
-    <div class="concept-grid">
-        <div class="concept-item"><span class="term">时间复杂度</span><br><span class="def">平均/最坏 O(n&#178;)，最好 O(n)（已有序，加 swapped 优化后）。</span></div>
-        <div class="concept-item"><span class="term">空间复杂度</span><br><span class="def">O(1)，原地排序。</span></div>
-        <div class="concept-item"><span class="term">稳定性</span><br><span class="def"><strong>稳定</strong>，相邻交换不会跳过相等元素。</span></div>
-        <div class="concept-item"><span class="term">特点</span><br><span class="def">实现最简单，但效率最低。数据量小（几百以内）可用，大数组不要用。</span></div>
-    </div>
-</div>
-
-<div class="card" id="sort4">
-    <div class="q-title"><span>附4. 插入排序 · 图解 + Java 实现</span></div>
-    <div class="q-text">Insertion Sort — 像整理扑克牌，一张一张插入到正确位置</div>
-
-    <strong>图解（以 [5, 3, 8, 4, 2] 为例）：</strong>
-    <div class="sort-vis">初始: [<span class="sorted">5</span>] 3  8  4  2      ← 把 5 看作已有序部分
-
-第1轮: 3 ← 摸到 3，插入到 5 前面
-    [<span class="sorted">3</span>  <span class="sorted">5</span>] 8  4  2           ← 3 &lt; 5，5 右移，3 插入
-
-第2轮: 8 ← 摸到 8，比 5 大，不动
-    [<span class="sorted">3</span>  <span class="sorted">5</span>  <span class="sorted">8</span>] 4  2
-
-第3轮: 4 ← 摸到 4，插入到 3 和 5 之间
-    [<span class="sorted">3</span>  <span class="sorted">4</span>  <span class="sorted">5</span>  <span class="sorted">8</span>] 2           ← 8 右移，5 右移，4 插入
-
-第4轮: 2 ← 摸到 2，插入到最前面
-    [<span class="sorted">2</span>  <span class="sorted">3</span>  <span class="sorted">4</span>  <span class="sorted">5</span>  <span class="sorted">8</span>]  ✅       ← 8,5,4,3 全部右移，2 插入</div>
-    <div class="sort-note">🔑 左边始终保持有序，每轮从右边取一个元素，插入到左边有序数组的正确位置。</div>
-
-    <strong>Java 实现：</strong>
-<pre class="code-block-small">public void insertionSort(int[] arr) {
-    for (int i = 1; i &lt; arr.length; i++) {
-        int key = arr[i];                   // 当前要插入的牌
-        int j = i - 1;
-        while (j &gt;= 0 && arr[j] &gt; key) {   // 比 key 大的都右移
-            arr[j + 1] = arr[j];
-            j--;
-        }
-        arr[j + 1] = key;                   // 插入到空位
-    }
-}</pre>
-    <div style="margin-bottom:.4rem;"></div>
-    <div class="concept-title">要点</div>
-    <div class="concept-grid">
-        <div class="concept-item"><span class="term">时间复杂度</span><br><span class="def">平均/最坏 O(n&#178;)，最好 O(n)（已有序时，内层 while 不走）。</span></div>
-        <div class="concept-item"><span class="term">空间复杂度</span><br><span class="def">O(1)，原地排序。</span></div>
-        <div class="concept-item"><span class="term">稳定性</span><br><span class="def"><strong>稳定</strong>，插入时相等元素不会往前放。</span></div>
-        <div class="concept-item"><span class="term">特点</span><br><span class="def">数据量小或基本有序时效率很高。快排优化策略之一：当子数组小到一定规模（如 &lt; 10）时切为插入排序。</span></div>
-    </div>
-</div>
-
-<div class="card" id="algo1">
-    <div class="q-title"><span>附5. 算法实战 · 删除数组中的指定字符</span></div>
-    <div class="q-text">
-        给一个 char 数组和一个 char，要求删除数组中所有等于该 char 的元素，空位填 '0' 结尾。<br>
-        要求：O(n) 复杂度，不使用 String 函数，不生成新数组。
-    </div>
-
-    <strong>思路：双指针（快慢指针）</strong>
-    <div class="sort-note">
-        ⭐ 慢指针 <code>write</code> 指向"下一个可以放保留字符的位置"，快指针 <code>read</code> 遍历整个数组。<br>
-        读到要保留的字符就往前搬，读到要删除的字符就跳过。遍历完把 <code>write</code> 到末尾全部填 '0'。
-    </div>
-
-    <strong>图解（以 ['a','b','c','d','a']，删除 'a' 为例）：</strong>
-    <div class="sort-vis">初始:  ['a'  'b'  'c'  'd'  'a']
-           ↑
-         read/write   (数组长度 n=5)
-
-Step1: read=0 → char[read]='a' == 'a'，跳过，write 不动
-                 ['a'  'b'  'c'  'd'  'a']
-                  ↑
-                read=1, write=0
-
-Step2: read=1 → ch='b' != 'a'，搬: char[write]=char[read]
-       write=0 → 写入 'b'
-                 [<span class="pivot">b</span>  'b'  'c'  'd'  'a']
-                        ↑
-                  write=1, read=2
-
-Step3: read=2 → ch='c' != 'a'，搬
-       write=1 → 写入 'c'
-                 ['b'  <span class="pivot">c</span>  'c'  'd'  'a']
-                             ↑
-                  write=2, read=3
-
-Step4: read=3 → ch='d' != 'a'，搬
-       write=2 → 写入 'd'
-                 ['b'  'c'  <span class="pivot">d</span>  'd'  'a']
-                                 ↑
-                  write=3, read=4
-
-Step5: read=4 → ch='a' == 'a'，跳过，write 不动
-                  write=3, read=5 (结束)
-
-写回 '0': 从 write=3 到末尾填 '0'
-        → [<span class="sorted">b</span>  <span class="sorted">c</span>  <span class="sorted">d</span>  <span class="pivot">0</span>  <span class="pivot">0</span>]  ✅</div>
-
-    <strong>Java 实现：</strong>
-<pre class="code-block-small">public static void removeChar(char[] charArr, char charToRemove) {
-    if (charArr == null) return;
-    int write = 0;
-    for (int read = 0; read &lt; charArr.length; read++) {
-        if (charArr[read] != charToRemove) {
-            charArr[write] = charArr[read];
-            write++;
-        }
-    }
-    while (write &lt; charArr.length) {
-        charArr[write] = '0';
-        write++;
-    }
-}</pre>
-
-    <strong>验证结果：</strong>
-    <div class="sort-vis">输入                         输出
-['a','b','c','d','a'] → [<span class="sorted">b</span> <span class="sorted">c</span> <span class="sorted">d</span> <span class="pivot">0</span> <span class="pivot">0</span>]
-['b','a','c','a','d'] → [<span class="sorted">b</span> <span class="sorted">c</span> <span class="sorted">d</span> <span class="pivot">0</span> <span class="pivot">0</span>]
-['b','c','d','e','f'] → [<span class="sorted">b</span> <span class="sorted">c</span> <span class="sorted">d</span> <span class="sorted">e</span> <span class="sorted">f</span>]
-['a','a','a','a','a'] → [<span class="pivot">0</span> <span class="pivot">0</span> <span class="pivot">0</span> <span class="pivot">0</span> <span class="pivot">0</span>]</div>
-
-    <div class="concept-title">要点</div>
-    <div class="concept-grid">
-        <div class="concept-item"><span class="term">时间复杂度</span><br><span class="def">O(n) — 一次遍历即可完成。</span></div>
-        <div class="concept-item"><span class="term">空间复杂度</span><br><span class="def">O(1) — 原地修改，没有新数组。</span></div>
-        <div class="concept-item"><span class="term">核心技巧</span><br><span class="def">快慢双指针（write / read），这是数组原地删除类问题的通用解法。</span></div>
-        <div class="concept-item"><span class="term">类似题型</span><br><span class="def">删除有序数组中的重复项、移除元素、移动零——同一种模式。</span></div>
-    </div>
-</div>
-
-<!-- footer -->
-<div style="text-align:center; padding:2rem 0 1rem; color:var(--text-dim); font-size:.85rem">
-    找到薄弱点，逐个击破
-</div>
-
-</div>
 </body>
 </html>

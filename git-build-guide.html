@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git + Gradle/Maven 入门到精通</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; background: #f5f5f5; color: #333; padding: 20px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { text-align: center; font-size: 28px; margin: 30px 0; color: #1565c0; }
+h1 small { font-size: 14px; color: #999; display: block; margin-top: 6px; }
+.card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 14px 20px; font-size: 18px; font-weight: 600; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; }
+.card-header .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; color: #fff; }
+.tag-beginner { background: #4caf50; }
+.tag-intermediate { background: #ff9800; }
+.tag-advanced { background: #f44336; }
+.card-header .arrow { margin-left: auto; transition: transform .2s; font-size: 14px; color: #999; }
+.card-body { padding: 0 20px 20px; display: none; }
+.card.open .card-body { display: block; }
+.card.open .arrow { transform: rotate(90deg); }
+.code-block { background: #1e1e1e; color: #d4d4d4; padding: 14px 16px; border-radius: 6px; font-size: 13px; line-height: 1.6; overflow-x: auto; margin: 10px 0; }
+.code-block pre { overflow-x: auto; white-space: pre; }
+.code-block .comment { color: #6a9955; }
+.code-block .keyword { color: #569cd6; }
+.code-block .string { color: #ce9178; }
+.code-block .type { color: #4ec9b0; }
+.code-block .literal { color: #b5cea8; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+th, td { border: 1px solid #e0e0e0; padding: 8px 12px; text-align: left; font-size: 14px; word-break: break-word; }
+th { background: #fafafa; font-weight: 600; }
+td code { word-break: break-all; font-size: 12px; }
+.split { display: flex; gap: 14px; flex-wrap: wrap; }
+.split > * { flex: 1; min-width: 280px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🛠️ Git + Gradle/Maven 入门到精通 <small>版本控制 | 分支策略 | 构建打包 | Flavor 多渠道</small></h1>
+
+<!-- ============ PART 1: GIT ============ -->
+<h1 style="margin: 40px 0 20px; font-size: 22px; color: #e65100;">第一部分：Git 版本控制</h1>
+
+<!-- 1 -->
+<div class="card open">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 1. Git 核心概念
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="diagram" style="font-family: monospace; text-align: center; padding: 14px 0; font-size: 13px;">
+Working Directory ──add──▶ Staging Area (Index) ──commit──▶ Local Repo ──push──▶ Remote Repo<br>
+&nbsp;&nbsp;&nbsp;&nbsp;▲&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;└────────────── checkout ◀─────────────────────────────┘
+</div>
+<table>
+<tr><th>概念</th><th>说明</th><th>类比</th></tr>
+<tr><td>Working Directory</td><td>你正在编辑的本地文件</td><td>画布</td></tr>
+<tr><td>Staging Area (Index)</td><td>暂存区，准备提交的变更</td><td>拍照前的摆拍</td></tr>
+<tr><td>Local Repo</td><td>.git 目录，保存所有版本</td><td>相册</td></tr>
+<tr><td>Remote Repo</td><td>远程仓库（GitHub/GitLab）</td><td>云相册</td></tr>
+<tr><td>Commit</td><td>一次快照</td><td>一张照片</td></tr>
+<tr><td>Branch</td><td>分叉的独立时间线</td><td>平行宇宙</td></tr>
+<tr><td>HEAD</td><td>当前所在位置的指针</td><td>你现在在哪</td></tr>
+</table>
+</div>
+</div>
+
+<!-- 2 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 2. 日常必用命令
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th style="width:140px">命令</th><th>说明</th><th>常用变体</th></tr>
+<tr><td><code>git init</code></td><td>初始化仓库</td><td></td></tr>
+<tr><td><code>git clone &lt;url&gt;</code></td><td>克隆远程仓库</td><td><code>--depth=1</code> 浅克隆</td></tr>
+<tr><td><code>git status</code></td><td>查看工作区状态</td><td><code>-s</code> 简洁模式</td></tr>
+<tr><td><code>git add &lt;file&gt;</code></td><td>添加到暂存区</td><td><code>-A</code> 全部, <code>-p</code> 交互式部分添加</td></tr>
+<tr><td><code>git commit -m "msg"</code></td><td>提交</td><td><code>--amend</code> 修改上次提交</td></tr>
+<tr><td><code>git push</code></td><td>推送到远程</td><td><code>-u origin main</code>, <code>--force-with-lease</code></td></tr>
+<tr><td><code>git pull</code></td><td>拉取并合并</td><td><code>--rebase</code> 用 rebase 代替 merge</td></tr>
+<tr><td><code>git fetch</code></td><td>拉取但不合并</td><td><code>--all</code>/<code>--prune</code></td></tr>
+<tr><td><code>git log</code></td><td>查看提交历史</td><td><code>--oneline --graph --all --decorate</code></td></tr>
+<tr><td><code>git diff</code></td><td>查看变更</td><td><code>--staged</code> 比较暂存区</td></tr>
+<tr><td><code>git checkout -- &lt;file&gt;</code></td><td>撤销工作区修改</td><td><code>git restore &lt;file&gt;</code> 新写法</td></tr>
+<tr><td><code>git reset HEAD &lt;file&gt;</code></td><td>取消暂存</td><td><code>git restore --staged &lt;file&gt;</code></td></tr>
+<tr><td><code>git stash</code></td><td>暂存工作区</td><td><code>pop</code>, <code>apply</code>, <code>list</code>, <code>drop</code></td></tr>
+<tr><td><code>git tag &lt;tag&gt;</code></td><td>打标签</td><td><code>-a v1.0.0 -m "msg"</code>, <code>git push --tags</code></td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment"># 日常提交流程</span>
+git checkout -b feat/new-login        <span class="comment"># 新建功能分支</span>
+git add -A                            <span class="comment"># 暂存全部</span>
+git commit -m "feat: add login page"  <span class="comment"># 规范提交</span>
+git pull --rebase origin main         <span class="comment"># 拉取最新并变基</span>
+git push -u origin feat/new-login     <span class="comment"># 推送到远程</span></pre>
+</div>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 3. 分支管理与协同策略
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+
+<h4>Git Flow —— 经典（适合有版本发布的项目）</h4>
+<div class="code-block">
+<pre><span class="comment"># 永久分支</span>
+main        <span class="comment"># 生产就绪版本，只合并 release/hotfix</span>
+develop     <span class="comment"># 集成分支，所有 feature 合入这里</span>
+
+<span class="comment"># 临时分支（用完删除）</span>
+feature/*   <span class="comment"># 从 develop 拉出，新功能开发</span>
+release/*   <span class="comment"># 从 develop 拉出，提测/修 bug/打 tag</span>
+hotfix/*    <span class="comment"># 从 main 拉出，紧急线上 bug 修复</span></pre>
+</div>
+
+<h4>GitHub Flow —— 简洁（适合持续部署 / CI/CD）</h4>
+<div class="code-block">
+<pre><span class="comment"># 只有 main + feature 分支</span>
+main        <span class="comment"># 始终可部署，任何合入 main 的代码都上线</span>
+feature/*   <span class="comment"># 从 main 拉出 =&gt; PR =&gt; Code Review =&gt; 合入 main</span></pre>
+</div>
+
+<h4>GitLab Flow —— 环境分支（适合多环境部署）</h4>
+<div class="code-block">
+<pre><span class="comment"># 在 GitHub Flow 基础上 + 环境分支</span>
+main        <span class="comment"># 生产</span>
+preprod     <span class="comment"># 预发布环境</span>
+staging     <span class="comment"># 测试环境</span>
+feature/*   <span class="comment"># =&gt; merge to staging =&gt; preprod =&gt; main</span></pre>
+</div>
+
+<h4>分支策略对比</h4>
+<table>
+<tr><th>策略</th><th>复杂度</th><th>适合场景</th><th>branches 数</th></tr>
+<tr><td>Git Flow</td><td>⭐⭐⭐⭐</td><td>版本发布周期长的项目（如 SDK、APP）</td><td>多（feature/release/hotfix）</td></tr>
+<tr><td>GitHub Flow</td><td>⭐</td><td>Web 服务、持续部署项目</td><td>少（main + feature）</td></tr>
+<tr><td>GitLab Flow</td><td>⭐⭐⭐</td><td>多环境（test/staging/prod）</td><td>中（main + 环境 + feature）</td></tr>
+<tr><td>Trunk-Based</td><td>⭐</td><td>高频小步提交、Feature Toggle</td><td>极少（短命分支合入主干）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>推荐（Android 团队）：Git Flow</strong> — develop 日常开发，release 提测，main 上线，hotfix 修线 bug。<br>
+<strong>推荐（纯后端 API）：GitHub Flow</strong> — 简单直接，合入 main 即上线。
+</div>
+</div>
+</div>
+
+<!-- 4 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 4. merge vs rebase vs squash
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>merge — 保留完整历史</h4>
+<div class="code-block">
+<pre>git checkout main
+git merge feature/login
+<span class="comment"># 生成 merge commit</span>
+
+      A---B---C feature
+     /         \
+D---E---F---G---H main</pre>
+</div>
+</div>
+<div>
+<h4>rebase — 线性历史</h4>
+<div class="code-block">
+<pre>git checkout feature/login
+git rebase main
+git checkout main
+git merge feature/login
+
+      A'--B'--C' feature
+     /
+D---E---F---G main</pre>
+</div>
+</div>
+</div>
+<div class="split">
+<div>
+<h4>squash — 压缩提交</h4>
+<div class="code-block">
+<pre>git checkout main
+git merge --squash feature/login
+git commit -m <span class="string">"feat: add login"</span>
+
+D---E---F---G---H main
+              <span class="comment"># H = A+B+C 压成1个</span></pre>
+</div>
+</div>
+<div>
+<h4>交互式 rebase</h4>
+<div class="code-block">
+<pre>git rebase -i HEAD~3
+<span class="comment"># 可以：</span>
+pick    = 保留
+reword  = 修改提交信息
+squash  = 与上一个合并
+fixup   = 合并并丢弃信息
+drop    = 删除提交</pre>
+</div>
+</div>
+</div>
+
+<table>
+<tr><th>策略</th><th>历史清晰度</th><th>是否改写历史</th><th>合入主分支前</th></tr>
+<tr><td>merge</td><td>保留分支结构，适合记录"并行开发事实"</td><td>否</td><td>直接 merge</td></tr>
+<tr><td>rebase</td><td>线性干净，像串行开发</td><td>是（feature 分支）</td><td>先 rebase main，再 merge</td></tr>
+<tr><td>squash</td><td>极简，整个分支=1个提交</td><td>是</td><td>squash 合并</td></tr>
+</table>
+
+<div class="highlight">
+<strong>最佳实践：</strong><br>
+个人开发分支用 rebase 同步 main（避免 merge commit），合入主分支选 squash 或 merge。<br>
+多人协作用同一分支时，<strong>不要 rebase</strong>（改写他人提交会灾难），用 merge。
+</div>
+</div>
+</div>
+
+<!-- 5 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 5. Pull Request &amp; Code Review 规范
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment"># PR 标题规范（Conventional Commits）</span>
+feat:       <span class="comment"># 新功能</span>
+fix:        <span class="comment"># 修复 bug</span>
+refactor:   <span class="comment"># 重构</span>
+chore:      <span class="comment"># 配置、构建、依赖</span>
+docs:       <span class="comment"># 文档</span>
+style:      <span class="comment"># 格式（不影响功能）</span>
+test:       <span class="comment"># 测试</span>
+perf:       <span class="comment"># 性能优化</span>
+
+<span class="comment"># 示例：feat: add user avatar upload | fix: crash when network timeout</span>
+
+<span class="comment"># PR 描述模板</span>
+## 背景
+<span class="comment"># 为什么需要这个改动？关联 issue #123</span>
+## 改动内容
+<span class="comment"># 改了哪些文件？做了什么事？</span>
+## 测试方案
+<span class="comment"># 怎么验证？单元测试/手动测试？</span>
+## 截图（可选）
+<span class="comment"># UI 改动务必附带截图</span></pre>
+</div>
+
+<h4>Code Review 检查清单</h4>
+<table>
+<tr><th>检查项</th><th>说明</th></tr>
+<tr><td>功能正确性</td><td>逻辑是否对？边界 case 是否处理？</td></tr>
+<tr><td>代码风格</td><td>是否符合项目规范（lint / format）</td></tr>
+<tr><td>可读性</td><td>命名是否合理？是否需要更清晰的抽象？</td></tr>
+<tr><td>安全性</td><td>是否有注入/泄露/越权风险？</td></tr>
+<tr><td>性能</td><td>是否有不必要的循环/请求/内存泄漏？</td></tr>
+<tr><td>测试覆盖</td><td>关键路径有没有测试？</td></tr>
+<tr><td>向后兼容</td><td>是否会破坏现有功能？</td></tr>
+</table>
+</div>
+</div>
+
+<!-- 6 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 6. Git 高级操作
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment"># 找回误删的提交</span>
+git reflog                           <span class="comment"># 查看所有 HEAD 移动历史</span>
+git checkout -b recover-branch HEAD@{2}
+
+<span class="comment"># 挑拣提交到其他分支 (cherry-pick)</span>
+git checkout release/v2.0
+git cherry-pick abc123 def456        <span class="comment"># 把 feature 的某2个提交挑到 release</span>
+
+<span class="comment"># 二分查找 bug</span>
+git bisect start
+git bisect bad HEAD                  <span class="comment"># 当前版本有 bug</span>
+git bisect good v1.0.0               <span class="comment"># 某个旧版本正常的</span>
+<span class="comment"># Git 会帮你二分切到中间版本，你测完后标记 good/bad</span>
+git bisect reset
+
+<span class="comment"># .gitignore 不生效了？</span>
+git rm -r --cached .                 <span class="comment"># 清除缓存</span>
+git add -A
+
+<span class="comment"># 修改历史提交 (amend)</span>
+git add forgotten_file
+git commit --amend --no-edit
+
+<span class="comment"># 子模块</span>
+git submodule add &lt;url&gt; path/to/sub
+git submodule update --init --recursive
+
+<span class="comment"># 工作树 (隔离并行开发)</span>
+git worktree add ../project-feature-b feat/b</pre>
+</div>
+</div>
+</div>
+
+<!-- 7 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 7. 解决冲突 &amp; 工作流最佳实践
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment"># 冲突标记</span>
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+<span class="comment"># 当前分支的代码</span>
+=======
+<span class="comment"># 合并进来的代码</span>
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/login
+
+<span class="comment"># 解决后：删掉标记，保留正确代码 =&gt; git add =&gt; git commit</span>
+
+<span class="comment"># 用工具解决</span>
+git mergetool                       <span class="comment"># 配置 vscode/kdiff3 等</span>
+
+<span class="comment"># 避免冲突的技巧</span>
+<span class="comment"># 1. 经常 git pull --rebase，减少分叉</span>
+<span class="comment"># 2. 一个分支只做一件事，PR 尽量小</span>
+<span class="comment"># 3. 大文件不要提交到仓库（用 LFS）</span>
+<span class="comment"># 4. 配置文件 (.env, local.properties) 不要提交</span>
+
+<span class="comment"># .gitignore 常见项</span>
+*.iml / .idea / .gradle / build/
+local.properties / .env
+*.apk / *.aab / *.keystore</pre>
+</div>
+
+<div class="highlight">
+<strong>Git 协同心法：</strong><br>
+① 每天上班先 <code>git pull --rebase</code><br>
+② 一个分支对应一个任务，不要混用<br>
+③ 提交信息用 Conventional Commits，机器可读<br>
+④ PR 不超过 200 行，超过就拆<br>
+⑤ 不要 force push 到公共分支（除非你确定只有自己用）<br>
+⑥ 合入 main 前必须经 CI 通过 + Code Review
+</div>
+</div>
+</div>
+
+<!-- ============ PART 2: GRADLE ============ -->
+<h1 style="margin: 40px 0 20px; font-size: 22px; color: #1565c0;">第二部分：Gradle 构建打包</h1>
+
+<!-- 8 -->
+<div class="card open">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 8. Gradle 核心概念
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>概念</th><th>说明</th></tr>
+<tr><td><strong>Project</strong></td><td>一个项目，对应一个 build.gradle</td></tr>
+<tr><td><strong>Task</strong></td><td>最小执行单元（编译、打包、测试都是 Task）</td></tr>
+<tr><td><strong>Plugin</strong></td><td>插件，提供通用 Task 和 DSL（<code>com.android.application</code> 等）</td></tr>
+<tr><td><strong>Configuration</strong></td><td>依赖作用域（implementation、api、compileOnly...）</td></tr>
+<tr><td><strong>Gradle Wrapper</strong></td><td>保证团队统一 Gradle 版本（gradlew/gradlew.bat）</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// settings.gradle.kts (项目入口)</span>
+rootProject.name = <span class="string">"MyApp"</span>
+include(<span class="string">":app"</span>, <span class="string">":common"</span>)
+
+<span class="comment">// 顶层 build.gradle.kts (项目级配置)</span>
+plugins {
+    id(<span class="string">"com.android.application"</span>) version <span class="string">"8.2.0"</span> apply <span class="literal">false</span>
+    id(<span class="string">"org.jetbrains.kotlin.android"</span>) version <span class="string">"1.9.0"</span> apply <span class="literal">false</span>
+}
+
+<span class="comment">// module/build.gradle.kts (模块级配置)</span>
+plugins {
+    id(<span class="string">"com.android.application"</span>)
+    id(<span class="string">"org.jetbrains.kotlin.android"</span>)
+}
+
+android {
+    namespace = <span class="string">"com.example.myapp"</span>
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = <span class="string">"com.example.myapp"</span>
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = <span class="string">"1.0.0"</span>
+    }
+}
+
+dependencies {
+    implementation(<span class="string">"androidx.core:core-ktx:1.12.0"</span>)
+    implementation(<span class="string">"com.google.android.material:material:1.11.0"</span>)
+}</pre>
+</div>
+</div>
+</div>
+
+<!-- 9 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 9. 依赖管理 &amp; 作用域
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>配置</th><th>说明</th><th>是否传递</th><th>使用场景</th></tr>
+<tr><td><code>implementation</code></td><td>模块内部使用</td><td>否</td><td>绝大多数场景（编译快）</td></tr>
+<tr><td><code>api</code></td><td>对外暴露接口</td><td>是</td><td>library 模块需要暴露给使用方</td></tr>
+<tr><td><code>compileOnly</code></td><td>仅编译期需要</td><td>否</td><td>注解处理器、编译时代码</td></tr>
+<tr><td><code>runtimeOnly</code></td><td>仅运行期需要</td><td>是</td><td>某些实现类</td></tr>
+<tr><td><code>testImplementation</code></td><td>仅单元测试</td><td>否</td><td>JUnit、Mockito</td></tr>
+<tr><td><code>androidTestImplementation</code></td><td>仅 UI 测试</td><td>否</td><td>Espresso</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// 版本统一管理 —— version catalog (libs.versions.toml)</span>
+[versions]
+kotlin = <span class="string">"1.9.0"</span>
+compose-bom = <span class="string">"2024.02.00"</span>
+
+[libraries]
+kotlin-stdlib = { module = <span class="string">"org.jetbrains.kotlin:kotlin-stdlib"</span>, version.ref = <span class="string">"kotlin"</span> }
+compose-bom = { module = <span class="string">"androidx.compose:compose-bom"</span>, version.ref = <span class="string">"compose-bom"</span> }
+
+[plugins]
+kotlin-android = { id = <span class="string">"org.jetbrains.kotlin.android"</span>, version.ref = <span class="string">"kotlin"</span> }
+
+<span class="comment">// build.gradle.kts 中引用</span>
+dependencies {
+    implementation(libs.kotlin.stdlib)
+    implementation(platform(libs.compose.bom))
+}</pre>
+</div>
+</div>
+</div>
+
+<!-- 10 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 10. Flavor 多渠道打包
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// build.gradle.kts — flavor 配置</span>
+android {
+    flavorDimensions += <span class="string">"environment"</span>
+    flavorDimensions += <span class="string">"channel"</span>
+
+    productFlavors {
+        <span class="comment">// 环境维度：开发/体验/生产</span>
+        create(<span class="string">"dev"</span>) {
+            dimension = <span class="string">"environment"</span>
+            applicationIdSuffix = <span class="string">".dev"</span>
+            versionNameSuffix = <span class="string">"-dev"</span>
+            buildConfigField(<span class="string">"String"</span>, <span class="string">"API_BASE_URL"</span>, <span class="string">"\"https://dev-api.example.com\""</span>)
+        }
+        create(<span class="string">"staging"</span>) {
+            dimension = <span class="string">"environment"</span>
+            applicationIdSuffix = <span class="string">".staging"</span>
+            versionNameSuffix = <span class="string">"-stg"</span>
+            buildConfigField(<span class="string">"String"</span>, <span class="string">"API_BASE_URL"</span>, <span class="string">"\"https://staging-api.example.com\""</span>)
+        }
+        create(<span class="string">"prod"</span>) {
+            dimension = <span class="string">"environment"</span>
+            buildConfigField(<span class="string">"String"</span>, <span class="string">"API_BASE_URL"</span>, <span class="string">"\"https://api.example.com\""</span>)
+        }
+
+        <span class="comment">// 渠道维度：应用商店</span>
+        create(<span class="string">"googlePlay"</span>) { dimension = <span class="string">"channel"</span> }
+        create(<span class="string">"huawei"</span>)    { dimension = <span class="string">"channel"</span> }
+        create(<span class="string">"xiaomi"</span>)    { dimension = <span class="string">"channel"</span> }
+        create(<span class="string">"wifi"</span>)      { dimension = <span class="string">"channel"</span> }
+    }
+
+    <span class="comment">// 变体过滤（只构建需要的组合）</span>
+    variantFilter {
+        <span class="keyword">val</span> names = flavors.map { it.name }
+        <span class="keyword">val</span> isDev = names.contains(<span class="string">"dev"</span>)
+        <span class="keyword">val</span> isHuawei = names.contains(<span class="string">"huawei"</span>)
+        ignore = isDev && isHuawei   <span class="comment">// 开发版不需要华为渠道</span>
+    }
+}</pre>
+</div>
+
+<h4>Flavor 目录结构</h4>
+<div class="code-block">
+<pre>app/src/
+├── main/                          <span class="comment"># 所有变体共用代码</span>
+│   ├── java/...
+│   ├── res/...
+│   └── AndroidManifest.xml
+├── dev/
+│   ├── res/values/config.xml      <span class="comment"># 开发环境配置</span>
+│   └── AndroidManifest.xml        <span class="comment"># 可覆写 manifest</span>
+├── staging/
+│   └── res/values/config.xml
+├── prod/
+│   ├── res/values/config.xml
+│   └── res/mipmap/               <span class="comment"># 正式图标</span>
+├── googlePlay/                    <span class="comment"># Google Play 渠道</span>
+├── huawei/
+│   └── res/drawable/              <span class="comment"># 华为渠道开屏图</span>
+└── xiaomi/</pre>
+</div>
+
+<div class="highlight">
+<strong>Flavor 优势：</strong><br>
+- 不同环境不同 URL，一键切换<br>
+- 不同渠道不同图标/开屏/三方 SDK<br>
+- 不同应用包名可同时安装在同一手机<br>
+- 构建命令：<code>./gradlew assembleProdGooglePlay</code> / <code>assembleDevWifiDebug</code>
+</div>
+</div>
+</div>
+
+<!-- 11 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 11. Build Types &amp; Signing Config
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// build.gradle.kts — 构建类型</span>
+android {
+    buildTypes {
+        debug {
+            isMinifyEnabled = <span class="literal">false</span>
+            applicationIdSuffix = <span class="string">".debug"</span>
+            buildConfigField(<span class="string">"boolean"</span>, <span class="string">"LOG_ENABLED"</span>, <span class="string">"true"</span>)
+            signingConfig = signingConfigs.getByName(<span class="string">"debug"</span>)
+        }
+        release {
+            isMinifyEnabled = <span class="literal">true</span>                        <span class="comment">// 启用混淆</span>
+            isShrinkResources = <span class="literal">true</span>                     <span class="comment">// 资源压缩</span>
+            proguardFiles(
+                getDefaultProguardFile(<span class="string">"proguard-android-optimize.txt"</span>),
+                <span class="string">"proguard-rules.pro"</span>
+            )
+            signingConfig = signingConfigs.getByName(<span class="string">"release"</span>)
+        }
+    }
+
+    signingConfigs {
+        create(<span class="string">"release"</span>) {
+            storeFile = file(<span class="string">"../keystore/release.jks"</span>)
+            storePassword = <span class="string">"xxx"</span>
+            keyAlias = <span class="string">"mykey"</span>
+            keyPassword = <span class="string">"xxx"</span>
+        }
+    }
+}
+
+<span class="comment">// 签名信息安全方案：不写在 build.gradle 中</span>
+<span class="comment">// 方案1：keystore.properties（不提交到 git）</span>
+<span class="comment">// 方案2：CI 环境变量</span>
+<span class="comment">// signingConfigs/create("release") {</span>
+<span class="comment">//     storePassword = System.getenv("KEYSTORE_PASSWORD")</span>
+<span class="comment">// }</span></pre>
+</div>
+
+<h4>ProGuard / R8 混淆配置</h4>
+<div class="code-block">
+<pre><span class="comment"># proguard-rules.pro</span>
+<span class="comment"># 保留数据类（Gson/序列化）</span>
+-keep class com.example.data.model.** { *; }
+
+<span class="comment"># 保留 Retrofit 接口</span>
+-keep,allowobfuscation interface * {
+    @retrofit2.http.* &lt;methods&gt;;
+}
+
+<span class="comment"># 保留枚举</span>
+-keep enum * { *; }
+
+<span class="comment"># 保留 native 方法</span>
+-keepclasseswithmembernames class * {
+    native &lt;methods&gt;;
+}</pre>
+</div>
+</div>
+</div>
+
+<!-- 12 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 12. Gradle 性能优化 &amp; 自定义 Task
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<h4>性能优化</h4>
+<table>
+<tr><th>方案</th><th>配置</th></tr>
+<tr><td>启用构建缓存</td><td><code>gradle.properties</code> 中 <code>org.gradle.caching=true</code></td></tr>
+<tr><td>启用并行编译</td><td><code>org.gradle.parallel=true</code></td></tr>
+<tr><td>启用配置缓存</td><td><code>org.gradle.configuration-cache=true</code></td></tr>
+<tr><td>增加 JVM 内存</td><td><code>org.gradle.jvmargs=-Xmx4g</code></td></tr>
+<tr><td>按需配置</td><td><code>org.gradle.configureondemand=true</code></td></tr>
+<tr><td>使用 Version Catalog</td><td>统一依赖版本，增量 build 更快</td></tr>
+<tr><td>减少 flat 模块数</td><td>模块太多影响配置时间，适当合并</td></tr>
+</table>
+
+<h4>自定义 Task</h4>
+<div class="code-block">
+<pre><span class="comment">// 自定义 Task — 生成版本信息</span>
+abstract <span class="keyword">class</span> GenerateVersionTask : DefaultTask() {
+    @get:Input
+    abstract <span class="keyword">val</span> versionName: Property&lt;String&gt;
+
+    @get:OutputFile
+    abstract <span class="keyword">val</span> outputFile: RegularFileProperty
+
+    @TaskAction
+    <span class="keyword">fun</span> generate() {
+        outputFile.get().asFile.writeText(
+            <span class="string">"""version=${versionName.get()}
+                |buildTime=${System.currentTimeMillis()}"""
+                .trimMargin()
+        )
+    }
+}
+
+tasks.register&lt;GenerateVersionTask&gt;(<span class="string">"generateVersion"</span>) {
+    versionName.set(android.defaultConfig.versionName)
+    outputFile.set(layout.buildDirectory.file(<span class="string">"version.properties"</span>))
+}
+
+<span class="comment">// 在构建前执行</span>
+tasks.whenTaskAdded {
+    <span class="keyword">if</span> (name.startsWith(<span class="string">"assemble"</span>)) {
+        dependsOn(<span class="string">"generateVersion"</span>)
+    }
+}</pre>
+</div>
+</div>
+</div>
+
+<!-- 13 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 13. 多渠道打包发布工作流
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment"># 常用 Gradle 命令</span>
+./gradlew assembleRelease                        <span class="comment"># 打所有变体的 release</span>
+./gradlew assembleProdGooglePlayRelease          <span class="comment"># 打特定 flavor + buildType</span>
+./gradlew installProdDebug                       <span class="comment"># 安装指定变体</span>
+./gradlew bundleRelease                          <span class="comment"># 生成 AAB（Google Play）</span>
+./gradlew test                                   <span class="comment"># 跑单元测试</span>
+./gradlew lint                                   <span class="comment"># 代码检查</span>
+./gradlew :app:dependencies                      <span class="comment"># 查看依赖树</span>
+
+<span class="comment"># 批量签名 + 对齐 + 压缩（已内置于 AGP，无需手写）</span>
+<span class="comment"># APK 产物路径：app/build/outputs/apk/prod/release/</span>
+<span class="comment"># AAB 产物路径：app/build/outputs/bundle/prodRelease/</span>
+
+<span class="comment"># 批量上传到不同渠道</span>
+<span class="comment"># 配合 CI (Jenkins/GitHub Actions/GitLab CI)</span>
+jobs:
+  build:
+    strategy:
+      matrix:
+        flavor: [dev, staging, prod]
+        channel: [googlePlay, huawei, xiaomi]
+    steps:
+      - run: ./gradlew assemble${{ flavor }}${{ channel }}Release
+      - run: upload_to_channel(${{ channel }})</pre>
+</div>
+
+<h4>自动化发布流程</h4>
+<div class="diagram" style="font-family: monospace; text-align: center; padding: 14px 0; font-size: 13px;">
+PR merge to main → CI 触发 → lint + test →<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ assembleProdGooglePlayRelease → 上传 Google Play<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ assembleProdBaiduRelease → 上传百度<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ ...<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ 打 Git Tag → 生成 Release Notes
+</div>
+</div>
+</div>
+
+<!-- ============ PART 3: MAVEN ============ -->
+<h1 style="margin: 40px 0 20px; font-size: 22px; color: #b71c1c;">第三部分：Maven 构建打包</h1>
+
+<!-- 14 -->
+<div class="card open">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 14. Maven 核心概念
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>概念</th><th>说明</th></tr>
+<tr><td><strong>POM</strong></td><td>Project Object Model，项目描述文件 (pom.xml)</td></tr>
+<tr><td><strong>坐标</strong></td><td>groupId:artifactId:version 唯一标识</td></tr>
+<tr><td><strong>仓库</strong></td><td>本地 (~/.m2) + 远程 (Maven Central / 私服)</td></tr>
+<tr><td><strong>生命周期</strong></td><td>clean → validate → compile → test → package → verify → install → deploy</td></tr>
+<tr><td><strong>插件</strong></td><td>maven-compiler-plugin, maven-shade-plugin 等</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">&lt;!-- pom.xml 核心结构 --&gt;</span>
+&lt;project&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+    &lt;groupId&gt;com.example&lt;/groupId&gt;
+    &lt;artifactId&gt;my-lib&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0&lt;/version&gt;
+    &lt;packaging&gt;jar&lt;/packaging&gt;
+
+    &lt;properties&gt;
+        &lt;maven.compiler.source&gt;11&lt;/maven.compiler.source&gt;
+        &lt;maven.compiler.target&gt;11&lt;/maven.compiler.target&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.squareup.okhttp3&lt;/groupId&gt;
+            &lt;artifactId&gt;okhttp&lt;/artifactId&gt;
+            &lt;version&gt;4.12.0&lt;/version&gt;
+            &lt;scope&gt;compile&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+            &lt;plugin&gt;
+                &lt;artifactId&gt;maven-shade-plugin&lt;/artifactId&gt;
+                &lt;version&gt;3.5.0&lt;/version&gt;
+                &lt;configuration&gt;...&lt;/configuration&gt;
+            &lt;/plugin&gt;
+        &lt;/plugins&gt;
+    &lt;/build&gt;
+&lt;/project&gt;</pre>
+</div>
+</div>
+</div>
+
+<!-- 15 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 15. Maven vs Gradle 对比
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>维度</th><th>Maven</th><th>Gradle</th></tr>
+<tr><td>配置文件</td><td>XML（pom.xml）冗长</td><td>Groovy / Kotlin DSL 简洁</td></tr>
+<tr><td>性能</td><td>慢（无增量编译）</td><td>快（增量编译 + 构建缓存 + 并行）</td></tr>
+<tr><td>依赖管理</td><td>成熟稳定</td><td>更灵活（动态版本、排除、强制）</td></tr>
+<tr><td>生命周期</td><td>固定三阶段</td><td>自定义 Task 机制，更灵活</td></tr>
+<tr><td>学习曲线</td><td>平缓</td><td>略陡</td></tr>
+<tr><td>Android</td><td>不支持（AGP 只支持 Gradle）</td><td>Android 官方构建工具</td></tr>
+<tr><td>Java 后端</td><td>老项目居多</td><td>新项目逐渐采用</td></tr>
+<tr><td>插件生态</td><td>Maven Central</td><td>Maven Central + Gradle Plugin Portal</td></tr>
+</table>
+<div class="highlight">
+<strong>选型建议：</strong><br>
+- Android 项目 → <strong>Gradle</strong>（唯一选择）<br>
+- Java 后端/库 → <strong>Maven</strong>（稳定传统）或 <strong>Gradle</strong>（新项目追求性能）<br>
+- Spring Boot 初始项目 → Maven 居多，Gradle 也可
+</div>
+</div>
+</div>
+
+<!-- 16 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 16. 依赖冲突 &amp; 私服发布
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// Gradle 查看依赖树</span>
+./gradlew :app:dependencies --configuration releaseRuntimeClasspath
+
+<span class="comment">// 排除传递依赖</span>
+implementation(<span class="string">"com.example:lib:1.0"</span>) {
+    exclude(group = <span class="string">"com.unwanted"</span>, module = <span class="string">"bad-lib"</span>)
+}
+
+<span class="comment">// 强制版本</span>
+configurations.all {
+    resolutionStrategy {
+        force(<span class="string">"com.squareup.okhttp3:okhttp:4.12.0"</span>)
+    }
+}
+
+<span class="comment">// Maven 排除依赖</span>
+&lt;dependency&gt;
+    &lt;groupId&gt;com.example&lt;/groupId&gt;
+    &lt;artifactId&gt;lib&lt;/artifactId&gt;
+    &lt;version&gt;1.0&lt;/version&gt;
+    &lt;exclusions&gt;
+        &lt;exclusion&gt;
+            &lt;groupId&gt;com.unwanted&lt;/groupId&gt;
+            &lt;artifactId&gt;bad-lib&lt;/artifactId&gt;
+        &lt;/exclusion&gt;
+    &lt;/exclusions&gt;
+&lt;/dependency&gt;</pre>
+</div>
+
+<h4>发布到 Sonatype / 私服 (Nexus)</h4>
+<div class="code-block">
+<pre><span class="comment">// Gradle — maven-publish 插件</span>
+plugins {
+    id(<span class="string">"maven-publish"</span>)
+}
+
+publishing {
+    publications {
+        create&lt;MavenPublication&gt;(<span class="string">"release"</span>) {
+            groupId = <span class="string">"com.example"</span>
+            artifactId = <span class="string">"my-lib"</span>
+            version = <span class="string">"1.0.0"</span>
+            from(components[<span class="string">"java"</span>])
+        }
+    }
+    repositories {
+        maven {
+            url = uri(<span class="string">"https://nexus.example.com/repository/maven-releases/"</span>)
+            credentials {
+                username = project.findProperty(<span class="string">"nexusUser"</span>) <span class="keyword">as</span> String?
+                password = project.findProperty(<span class="string">"nexusPass"</span>) <span class="keyword">as</span> String?
+            }
+        }
+    }
+}</pre>
+</div>
+
+<div class="highlight">
+<strong>依赖冲突铁律：</strong><br>
+1. 总是用 <code>./gradlew :app:dependencies</code> 查看完整依赖树<br>
+2. 多个同 artifact 不同版本时，Gradle 默认用<strong>最高版本</strong><br>
+3. 如果最高版本不兼容 → 用 <code>force</code> 或 <code>exclude</code><br>
+4. <code>implementation</code> 比 <code>api</code> 更安全（不暴露传递依赖）
+</div>
+</div>
+</div>
+
+<!-- 17 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 17. CI/CD 集成实战
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment"># GitHub Actions 示例 (android-build.yml)</span>
+name: Android CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: <span class="string">'17'</span>
+          distribution: <span class="string">'temurin'</span>
+
+      - name: Cache Gradle
+        uses: actions/cache@v3
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+
+      - name: Lint &amp; Test
+        run: ./gradlew lint test --no-daemon
+
+      - name: Build Release
+        run: ./gradlew assembleProdGooglePlayRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/prod/googlePlay/release/*.apk</pre>
+</div>
+
+<div class="diagram" style="font-family: monospace; text-align: center; padding: 14px 0; font-size: 13px;">
+开发流程全景：<br>
+<br>
+feature/feat-a ──PR──▶ develop (自动: lint + test)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;release/v2.0 (提测：自动打包到 fir.im)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;main (合入：自动发版到 Google Play + 打 tag)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hotfix/crash-fix (紧急修复：从 main 拉出 → 修复 → 合入 main + develop)
+</div>
+</div>
+</div>
+
+<!-- 18 -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">高级</span> 18. 常见问题 &amp; 最佳实践汇总
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>⚠️ 问题</th><th>✅ 解法</th></tr>
+<tr><td>commit 了不该提交的文件</td><td><code>git rm --cached</code> + 添加到 .gitignore</td></tr>
+<tr><td>想撤销上一个 commit</td><td><code>git reset HEAD~1</code>（保留改动）/ <code>--hard</code>（丢弃）</td></tr>
+<tr><td>merge 冲突不想解决了</td><td><code>git merge --abort</code></td></tr>
+<tr><td>Gradle 构建太慢</td><td>开启缓存 + 并行 + 配置缓存 + 升级 AGP</td></tr>
+<tr><td>依赖版本冲突</td><td>./gradlew :app:dependencies 定位 → exclude 或 force</td></tr>
+<tr><td>APK 太大</td><td>启用 minify + shrinkResources + 启用 R8 + 分包 + WebP</td></tr>
+<tr><td>本地能编译 CI 不行</td><td>检查 JDK/Gradle 版本、CI 环境变量、gradle.properties</td></tr>
+<tr><td>Flavor 组合太多导致构建时间爆炸</td><td>用 variantFilter 过滤不需要的组合</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔥 构建与版本控制最佳实践：</strong><br>
+① <strong>gradlew</strong> 必须提交到 git，保证团队统一版本<br>
+② <strong>.gitignore</strong> 覆盖 build/、.gradle/、local.properties、*.keystore<br>
+③ <strong>gradle.properties</strong> 里放构建最优参数（缓存、并行、JVM 内存）<br>
+④ <strong>version catalog</strong> 统一管理依赖版本<br>
+⑤ <strong>CI 跑两次</strong>：PR 时（lint + test）和合入 main 时（打包 + 发版）<br>
+⑥ <strong>Release Notes</strong> 从 Conventional Commits 自动生成<br>
+⑦ <strong>APK 命名规范</strong>：<code>AppName_v1.0.0_20240101_prod_googlePlay_release.apk</code>
+</div>
+</div>
+</div>
+
+<br>
+<p style="text-align:center; color:#999; font-size:13px;">Git 管代码，Gradle 管构建，CI/CD 管发布——三位一体。</p>
+
+</div>
+
+<script>
+function toggle(header) {
+  header.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RxJava 入门到精通</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; background: #f5f5f5; color: #333; padding: 20px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { text-align: center; font-size: 28px; margin: 30px 0; color: #e91e63; }
+h1 small { font-size: 14px; color: #999; display: block; margin-top: 6px; }
+.card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 14px 20px; font-size: 18px; font-weight: 600; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; position: relative; }
+.card-header .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; color: #fff; }
+.tag-beginner { background: #4caf50; }
+.tag-intermediate { background: #ff9800; }
+.tag-advanced { background: #f44336; }
+.card-header .arrow { margin-left: auto; transition: transform .2s; font-size: 14px; color: #999; }
+.card-body { padding: 0 20px 20px; display: none; overflow-x: hidden; }
+.card.open .card-body { display: block; }
+.card.open .arrow { transform: rotate(90deg); }
+.code-block { background: #1e1e1e; color: #d4d4d4; padding: 14px 16px; border-radius: 6px; font-size: 13px; line-height: 1.5; overflow-x: auto; margin: 10px 0; }
+.code-block pre { overflow-x: auto; white-space: pre; }
+.code-block .comment { color: #6a9955; }
+.code-block .keyword { color: #569cd6; }
+.code-block .method { color: #dcdcaa; }
+.code-block .string { color: #ce9178; }
+.code-block .type { color: #4ec9b0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+th, td { border: 1px solid #e0e0e0; padding: 8px 12px; text-align: left; font-size: 14px; word-break: break-word; }
+th { background: #fafafa; font-weight: 600; }
+td code { word-break: break-all; font-size: 12px; }
+.diagram { text-align: center; padding: 20px 0; font-size: 15px; letter-spacing: 2px; }
+.diagram .arrow { color: #e91e63; }
+.highlight { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 14px; margin: 10px 0; font-size: 14px; border-radius: 0 4px 4px 0; }
+.explain { background: #f5f0ff; border-left: 4px solid #7c4dff; padding: 12px 14px; margin: 10px 0 14px; font-size: 14px; border-radius: 0 4px 4px 0; }
+.explain code { background: #ede7f6; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+ul, ol { padding-left: 20px; font-size: 14px; line-height: 1.8; }
+p { font-size: 14px; line-height: 1.7; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>⚡ RxJava 入门到精通 <small>逐行解释版 | Observable | Operators | Schedulers | 实战模式</small></h1>
+
+<!-- ============ 1 ============ -->
+<div class="card open">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 1. 什么是 RxJava？
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<p><strong>RxJava</strong> = <strong>观察者模式</strong> + <strong>响应式编程</strong> + <strong>链式调用</strong>。核心是数据流 + 操作符 + 调度器。</p>
+
+<div class="diagram">
+Observable ──emit──▶ Operator ──transform──▶ Observer
+</div>
+
+<div class="highlight">
+<strong>一句话：</strong>所有东西都是数据流，用操作符处理流，用调度器切换线程。
+</div>
+
+<p><strong>四种角色：</strong></p>
+<table>
+<tr><th>角色</th><th>说明</th><th>类比</th></tr>
+<tr><td>Observable</td><td>被观察者，发射数据</td><td>水龙头</td></tr>
+<tr><td>Observer / Subscriber</td><td>观察者，消费数据</td><td>水桶</td></tr>
+<tr><td>Operator</td><td>操作符，变换数据</td><td>过滤器 / 管道</td></tr>
+<tr><td>Scheduler</td><td>调度器，控制线程</td><td>水管工</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 2. 依赖 &amp; 基础写法（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="explain">
+<strong>▸ 依赖配置：</strong><br>
+<code>rxjava</code> 是核心库，提供 Observable/Flowable 等所有类。<code>rxandroid</code> 提供 <strong>AndroidSchedulers.mainThread()</strong> 调度器，用于回到主线程更新 UI。
+</div>
+<div class="code-block">
+<pre>// build.gradle
+implementation 'io.reactivex.rxjava3:rxjava:3.1.8'           // RxJava 核心库
+implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'         // Android 调度器扩展</pre>
+</div>
+
+<div class="code-block">
+<pre><span class="comment">// 第1行：用 just() 创建一个 Observable，它会依次发射 "Hello"、"RxJava"、"!" 三个字符串</span>
+<span class="comment">//        just 是"创建类操作符"中最简单的一个：把参数逐个发射给下游</span>
+Observable&lt;String&gt; source = Observable.just(<span class="string">"Hello"</span>, <span class="string">"RxJava"</span>, <span class="string">"!"</span>);
+
+<span class="comment">// 第2行.subscribe() 表示"订阅"这个 Observable，建立"观察者"连接</span>
+<span class="comment">//        subscribe() 有三个 lambda 参数，对应三种回调</span>
+Disposable d = source
+    .subscribe(
+        item  -> System.out.println(item),   <span class="comment">// 回调1 — onNext：每次发射一个元素时调用，这里会打印每个字符串</span>
+        error -> error.printStackTrace(),     <span class="comment">// 回调2 — onError：发生异常时调用，StackTrace 可定位异常</span>
+        ()    -> System.out.println(<span class="string">"完成"</span>)  <span class="comment">// 回调3 — onComplete：所有元素发射完后调用，最终收尾</span>
+    );
+
+<span class="comment">// 第3行.dispose() 表示"取消订阅"，释放资源</span>
+<span class="comment">//        如果在 Activity 销毁时忘记调用，Observable 还在后台运行，</span>
+<span class="comment">//        可能更新已销毁的 View 导致崩溃或内存泄漏</span>
+d.dispose();</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 执行流程：</strong><br>
+<code>just("Hello", "RxJava", "!")</code> → onNext("Hello") → onNext("RxJava") → onNext("!") → onComplete()<br>
+三个 onNext 依次触发，最后触发 onComplete。如果中间任一代码抛异常，就会跳过后续 onNext 直接触发 onError。
+</div>
+
+<p><strong>三种回调：</strong></p>
+<table>
+<tr><th>回调</th><th>触发时机</th><th>后续还能收到数据吗？</th></tr>
+<tr><td>onNext(T)</td><td>每发射一个数据触发一次</td><td>能，直到 onComplete/onError</td></tr>
+<tr><td>onError(Throwable)</td><td>发生异常时触发</td><td>不能，序列终止</td></tr>
+<tr><td>onComplete()</td><td>数据全部发射完毕触发</td><td>不能，序列终止</td></tr>
+</table>
+
+<div class="highlight">
+<strong>注意：</strong>onError 和 onComplete 互斥，只能触发一个，且触发后不再发射 onNext。
+</div>
+</div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 3. 创建 Observable 的 5 种方式（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>方法</th><th>行为</th><th>适用场景</th></tr>
+<tr><td><code>just(T...)</code></td><td>直接发射传入的若干数据</td><td>已知固定数据</td></tr>
+<tr><td><code>fromIterable(Iterable)</code></td><td>将集合依次发射</td><td>List、Set 转流</td></tr>
+<tr><td><code>fromArray(T...)</code></td><td>将数组依次发射</td><td>数组转流</td></tr>
+<tr><td><code>interval(period, unit)</code></td><td>每隔 period 发射递增数字</td><td>定时任务、轮询</td></tr>
+<tr><td><code>create(emitter -> {...})</code></td><td>手动控制发射</td><td>自定义源、包装回调</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// create 的典型用法：把传统回调接口包装成 Observable</span>
+<span class="comment">// Observable.create() 接受一个 ObservableEmitter，最灵活但也最容易犯错</span>
+
+Observable&lt;Result&gt; observable = Observable.create(emitter -&gt; {
+    <span class="comment">// 第1步：调用传统回调式 API（比如 Retrofit 未包装成 Observable 的版本）</span>
+    api.enqueue(<span class="keyword">new</span> Callback&lt;Result&gt;() {
+
+        <span class="comment">// 第2步：api 请求成功后，通过 emitter.onNext() 发射结果</span>
+        <span class="comment">//        onNext() 可以调用多次，表示发射多个数据</span>
+        <span class="keyword">public void</span> onSuccess(Result r) {
+            emitter.onNext(r);       <span class="comment">// 将 Result 发射出去，订阅者会收到 onNext 回调</span>
+            emitter.onComplete();    <span class="comment">// 标记"发射完成"，订阅者收到 onComplete</span>
+        }
+
+        <span class="comment">// 第3步：api 请求失败时，通过 emitter.onError() 通知错误</span>
+        <span class="comment">//        注意：调用了 onError 后就不能再调 onNext 或 onComplete</span>
+        <span class="keyword">public void</span> onError(Throwable t) {
+            emitter.onError(t);      <span class="comment">// 订阅者的 onError 回调会被触发</span>
+        }
+    });
+});</pre>
+</div>
+
+<div class="explain">
+<strong>▸ create() 的重要约定：</strong><br>
+① 每次订阅都会执行一次 create 里的代码（冷 Observable）<br>
+② 必须确保 <code>onNext</code> + <code>onComplete</code> 或 <code>onError</code> 成对出现<br>
+③ 考虑 <code>emitter.setCancellable()</code> 处理取消时的资源释放<br>
+④ 尽量用 <code>fromXxx</code> 家族或 <code>just</code>，少用 <code>create</code>（容易漏掉背压/取消处理）
+</div>
+</div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 4. 核心操作符一览
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<p><strong>🔥 必须掌握的 12+ 个操作符（按用途分类）：</strong></p>
+
+<h4>创建｜Create</h4>
+<table>
+<tr><td><code>just()</code></td><td>发射指定数据</td></tr>
+<tr><td><code>fromIterable()</code></td><td>集合 → 流</td></tr>
+<tr><td><code>interval()</code></td><td>定时发射</td></tr>
+<tr><td><code>defer()</code></td><td>延迟创建，每次订阅时重新创建</td></tr>
+<tr><td><code>range(start, count)</code></td><td>发射 range 内的整数</td></tr>
+<tr><td><code>empty() / never() / error()</code></td><td>发射空 / 永不发射 / 直接抛错</td></tr>
+</table>
+
+<h4>变换｜Transform</h4>
+<table>
+<tr><td><code>map()</code></td><td>1 → 1 转换</td></tr>
+<tr><td><code>flatMap()</code></td><td>1 → Observable，再压平</td></tr>
+<tr><td><code>concatMap()</code></td><td>同 flatMap，但按顺序串联</td></tr>
+<tr><td><code>switchMap()</code></td><td>新数据到来时取消旧 Observable</td></tr>
+<tr><td><code>buffer() / window()</code></td><td>打包成批 / 窗口分组</td></tr>
+</table>
+
+<h4>过滤｜Filter</h4>
+<table>
+<tr><td><code>filter()</code></td><td>按条件过滤</td></tr>
+<tr><td><code>take(n) / takeLast(n)</code></td><td>取前 n 项 / 最后 n 项</td></tr>
+<tr><td><code>distinct() / distinctUntilChanged()</code></td><td>去重 / 只发射不连续重复的</td></tr>
+<tr><td><code>skip(n) / skipLast(n)</code></td><td>跳过前 n 项 / 后 n 项</td></tr>
+<tr><td><code>elementAt(n)</code></td><td>只发射第 n 项</td></tr>
+<tr><td><code>first() / last()</code></td><td>首项 / 末项</td></tr>
+</table>
+
+<h4>组合｜Combine</h4>
+<table>
+<tr><td><code>merge()</code></td><td>合并多个 Observable，交错发射</td></tr>
+<tr><td><code>concat()</code></td><td>按顺序串联多个 Observable</td></tr>
+<tr><td><code>zip()</code></td><td>一对一配对组合（按索引）</td></tr>
+<tr><td><code>combineLatest()</code></td><td>任一变化时取各流最新值组合</td></tr>
+<tr><td><code>withLatestFrom()</code></td><td>主表驱动，配合表最新值</td></tr>
+<tr><td><code>startWith()</code></td><td>在源数据前追加数据</td></tr>
+</table>
+
+<h4>条件 &amp; 错误｜Condition &amp; Error</h4>
+<table>
+<tr><td><code>takeUntil()</code></td><td>直到条件满足时停止</td></tr>
+<tr><td><code>takeWhile()</code></td><td>满足条件时持续，不满足时停止</td></tr>
+<tr><td><code>all() / contains()</code></td><td>所有/任一满足？</td></tr>
+<tr><td><code>onErrorReturn()</code></td><td>发生错误时返回默认值</td></tr>
+<tr><td><code>onErrorResumeNext()</code></td><td>错误时切换到备选 Observable</td></tr>
+<tr><td><code>retry(count)</code></td><td>失败后重试 n 次</td></tr>
+<tr><td><code>retryWhen()</code></td><td>自定义重试策略</td></tr>
+</table>
+
+<h4>工具｜Utility</h4>
+<table>
+<tr><td><code>delay()</code></td><td>延迟发射</td></tr>
+<tr><td><code>timeout()</code></td><td>超时则抛错</td></tr>
+<tr><td><code>doOnNext() / doOnError() / doFinally()</code></td><td>副作用监听</td></tr>
+<tr><td><code>subscribeOn() / observeOn()</code></td><td>线程调度</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 5. flatMap vs concatMap vs switchMap（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<p>这三个是 RxJava <strong>最高频</strong> 的变换操作符，核心区别在于 <strong>对顺序和并发</strong> 的处理。</p>
+
+<table>
+<tr><th>操作符</th><th>顺序保证</th><th>并发</th><th>典型场景</th></tr>
+<tr><td><strong>flatMap</strong></td><td>不保证（交错）</td><td>支持</td><td>多请求并行不关心顺序</td></tr>
+<tr><td><strong>concatMap</strong></td><td>保证顺序</td><td>不支持（串行）</td><td>依赖顺序的场景</td></tr>
+<tr><td><strong>switchMap</strong></td><td>新覆盖旧</td><td>取消旧的</td><td>搜索联想（取最新）</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// flatMap 示例：每个 id 都发起网络请求，多个请求并发执行</span>
+<span class="comment">// 第1行：just("id1","id2","id3") — 一次性发射3个 id 字符串</span>
+<span class="comment">// 第2行：flatMap — 将每个 id 映射为一个 Observable&lt;User&gt;，并合并到一个流中</span>
+<span class="comment">//        注意：.subscribeOn(Schedulers.io()) 作用在内部 Observable 上，</span>
+<span class="comment">//        每个 fetchUser 请求在独立的 IO 线程中执行</span>
+<span class="comment">// 第3行：subscribe — 结果是无序的，可能出现 id2&gt;id1&gt;id3 的顺序</span>
+<span class="comment">//        因为它并发发射，先完成的先触发 onNext</span>
+Observable.just(<span class="string">"id1"</span>, <span class="string">"id2"</span>, <span class="string">"id3"</span>)
+    .flatMap(id -&gt; api.fetchUser(id).subscribeOn(Schedulers.io()))
+    .subscribe(user -> Log.d(user.name));  <span class="comment">// 结果无序：id2可能先于id1打印</span>
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// concatMap 示例：与 flatMap 代码几乎一样，但保证顺序</span>
+<span class="comment">// 第2行：concatMap — 必须等 id1 的请求完成后，再发起 id2 的请求</span>
+<span class="comment">//        内部是串行执行的，不会并发，所以结果顺序 == 发射顺序</span>
+<span class="comment">// 适用场景：B 请求依赖 A 请求的结果（如先登录再拿用户信息）</span>
+Observable.just(<span class="string">"id1"</span>, <span class="string">"id2"</span>)
+    .concatMap(id -&gt; api.fetchUser(id).subscribeOn(Schedulers.io()))
+    .subscribe(user -> Log.d(user.name));  <span class="comment">// 结果必定 id1 → id2</span>
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// switchMap 示例：搜索框联想，每次用户输入新字符就取消旧请求</span>
+<span class="comment">// 第1行：textChanges — 输入框文本变化的监听事件流</span>
+<span class="comment">// 第2行：debounce(300ms) — 用户停止输入 300ms 后才触发，避免频繁请求</span>
+<span class="comment">// 第3行：switchMap — 关键！如果用户输入了新的字符，会取消上一次的 api.search()</span>
+<span class="comment">//        只保留最新查询的结果。避免"先发的请求后到"导致的显示错乱</span>
+editText.textChanges()
+    .debounce(300, TimeUnit.MILLISECONDS)
+    .switchMap(query -> api.search(query))
+    .subscribe(result -> showResult(result));  <span class="comment">// 始终展示最新查询结果</span></pre>
+</div>
+
+<div class="highlight">
+<strong>记忆口诀：</strong>flatMap 无序并发，concatMap 有序串行，switchMap 喜新厌旧。
+</div>
+</div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 6. 线程调度：subscribeOn vs observeOn（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// 第1行：just("data") — 在主线程创建一个字符串 "data" 并发射</span>
+<span class="comment">//        第2行的 map 还没有指定线程，此时还在主线程执行</span>
+Observable.just(<span class="string">"data"</span>)
+    .map(s -> heavyWork(s))                         <span class="comment">// 此 map 在 subscribeOn 指定的 io 线程执行</span>
+    .subscribeOn(Schedulers.io())                   <span class="comment">// ⚠ 关键1：指定"上游"操作在 IO 线程池执行</span>
+    .observeOn(AndroidSchedulers.mainThread())      <span class="comment">// ⚠ 关键2：切换"下游"到 Android 主线程</span>
+    .map(s -> lightWork(s))                         <span class="comment">// 此 map 在 observeOn 切换后的 mainThread 执行</span>
+    .observeOn(Schedulers.io())                     <span class="comment">// ⚠ 再次切换下游到 IO 线程</span>
+    .subscribe(result -> saveToDb(result));         <span class="comment">// 此 subscribe 在最后一次 observeOn 的 IO 线程执行</span></pre>
+</div>
+
+<div class="explain">
+<strong>▸ subscribeOn 规则：</strong>只影响它<strong>之上（上游）</strong>的操作，且<strong>只有第一次调用生效</strong>。后续的 subscribeOn 被忽略。<br>
+<strong>▸ observeOn 规则：</strong>影响它<strong>之下（下游）</strong>的所有操作，<strong>可多次调用</strong>，每次调用都会切换后续操作的线程。<br>
+<strong>▸ 箭头流向图：</strong>
+</div>
+<div class="diagram">
+just  →  map(heavyWork)  →  subscribeOn(io)  →  observeOn(main)  →  map(lightWork)  →  observeOn(io)  →  subscribe<br>
+(主线程)    (io线程)           设定上游↑              切换↓              (main线程)              再切换↓          (io线程)
+</div>
+
+<table>
+<tr><th>调度器</th><th>线程</th><th>用途</th></tr>
+<tr><td><code>Schedulers.io()</code></td><td>IO线程池（无上限）</td><td>网络、数据库文件</td></tr>
+<tr><td><code>Schedulers.computation()</code></td><td>固定大小 CPU 核数</td><td>计算密集型</td></tr>
+<tr><td><code>Schedulers.newThread()</code></td><td>每次都新建</td><td>极少用</td></tr>
+<tr><td><code>AndroidSchedulers.mainThread()</code></td><td>Android 主线程</td><td>UI更新</td></tr>
+<tr><td><code>Schedulers.single()</code></td><td>单线程</td><td>序列化执行</td></tr>
+</table>
+
+<div class="highlight">
+<strong>铁律：</strong><br>
+① <code>subscribeOn()</code> 只影响它<strong>之上</strong>的操作（首次有效）<br>
+② <code>observeOn()</code> 影响它<strong>之下</strong>的所有操作（可多次调用）<br>
+③ 标准模式：<code>subscribeOn(io) + observeOn(main)</code>
+</div>
+</div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 7. Subject &amp; 冷/热 Observable（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<p><strong>Cold Observable（冷）：</strong> 有订阅才发射，每个订阅者独立收到完整数据（如 <code>just</code>、<code>fromIterable</code>）</p>
+<p><strong>Hot Observable（热）：</strong> 不管有没有订阅都会发射，订阅者只收到订阅之后的数据（如 Subject）</p>
+
+<div class="highlight">
+<strong>冷：</strong>每次订阅都重新执行 → 像 DVD（每人从头看）<br>
+<strong>热：</strong>共享发射 → 像直播（订阅时看到哪算哪）
+</div>
+
+<table>
+<tr><th>Subject</th><th>行为</th><th>谁用它</th></tr>
+<tr><td><code>PublishSubject&lt;T&gt;</code></td><td>只发射订阅后的数据</td><td>EventBus、点击事件</td></tr>
+<tr><td><code>BehaviorSubject&lt;T&gt;</code></td><td>发射订阅前最后一个 + 之后所有</td><td>状态管理、LiveData 替代</td></tr>
+<tr><td><code>ReplaySubject&lt;T&gt;</code></td><td>发射所有历史数据</td><td>缓存回放</td></tr>
+<tr><td><code>AsyncSubject&lt;T&gt;</code></td><td>只发射最后一个并完成</td><td>只关心最终结果</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// BehaviorSubject 模拟状态管理</span>
+<span class="comment">// 第1行：createDefault(LOGGED_OUT) — 创建时指定初始值 LOGGED_OUT</span>
+<span class="comment">//        BehaviorSubject 会把最后一个值缓存起来，新订阅者会立即拿到它</span>
+<span class="type">BehaviorSubject</span>&lt;LoginState&gt; stateSubject
+        = BehaviorSubject.createDefault(LoginState.LOGGED_OUT);
+
+<span class="comment">// 第2行：订阅 — 会立即收到 LOGGED_OUT（因为 BehaviorSubject 会发射最近的一个值）</span>
+<span class="comment">//        这跟 LiveData 的行为完全一致：订阅即获得当前状态</span>
+Disposable d = stateSubject
+    .subscribe(state -> updateUI(state));
+
+<span class="comment">// 第3行：更新状态 — 调用 onNext() 把新状态发射出去</span>
+<span class="comment">//        所有当前订阅者会同时收到 onNext(LOGGED_IN)，触发 updateUI()</span>
+stateSubject.onNext(LoginState.LOGGED_IN);
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// 冷 → 热转换：share()</span>
+<span class="comment">// 第1行：coldObservable 代表每次订阅都会重新请求网络的冷 Observable</span>
+<span class="comment">// 第2行：subscribeOn(io) 让网络请求在 IO 线程</span>
+<span class="comment">// 第3行：.share() 把它变成"热"的，多个订阅者共享同一个上游</span>
+<span class="comment">//        只有第一个订阅者会真正触发网络请求，后续订阅者复用结果</span>
+Observable&lt;Data&gt; hotObservable = coldObservable
+    .subscribeOn(Schedulers.io())
+    .share();  <span class="comment">// 等效于 .publish().refCount()</span></pre>
+</div>
+</div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 8. 背压 Backpressure（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="explain">
+<strong>▸ 什么是背压？</strong><br>
+上游发射速度 &gt; 下游消费速度，数据堆积在缓冲区中，最终 OOM（内存溢出）。<br>
+比如：每秒产生 10 万个事件，但下游处理能力只有每秒 1 万个。缓冲区撑爆。
+</div>
+
+<table>
+<tr><th></th><th>Observable</th><th>Flowable</th></tr>
+<tr><td>背压</td><td>不支持（可能 MissingBackpressureException）</td><td>支持</td></tr>
+<tr><td>数据量</td><td>≤1000 条推荐</td><td>大量数据</td></tr>
+<tr><td>性能</td><td>略好（无背压开销）</td><td>略差</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Flowable 示例：发射 100 万个整数到下游</span>
+<span class="comment">// 第1行：Flowable.range(1, 1000000) — 生成 1 到 1000000 的整数流</span>
+<span class="comment">//        如果用 Observable 会立即把所有数字发射出去导致 OOM</span>
+<span class="comment">// 第2行：.onBackpressureDrop() — 背压策略：当下游处理不过来时，丢弃多余的数据</span>
+<span class="comment">// 第3行：.observeOn(Schedulers.io()) — 在 IO 线程观察，模拟异步慢消费者</span>
+<span class="comment">// 第4行：.subscribe() — 下游逐条处理，速度可能跟不上生产者</span>
+Flowable.range(1, 1_000_000)
+    .onBackpressureDrop()              <span class="comment">// 策略：丢弃（还有 BUFFER/LATEST/ERROR）</span>
+    .observeOn(Schedulers.io())
+    .subscribe(item -> process(item));
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// 五种背压策略说明：</span>
+<span class="comment">// BUFFER  — 无限缓存所有数据（如果仍然生产>消费，还是会 OOM）</span>
+<span class="comment">// DROP    — 丢弃无法处理的数据（不保证完整性，适合实时数据展示）</span>
+<span class="comment">// LATEST  — 只保留最新的 N 条，旧丢弃（适合展示最新状态）</span>
+<span class="comment">// ERROR   — 缓冲区满直接抛 MissingBackpressureException</span>
+<span class="comment">// NONE    — 内部策略别名，实际调 onBackpressureBuffer/Drop/Latest</span></pre>
+</div>
+
+<div class="highlight">
+<strong>何时用 Flowable：</strong> 数据量大（上千+）、异步链中上下游速率不同步。<br>
+<strong>何时用 Observable：</strong> UI 事件、少量数据、同步操作。
+</div>
+</div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 9. Disposable &amp; 生命周期管理（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// CompositeDisposable — 批量管理多个订阅</span>
+<span class="comment">// 第1行：创建一个"订阅容器"，可以往里加多个 Disposable</span>
+<span class="type">CompositeDisposable</span> disposables = <span class="keyword">new</span> CompositeDisposable();
+
+<span class="comment">// 第2-3行：subscribe() 返回 Disposable 对象</span>
+<span class="comment">//         Disposable 代表一次订阅的"句柄"，通过它可以取消订阅</span>
+Disposable d1 = api.fetch().subscribe(...);
+Disposable d2 = api.fetch2().subscribe(...);
+
+<span class="comment">// 第4行：把多个 Disposable 统一放进容器</span>
+disposables.addAll(d1, d2);
+
+<span class="comment">// 第5行：在 Activity.onDestroy() 或 Fragment.onDestroy() 中调用</span>
+<span class="comment">//        调用 clear() 后，所有订阅被取消，不会再有回调触发</span>
+disposables.clear();  <span class="comment">// onDestroy 时务必调用！防止内存泄漏</span>
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// dispose() vs clear():</span>
+<span class="comment">// dispose() — 调用后 CompositeDisposable 本身也被销毁，不能再 add()</span>
+<span class="comment">// clear()   — 取消所有订阅，但 CompositeDisposable 仍可使用，可以继续 add()</span>
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// 使用 AutoDispose 或 RxLifecycle 自动管理生命周期</span>
+<span class="comment">// 第1行：.compose() 将生命周期绑定操作插入到链中</span>
+<span class="comment">// 第2行：bindUntilEvent(lifecycle, DESTROY) — 当 Activity DESTROY 时自动取消</span>
+api.fetch()
+    .compose(RxLifecycle.bindUntilEvent(lifecycle, Event.DESTROY))
+    .subscribe(...);</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 不 dispose 的后果：</strong><br>
+假设在 Activity 中发起一个网络请求，用户旋转屏幕导致 Activity 重建。如果旧的订阅没有取消：<br>
+① 旧的 Activity 对象无法被 GC 回收（被 Observable 持有引用）→ <strong>内存泄漏</strong><br>
+② 请求完成回调更新 UI 时，操作的是已销毁的 View → <strong>崩溃</strong><br>
+<strong>因此：</strong>每个 subscribe 都必须配对 dispose，用 CompositeDisposable 统一管理。
+</div>
+</div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 10. 实战：网络请求 + 缓存 + 重试（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 模式1：stale-while-revalidate（先读缓存，再网络刷新）</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="comment">// 第1行：从本地缓存读取数据，这本身可能是个 Observable（比如 Room 或 SharedPreferences）</span>
+<span class="comment">// 第2行：.doOnNext() 是一个"副作用"操作符，它不会改变数据，只在你"瞥一眼"数据时执行</span>
+<span class="comment">//        这里的 Log.d 只是打个日志，数据会原样传到下游</span>
+Observable&lt;Data&gt; cached = cache.get()
+    .doOnNext(data -> Log.d(<span class="string">"cache hit"</span>));
+
+<span class="comment">// 第3行：从网络获取数据</span>
+<span class="comment">// 第4行：网络数据拿到后同步写入缓存（缓存更新的副作用）</span>
+<span class="comment">// 第5行：网络失败时记录日志</span>
+Observable&lt;Data&gt; remote = api.fetch()
+    .doOnNext(data -> cache.save(data))
+    .doOnError(e -> Log.e(<span class="string">"network failed"</span>));
+
+<span class="comment">// 第6行：Observable.concat() — 先执行 cached，再执行 remote</span>
+<span class="comment">// 第7行：如果在 cached 阶段发生错误（比如缓存不存在），.onErrorResumeNext(empty()) 会吞掉错误</span>
+<span class="comment">//        转而执行 remote（网络请求）</span>
+<span class="comment">// 第8行：.firstElement() — 取两个 Observable 中第一个成功发射的数据</span>
+<span class="comment">//        如果缓存有数据，立即发射缓存数据，不再等待网络（用户看到旧数据，网络回来再刷新）</span>
+<span class="comment">// 这就是"stale-while-revalidate"模式：先展示旧的，后台拉取新的</span>
+Observable&lt;Data&gt; dataStream = Observable.concat(
+    cached.onErrorResumeNext(Observable.empty()),   <span class="comment">// 缓存失败就跳过（不阻塞）</span>
+    remote
+).firstElement().toObservable();                   <span class="comment">// 取第一个发射的数据作为最终结果</span>
+
+dataStream.subscribe(data -> showData(data));
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 模式2：自动重试 + 指数退避（网络请求失败时自动重试，且等待时间递增）</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+api.fetch()
+    .retryWhen(errors ->                          <span class="comment">// errors 是一个 Observable&lt;Throwable&gt;</span>
+        errors.zipWith(                            <span class="comment">// 把错误和序号配对 (error, attempt#1)</span>
+            Observable.range(1, 3),                <span class="comment">// 最多重试3次（range 发射 1, 2, 3）</span>
+            (error, attempt) -> attempt            <span class="comment">// 我们只需要 attempt 计数，不要 error</span>
+        ).flatMap(attempt -> {
+            <span class="keyword">long</span> delay = (<span class="keyword">long</span>) Math.pow(2, attempt);  <span class="comment">// 第1次等2s, 第2次等4s, 第3次等8s</span>
+            Log.d(<span class="string">"retry #"</span> + attempt + <span class="string">" after "</span> + delay + <span class="string">"s"</span>);
+            <span class="keyword">return</span> Observable.timer(delay, TimeUnit.SECONDS);  <span class="comment">// 延迟 delay 秒后发射</span>
+        })
+    )
+    .subscribe(result -> handleSuccess(result),
+               error -> handleFinalError(error)); <span class="comment">// 3次都失败，最终仍走 onError</span>
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 模式3：轮询 + 自动停止（每5秒请求一次，直到任务完成）</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+Observable
+    .interval(0, 5, TimeUnit.SECONDS)              <span class="comment">// 立即发第1次，之后每5秒发射递增数字</span>
+    .flatMapSingle(tick -> api.checkStatus())      <span class="comment">// 每次 tick 发起一次状态检查请求</span>
+    .takeUntil(response -> response.isCompleted()) <span class="comment">// 当 isCompleted() == true 时，自动取消订阅</span>
+    .retry(2)                                       <span class="comment">// 网络异常时最多重试2次</span>
+    .subscribe(...);</pre>
+</div>
+</div>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 11. 实战：搜索防抖 + 并发控制（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 搜索联想 — 防抖 + 取最新查询结果</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="comment">// 第1行：textChanges() — 假设是一个监听 EditText 文字变化的 Observable</span>
+<span class="comment">// 第2行：.map(CharSequence::toString) — 将 Editable/CharSequence 转成 String</span>
+<span class="comment">// 第3行：.debounce(300ms) — <strong>防抖</strong>：用户连续输入时，只在停止输入 300ms 后才发射</span>
+<span class="comment">//        如果用户打字速度很快，中间的临时值都被过滤掉，避免频繁发请求</span>
+<span class="comment">// 第4行：.filter(text.length &gt;= 2) — 输入少于2个字符就不搜索（减少无意义请求）</span>
+Observable&lt;String&gt; textChanges = editText.textChanges()
+    .map(CharSequence::toString)
+    .debounce(300, TimeUnit.MILLISECONDS)
+    .filter(text -> text.length() >= 2);
+
+<span class="comment">// 第5行：.switchMap() — 核心！每次用户输入新的查询词：</span>
+<span class="comment">//        → 取消上一次还在进行中的网络请求（如果有）</span>
+<span class="comment">//        → 发起新的查询请求</span>
+<span class="comment">//        这完美解决了"先发的请求后到"的问题（比如搜"a"的结果在搜"ab"之后才回来）</span>
+<span class="comment">// 第6行：.subscribeOn(Schedulers.io()) — 网络请求在 IO 线程</span>
+<span class="comment">// 第7-9行：.onErrorReturn() — 如果查询出错，不崩溃，返回空结果列表</span>
+textChanges
+    .switchMap(query ->
+        api.search(query)
+            .subscribeOn(Schedulers.io())
+            .onErrorReturn(throwable -> {
+                Log.e(<span class="string">"search error"</span>, throwable);
+                <span class="keyword">return</span> <span class="keyword">new</span> SearchResult(Collections.emptyList());
+            })
+    )
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(result -> showSuggestions(result.getItems()));
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 并发控制：限制同时下载的任务数量</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="keyword">int</span> MAX_CONCURRENT = 3;                              <span class="comment">// 最大并发数</span>
+Observable.just(urlList)                              <span class="comment">// 假设 urlList 是一个 List&lt;String&gt;</span>
+    .flatMap(urls -> Observable.fromIterable(urls)    <span class="comment">// 把 List 逐个发射</span>
+        .flatMap(url -> api.download(url)              <span class="comment">// 对每个 url 发起下载请求</span>
+                .subscribeOn(Schedulers.io()),         <span class="comment">// 下载在 IO 线程</span>
+                MAX_CONCURRENT)                        <span class="comment">// ⚠ flatMap 第二个参数：最大并发数！</span>
+    )                                                 <span class="comment">// 同时最多3个下载任务，多余排队</span>
+    .subscribe(...);</pre>
+</div>
+
+<div class="explain">
+<strong>▸ switchMap 为何优于 flatMap 做搜索？</strong><br>
+假设用户输入 "a" → "ab" → "abc"：<br>
+- 用 flatMap：3 次请求都发送，结果可能以 "ab" → "abc" → "a" 的顺序回来 → UI 闪跳 → 用户体验差<br>
+- 用 switchMap：只保留最后一次 "abc" 的请求，"a" 和 "ab" 的请求被自动取消 → 始终显示最新的正确结果<br>
+<strong>▸ flatMap 的第二个参数：</strong><br>
+默认 flatMap 并发数是无限制的（所有内部 Observable 同时订阅）。传入 <code>MAX_CONCURRENT</code> 可以限制并发数，避免同时过多网络请求导致带宽挤占或后端压力。
+</div>
+</div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 12. 实战：多接口合并（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// zip — 3个接口并行请求，全部成功后才合并结果</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="comment">// 第1-3行：分别创建3个网络请求的 Observable，并指定在 IO 线程执行</span>
+<span class="comment">//         注意：这里只是"定义"了 Observable，还没真正发起请求</span>
+<span class="comment">//         subscribeOn 只是标记了"当订阅时在哪个线程执行"</span>
+Observable&lt;User&gt; userObs = api.getUser().subscribeOn(Schedulers.io());
+Observable&lt;List&lt;Order&gt;&gt; orderObs = api.getOrders().subscribeOn(Schedulers.io());
+Observable&lt;List&lt;Coupon&gt;&gt; couponObs = api.getCoupons().subscribeOn(Schedulers.io());
+
+<span class="comment">// 第4行：Observable.zip() — 同时订阅3个 Observable，每个都发射了数据后</span>
+<span class="comment">//        才调用合并函数 (user, orders, coupons) -> FullData</span>
+<span class="comment">//        类似于"多线程 await"—— 等全部完成才往下走</span>
+<span class="comment">// 第5行：合并函数可以把三个数据组装成一个 FullData 对象</span>
+<span class="comment">//        如果任一个 Observable 出错（onError），整个 zip 立即走 onError</span>
+Disposable d = Observable.zip(
+    userObs, orderObs, couponObs,
+    (user, orders, coupons) -> <span class="keyword">new</span> FullData(user, orders, coupons)
+)
+.observeOn(AndroidSchedulers.mainThread())
+.subscribe(
+    fullData -> showFullPage(fullData),     <span class="comment">// 3个接口全部成功 → 展示完整页面</span>
+    error -> showError(error)                <span class="comment">// 任意一个失败 → 展示错误页面</span>
+);
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// combineLatest — 联动省/市选择器</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="comment">// 第1-2行：假设有两个下拉选择器，每次选择变化时会发射选中的值</span>
+Observable&lt;String&gt; province = provinceSelector.getSelected();
+Observable&lt;String&gt; city = citySelector.getSelected();
+
+<span class="comment">// 第3行：combineLatest() — 当省或市<strong>任何一个</strong>变化时，取两个选择器<strong>最新</strong>的值组合</span>
+<span class="comment">//        比如：省从"广东"变成"北京" → 自动触发 api.query("北京", "海淀区")</span>
+<span class="comment">//        市从"海淀区"变成"朝阳区" → 自动触发 api.query("北京", "朝阳区")</span>
+Observable.combineLatest(province, city,
+    (p, c) -> api.query(p, c)
+)
+.flatMapSingle(query -> query)
+.observeOn(AndroidSchedulers.mainThread())
+.subscribe(result -> showResult(result));</pre>
+</div>
+
+<div class="explain">
+<strong>▸ zip 与 combineLatest 的区别：</strong><br>
+- <code>zip</code> — 一一配对。A 发射第1个、B 发射第1个 → 组合。场景：3个独立接口并行的加载完成页。<br>
+- <code>combineLatest</code> — 任一变化时取各流最新值组合。场景：依赖多个输入条件的联动查询。<br>
+<strong>▸ 举个直观例子：</strong><br>
+假设 A 流发射 [A1, A2, A3]，B 流发射 [B1, B2, B3]：<br>
+zip: (A1,B1) → (A2,B2) → (A3,B3)<br>
+combineLatest: (A1,B1) → (A2,B1) → (A2,B2) → (A3,B2) → (A3,B3)
+</div>
+</div>
+</div>
+
+<!-- ============ 13 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 13. 实战：错误处理策略（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 策略1：onErrorReturn — 错误发生时"截住"它，返回一个默认值</span>
+<span class="comment">// 第2行：.onErrorReturn() — 一旦发生异常，不会走 subscribe 的 onError</span>
+<span class="comment">//        而是返回一个空列表的 Data 对象，并触发 onComplete</span>
+<span class="comment">// 场景：非关键数据（比如推荐列表）加载失败时，展示空列表而非崩溃</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+api.fetch()
+    .onErrorReturn(error -> <span class="keyword">new</span> Data(Collections.emptyList()))
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 策略2：onErrorResumeNext — 错误时切换到一个备用的 Observable</span>
+<span class="comment">// 第1行：先尝试从网络获取（可能失败）</span>
+<span class="comment">// 第2行：网络失败后尝试从缓存获取</span>
+<span class="comment">// 第3行：缓存也失败了，返回一个默认的空数据（兜底）</span>
+<span class="comment">// 串联效果：网络→缓存→默认值，层层降级，始终不崩溃</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+api.fetchFromServer()
+    .onErrorResumeNext(throwable -> api.fetchFromCache())
+    .onErrorResumeNext(throwable -> Observable.just(getDefaultData()))
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 策略3：timeout + retryWhen — 超时后自动重试</span>
+<span class="comment">// 第1行：timeout(10s) — 如果请求10秒内没返回结果，抛 TimeoutException</span>
+<span class="comment">// 第2行：retryWhen — 自定义重试逻辑，和"指数退避"一样：每次重试等 2 秒 × 重试次数</span>
+<span class="comment">// 第3行：subscribe 的 error 回调 — 所有重试都失败了，最终仍走这里</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+api.fetch()
+    .timeout(10, TimeUnit.SECONDS)
+    .retryWhen(errors -> errors
+        .zipWith(Observable.range(1, 3), (e, i) -> i)
+        .flatMap(i -> Observable.timer(i * 2, TimeUnit.SECONDS))
+    )
+    .subscribe(result -> ..., error -> showRetryDialog(error));
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 策略4：retry + doOnError — 重试 + 给用户提示</span>
+<span class="comment">// 第1行：.retry(3) — 简单重试3次，不区分错误类型</span>
+<span class="comment">// 第2行：.doOnError() — 副作用，不改变流，只记录错误</span>
+<span class="comment">//        如果是 NetworkError（无网络），Toast 提示用户</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+api.fetch()
+    .retry(3)
+    .doOnError(error -> {
+        <span class="keyword">if</span> (error <span class="keyword">instanceof</span> NetworkError) {
+            showToast(<span class="string">"网络不稳定，请稍后重试"</span>);
+        }
+    })
+    .subscribe(...);</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 错误处理选择指南：</strong><br>
+| 场景 | 操作符 |
+|------|--------|
+| 错误时返回一个默认值 | <code>onErrorReturn</code> |
+| 错误时尝试备选方案（缓存） | <code>onErrorResumeNext</code> |
+| 请求超时 | <code>timeout</code> |
+| 自动重试几次 | <code>retry(n)</code> |
+| 自定义重试延迟策略 | <code>retryWhen</code> |
+| 只对特定错误做处理 | <code>doOnError</code> + <code>instanceof</code> |
+</div>
+</div>
+</div>
+
+<!-- ============ 14 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 14. 实战：Retrofit + Room 整合（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Retrofit 接口直接返回 Observable</span>
+<span class="comment">// 第1行：Retrofit 的 @GET 注解表示 GET 请求</span>
+<span class="comment">// 第2行：方法返回类型是 Observable&lt;User&gt;，Retrofit 内部将 HTTP 响应自动转为 User 对象</span>
+<span class="comment">// 第3行：@Path("id") 表示把方法参数 id 填入 URL 中的 {id}</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="keyword">public interface</span> ApiService {
+    @GET(<span class="string">"user/{id}"</span>)
+    Observable&lt;User&gt; getUser(@Path(<span class="string">"id"</span>) <span class="type">String</span> id);
+}
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Room 返回 Flowable（响应式查询——数据变化自动通知）</span>
+<span class="comment">// 第1行：@Dao — Room 的数据访问对象</span>
+<span class="comment">// 第2行：@Query — SQL 查询语句</span>
+<span class="comment">// 第3行：返回值类型 Flowable&lt;List&lt;User&gt;&gt; — Room 会监控 users 表的变化</span>
+<span class="comment">//        一旦表中有数据变化（增/删/改），自动重新发射最新数据</span>
+<span class="comment">//        所以 UI 层只需要订阅一次，后续数据变化自动刷新</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+@Dao
+<span class="keyword">public interface</span> UserDao {
+    @Query(<span class="string">"SELECT * FROM users"</span>)
+    Flowable&lt;List&lt;User&gt;&gt; getAllUsers();  <span class="comment">// Room 自动监听表变化</span>
+}
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// 整合：网络 → 存 DB → UI 自动刷新</span>
+<span class="comment">// 第1行：api.getUsers() — 发起网络请求获取用户列表</span>
+<span class="comment">// 第2行：.flatMapCompletable() — 把网络回来的数据写入数据库</span>
+<span class="comment">//         Completable 代表"完成"信号，没有数据</span>
+<span class="comment">// 第3行：.andThen() — 等上面写入完成后，再去查询数据库</span>
+<span class="comment">//        注意这里 db.userDao().getAllUsers() 返回的是 Flowable</span>
+<span class="comment">// 第4行：.subscribeOn(io) — 网络请求和数据库写操作都在 IO 线程</span>
+<span class="comment">// 第5行：.observeOn(main) — 回到主线程更新 UI</span>
+<span class="comment">// 第6行：.subscribe() — adapter.submitList() 触发 RecyclerView 刷新</span>
+<span class="comment">//        当数据库数据发生变化时，Flowable 会自动再发射 → UI 再次刷新</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+api.getUsers()                                    <span class="comment">// 网络请求</span>
+    .flatMapCompletable(users -> db.userDao().insertAll(users))  <span class="comment">// 写入DB</span>
+    .andThen(db.userDao().getAllUsers())          <span class="comment">// 从 DB 读取（自动监听变化）</span>
+    .subscribeOn(Schedulers.io())
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(users -> adapter.submitList(users));</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 为什么先存 DB 再读 DB，而不是直接用网络数据？</strong><br>
+因为 Room 的 Flowable 会对表做"观测"，只有数据<strong>经过 DB</strong> 后 UI 才会响应变化。这样：<br>
+① 网络请求 → 写入 DB → Flowable 感知变化 → UI 刷新<br>
+② 用户手动修改本地数据（比如收藏）→ DB 变化 → Flowable 自动发射 → UI 刷新<br>
+③ 统一了数据源，所有修改都经过 DB，UI 只从 DB 读取。
+</div>
+</div>
+</div>
+
+<!-- ============ 15 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 15. 自定义操作符 &amp; 单元测试（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 自定义 Transformer：把 subscribeOn(io) + observeOn(main) 封装成可复用的操作符</span>
+<span class="comment">// 使用场景：每个网络请求都要写 .subscribeOn(io).observeOn(main)，太啰嗦</span>
+<span class="comment">// 封装后：api.fetch().compose(new IoToMain&lt;&gt;()).subscribe(...)</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+<span class="comment">// 第1行：实现 ObservableTransformer&lt;T, T&gt; 接口（输入T，输出T）</span>
+<span class="comment">// 第2行：apply() 方法接收上游的 Observable，返回变换后的 Observable</span>
+<span class="comment">// 第3-5行：就是调 subscribeOn(io) + observeOn(main)，最简单也是最实用的组合</span>
+<span class="type">class</span> <span class="type">IoToMainTransformer</span>&lt;T&gt; <span class="keyword">implements</span> ObservableTransformer&lt;T, T&gt; {
+    <span class="keyword">public</span> ObservableSource&lt;T&gt; apply(Observable&lt;T&gt; upstream) {
+        <span class="keyword">return</span> upstream
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread());
+    }
+}
+
+<span class="comment">// 第6行：.compose() — 把 Transformer 插入到链中</span>
+<span class="comment">//        等效于手动写 .subscribeOn(io).observeOn(main)</span>
+api.fetch().compose(<span class="keyword">new</span> IoToMainTransformer&lt;&gt;()).subscribe(...);
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 单元测试：TestObserver — 验证 map 操作符是否正确</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+@Test
+<span class="keyword">public void</span> testMapOperator() {
+    <span class="comment">// 第1行：TestObserver — 一个专门用于测试的 Observer</span>
+    <span class="comment">//        它可以记录所有收到的 onNext/onError/onComplete，供后续断言</span>
+    TestObserver&lt;String&gt; observer = new TestObserver&lt;&gt;();
+
+    <span class="comment">// 第2行：just("hello") — 发射 "hello"</span>
+    <span class="comment">// 第3行：.map(s -> s.toUpperCase()) — 转成大写</span>
+    <span class="comment">// 第4行：订阅 TestObserver — 测试开始</span>
+    Observable.just(<span class="string">"hello"</span>)
+        .map(s -> s.toUpperCase())
+        .subscribe(observer);
+
+    <span class="comment">// 第5行：断言收到的值是 "HELLO"</span>
+    observer.assertValue(<span class="string">"HELLO"</span>);
+    <span class="comment">// 第6行：断言收到了 onComplete（说明流正常结束）</span>
+    observer.assertComplete();
+    <span class="comment">// 第7行：断言没有 onError（没有抛异常）</span>
+    observer.assertNoErrors();
+}
+
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+<span class="comment">// 单元测试：TestScheduler — 模拟时间，不用真的等</span>
+<span class="comment">// ══════════════════════════════════════════════════════════════</span>
+
+@Test
+<span class="keyword">public void</span> testInterval() {
+    <span class="comment">// 第1行：TestScheduler — 虚拟时间调度器，可以手动"快进"时间</span>
+    TestScheduler scheduler = <span class="keyword">new</span> TestScheduler();
+    <span class="comment">// 第2行：TestObserver 用于收集发射的值</span>
+    TestObserver&lt;Long&gt; observer = TestObserver.create();
+
+    <span class="comment">// 第3行：interval(1s) — 每隔1秒发射一个递增数字（使用 TestScheduler）</span>
+    <span class="comment">// 第4行：.take(3) — 只取前3个</span>
+    Observable.interval(1, TimeUnit.SECONDS, scheduler)
+        .take(3)
+        .subscribe(observer);
+
+    <span class="comment">// 第5行：手动快进 3 秒 — 不用真的等3秒，TestScheduler 虚拟跳过了等待</span>
+    scheduler.advanceTimeBy(3, TimeUnit.SECONDS);
+
+    <span class="comment">// 第6行：断言收到 [0, 1, 2] — 验证 interval 每1秒发射一次</span>
+    observer.assertValues(0L, 1L, 2L);  <span class="comment">// 不用等真实时间，测试毫秒级完成</span>
+}</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 为什么用 TestScheduler？</strong><br>
+如果用真实时间：<code>interval(1s).take(3)</code> 需要等 3 秒才完成测试。如果测试中还有 <code>delay(30s)</code>，整个测试要等 30 秒。<br>
+用 TestScheduler：<code>advanceTimeBy(30, SECONDS)</code> 几乎瞬间完成。<br>
+<strong>▸ 单元测试要点：</strong><br>
+① 永远用 <code>TestObserver</code> 或 <code>TestSubscriber</code> 来订阅<br>
+② 永远用 <code>TestScheduler</code> 替代时间依赖的操作符<br>
+③ 断言用 <code>assertValue</code> / <code>assertValues</code> / <code>assertComplete</code> / <code>assertNoErrors</code>
+</div>
+</div>
+</div>
+
+<!-- ============ 16 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 16. 各种 Observable 变体对照（逐行解释）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>类型</th><th>发射数量</th><th>背压</th><th>何时用</th></tr>
+<tr><td><code>Observable&lt;T&gt;</code></td><td>0..N</td><td>✗</td><td>一般数据流、UI事件</td></tr>
+<tr><td><code>Flowable&lt;T&gt;</code></td><td>0..N</td><td>✓</td><td>大量数据、生产者 &gt; 消费者</td></tr>
+<tr><td><code>Single&lt;T&gt;</code></td><td>1 (onSuccess / onError)</td><td>—</td><td>网络请求、单值结果</td></tr>
+<tr><td><code>Maybe&lt;T&gt;</code></td><td>0 或 1</td><td>—</td><td>可能没有结果的查询</td></tr>
+<tr><td><code>Completable</code></td><td>0 (onComplete / onError)</td><td>—</td><td>只关心成功/失败（更新操作）</td></tr>
+</table>
+
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Single：只发射一次数据（或一次错误）</span>
+<span class="comment">// 第1行：api.fetchUser(id) 返回 Single&lt;User&gt;，表示只会有一个 User</span>
+<span class="comment">//        或者一个网络错误</span>
+<span class="comment">// 第2-5行：subscribe 只有两个回调：</span>
+<span class="comment">//          onSuccess(user) — 请求成功，拿到数据（类似于 onNext + onComplete）</span>
+<span class="comment">//          onError(error)  — 请求失败</span>
+<span class="comment">// 为什么网络请求用 Single 比 Observable 好？因为网络请求天然就是"一次请求一次响应"</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+api.fetchUser(id)                         <span class="comment">// 返回 Single&lt;User&gt;</span>
+    .subscribeOn(Schedulers.io())
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(user -> show(user), error -> handle(error));
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Completable：不关心数据内容，只关心操作是成功还是失败</span>
+<span class="comment">// 第1行：api.updateProfile() 返回 Completable</span>
+<span class="comment">//        适合 "保存/更新/删除" 等只关心结果的操作</span>
+<span class="comment">// 第4行：subscribe 只有两个回调：</span>
+<span class="comment">//          () -> showSuccess() — 成功（没有 onNext，因为没数据）</span>
+<span class="comment">//          error -> showError(error) — 失败</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+api.updateProfile(name, avatar)           <span class="comment">// 返回 Completable</span>
+    .subscribeOn(Schedulers.io())
+    .observeOn(AndroidSchedulers.mainThread())
+    .subscribe(() -> showSuccess(), error -> showError(error));
+
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Maybe：可能有一个、也可能没有值</span>
+<span class="comment">// 第1行：db.userDao().findById(id) 返回 Maybe&lt;User&gt;</span>
+<span class="comment">//        数据库中可能找到这个用户（onSuccess）、也可能没有（onComplete）</span>
+<span class="comment">// 第2-4行：subscribe 有三个回调：</span>
+<span class="comment">//          user -> Log.d — 找到了用户（onSuccess → 类似 onNext）</span>
+<span class="comment">//          error -> {} — 查询出错</span>
+<span class="comment">//          () -> Log.d("not found") — 没找到用户（onComplete，不带数据）</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+db.userDao().findById(id)                 <span class="comment">// 返回 Maybe&lt;User&gt;</span>
+    .subscribe(user -> Log.d(<span class="string">"found"</span> + user),
+               error -> {},
+               () -> Log.d(<span class="string">"not found"</span>));</pre>
+</div>
+
+<div class="explain">
+<strong>▸ 选型总结（一句话）：</strong><br>
+- <strong>Single</strong> — 一定会返回一个值（网络请求 99% 用这个）<br>
+- <strong>Maybe</strong> — 可能返回0或1个值（数据库按 ID 查询）<br>
+- <strong>Completable</strong> — 不关心返回值（更新数据、上传日志）<br>
+- <strong>Observable</strong> — 多个值（列表、事件流）<br>
+- <strong>Flowable</strong> — 多个值 + 数据量大（需要背压）
+</div>
+</div>
+</div>
+
+<!-- ============ 17 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 17. 常见坑 &amp; 最佳实践
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>⚠️ 坑</th><th>✅ 最佳实践</th></tr>
+<tr><td>忘了 dispose() 导致内存泄漏</td><td>用 CompositeDisposable，在 onDestroy 时 clear()</td></tr>
+<tr><td>在 onNext 里做了耗时操作</td><td>耗时操作用 <code>.observeOn(Schedulers.io())</code> 切线程</td></tr>
+<tr><td>多个 subscribeOn 以为都能生效</td><td><code>subscribeOn</code> 只对第一个有效，用 <code>observeOn</code> 切换后续线程</td></tr>
+<tr><td>flatMap 内部忘了 subscribeOn</td><td>flatMap 内部的 Observable 记得加 subscribeOn，否则默认在主线程</td></tr>
+<tr><td>onError 后链断了</td><td>用 <code>onErrorReturn</code> / <code>onErrorResumeNext</code> 保持流存活</td></tr>
+<tr><td>链路过长难以调试</td><td>用 <code>doOnNext</code>、<code>doOnSubscribe</code> 打日志；用 <code>RxJavaPlugins</code> 全局 hook</td></tr>
+<tr><td>背压 MissingBackpressureException</td><td>用 Flowable 或加 backpressure 策略</td></tr>
+<tr><td>单元测试依赖时间</td><td>用 <code>TestScheduler</code> 代替真实时间</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔥 最佳实践总结：</strong><br>
+① <code>.subscribeOn(io) + .observeOn(main)</code> — 标准网络请求模式<br>
+② <code>CompositeDisposable</code> — 管理所有订阅<br>
+③ <code>.compose()</code> — 封装可复用的配置（线程、日志、重试）<br>
+④ 优先用 <code>Single</code> 表示单次请求，用 <code>Completable</code> 表示写操作<br>
+⑤ 能用 <code>concatMap</code> 就别用 <code>flatMap</code> 除非你真需要并发不关心顺序<br>
+⑥ 搜索用 <code>switchMap</code> + <code>debounce</code> + <code>distinctUntilChanged</code>
+</div>
+</div>
+</div>
+
+<!-- ============ 18 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 18. RxJava vs Kotlin Flow / Coroutines
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>维度</th><th>RxJava</th><th>Kotlin Flow / Coroutines</th></tr>
+<tr><td>语法</td><td>链式调用、回调式</td><td>挂起函数、结构化并发</td></tr>
+<tr><td>背压</td><td>Flowable / 内置策略</td><td>Flow 内置（buffer、conflate、collect）</td></tr>
+<tr><td>操作符</td><td>极其丰富（500+）</td><td>较少但够用</td></tr>
+<tr><td>取消</td><td>Disposable.dispose()</td><td>CoroutineScope.cancel() / Job.cancel()</td></tr>
+<tr><td>学习曲线</td><td>陡</td><td>平缓</td></tr>
+<tr><td>与 Android 集成</td><td>RxAndroid</td><td>lifecycleScope、viewModelScope</td></tr>
+<tr><td>泛型支持</td><td>Java 泛型</td><td>Kotlin 协变/逆变更友好</td></tr>
+</table>
+
+<div class="highlight">
+<strong>选型建议：</strong><br>
+- 现有项目已用 RxJava → 继续用，没必要大改<br>
+- 新 Kotlin 项目 → 优先选 <strong>Flow + Coroutines</strong>，更轻量、更安全<br>
+- 两者也可以混用：<code>Flow.flatMapLatest</code> ≈ <code>switchMap</code>，<code>Flow.zip</code> ≈ <code>Observable.zip</code>
+</div>
+
+<div class="code-block">
+<pre><span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+<span class="comment">// Kotlin Flow 等价写法（与上面 RxJava 的搜索防抖对比）</span>
+<span class="comment">// ─────────────────────────────────────────────────────────────────</span>
+
+<span class="comment">// 第1行：viewModelScope.launch — 在 ViewModel 中启动协程</span>
+<span class="comment">//        协程被 launch 后，如果 ViewModel 被 clear，自动取消</span>
+<span class="comment">//        不需要像 RxJava 那样手动 dispose()</span>
+<span class="comment">// 第2行：textChanges() — 类似 RxJava 的 textChanges</span>
+<span class="comment">// 第3行：debounce(300) — Flow 也有 debounce 操作符，用法一致</span>
+<span class="comment">// 第4行：filter { it.length >= 2 } — 和 RxJava .filter() 完全一样</span>
+<span class="comment">// 第5行：mapLatest — 这是 Flow 的"switchMap"，等价于 RxJava 的 switchMap</span>
+<span class="comment">//        每次新值到来会取消上一次的 api.search 协程</span>
+<span class="comment">// 第6行：flowOn(Dispatchers.IO) — 等价于 .subscribeOn(Schedulers.io())</span>
+<span class="comment">// 第7行：collect — 收集最终的 Flow 数据，每次收集会暂停协程直到下一个值传来</span>
+<span class="comment">//        等价于 RxJava 的 .subscribe()</span>
+viewModelScope.launch {
+    editText.textChanges()
+        .debounce(300)
+        .filter { it.length >= 2 }
+        .mapLatest { query -> api.search(query) }  <span class="comment">// ≈ switchMap</span>
+        .flowOn(Dispatchers.IO)
+        .collect { result -> showSuggestions(result.items) }
+}</pre>
+</div>
+
+<div class="explain">
+<strong>▸ Flow 相比 RxJava 的核心优势：</strong><br>
+① <strong>结构化并发</strong> — 协程的生命周期自动跟随 ViewModelScope/lifecycleScope，不需要手动 dispose<br>
+② <strong>轻量</strong> — coroutines 是 Kotlin 语言特性，不需要额外库<br>
+③ <strong>异常处理</strong> — 用 try/catch 而不是 onError，更符合直觉<br>
+④ <strong>冷流设计</strong> — Flow 默认是冷的，类似 RxJava 的冷 Observable<br>
+⑤ <strong>背压天然支持</strong> — Flow 的 collect 是挂起的，天然具有背压能力
+</div>
+</div>
+</div>
+
+<br>
+<p style="text-align:center; color:#999; font-size:13px;">RxJava — 流式编程思维，一通百通</p>
+
+</div><!-- /.container -->
+
+<script>
+function toggle(header) {
+  header.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>

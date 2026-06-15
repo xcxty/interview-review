@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Glide + ViewPager 图片加载总结</title>
+    <style>
+        body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f7f8fa; color: #333; line-height: 1.8; }
+        h1 { color: #1a73e8; border-bottom: 3px solid #1a73e8; padding-bottom: 10px; }
+        h2 { color: #333; margin-top: 40px; border-left: 4px solid #1a73e8; padding-left: 12px; }
+        h3 { color: #555; margin-top: 28px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        pre { background: #1e1e2e; color: #cdd6f4; padding: 18px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+        code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+        .comment { color: #6c7086; font-style: italic; }
+        .keyword { color: #cba6f7; }
+        .string { color: #a6e3a1; }
+        .type { color: #89b4fa; }
+        .tag { color: #f38ba8; }
+        .bullet { color: #f9e2af; }
+        ul { padding-left: 20px; }
+        li { margin: 6px 0; }
+        .note { background: #e8f0fe; border-left: 4px solid #1a73e8; padding: 12px 16px; border-radius: 4px; margin: 12px 0; }
+    </style>
+</head>
+<body>
+
+<h1>Glide + ViewPager 大图加载方案</h1>
+<p>解决 ViewPager 加载多张大图时 Bitmap 未释放导致的 OOM 问题。</p>
+
+<!-- 为什么 Glide 能解决 OOM -->
+<div class="card">
+    <h2>1. 为什么 Glide 能解决 OOM</h2>
+
+    <h3>1.1 自动生命周期绑定</h3>
+    <p>Glide 通过 <code>RequestManager</code> 监听 Activity/Fragment 生命周期：</p>
+    <ul>
+        <li><code>onStop</code> → 自动暂停进行中的加载请求</li>
+        <li><code>onDestroy</code> → 自动释放所有关联的 Bitmap 资源</li>
+        <li><strong>结果：</strong>页面不可见时不再持有大 Bitmap，无需手动 recycle</li>
+    </ul>
+
+    <h3>1.2 LRU 缓存 + Bitmap 复用池</h3>
+    <ul>
+        <li><strong>LruResourceCache：</strong>最近最少使用策略，达到上限时主动淘汰最久未用的 Bitmap</li>
+        <li><strong>BitmapPool：</strong>已释放的 Bitmap 内存不会立刻还给系统，而是放入池中复用，避免反复 GC 导致卡顿</li>
+        <li><strong>淘汰后重新加载：</strong>滑回被淘汰的页面时，Glide 自动从<strong>磁盘缓存</strong>解码并放回内存缓存，全程透明</li>
+    </ul>
+
+    <h3>1.3 采样加载（Downsampling）</h3>
+    <p>手动调用 <code>BitmapFactory.decodeFile()</code> 默认加载原图宽高（如 4000×3000），一张图可能占 45MB+。</p>
+    <p>Glide 根据 <code>ImageView</code> 尺寸自动计算 <code>inSampleSize</code>，仅解码目标尺寸需要的像素量，内存可降低 90% 以上。</p>
+
+    <h3>1.4 三级缓存机制</h3>
+    <p>内存缓存 → 磁盘缓存 → 原始来源（网络/文件），命中缓存时不重复解码。</p>
+</div>
+
+<!-- 代码实例 -->
+<div class="card">
+    <h2>2. 代码实例</h2>
+
+    <h3>2.1 基本用法：加载到 ImageView</h3>
+    <p>适用于直接展示到 ImageView 的场景，Glide 自动处理缩放和缓存。</p>
+    <pre>
+<span class="comment">/**
+ * 加载本地图片到 ImageView
+ * .load() 支持多种来源：
+ *   文件：new File("/sdcard/photo.jpg")
+ *   Resource ID：R.drawable.my_image
+ *   Uri：content://media/...
+ *   绝对路径字符串："/sdcard/photo.jpg"
+ *   网络 URL："https://example.com/photo.jpg"
+ */</span>
+<span class="type">Glide</span>.with(fragment)                  <span class="comment">// 绑定生命周期</span>
+    .<span class="keyword">load</span>(file)                           <span class="comment">// 加载本地 File 对象</span>
+    .placeholder(R.drawable.loading)       <span class="comment">// 加载完成前显示的占位图</span>
+    .error(R.drawable.error)               <span class="comment">// 加载失败时显示的图片</span>
+    .into(imageView);                      <span class="comment">// 自动处理缩放和缓存</span></pre>
+
+    <h3>2.2 获取 Bitmap 回调（CustomTarget）</h3>
+    <p>当需要获取 Bitmap 对象自行处理（如保存到文件、进行二次加工）时使用。</p>
+    <pre>
+<span class="comment">/**
+ * 通过 CustomTarget 获取 Bitmap 回调
+ * 注意：必须在 onLoadCleared 中清理引用，否则 Fragment 销毁后 Bitmap 仍被持有
+ */</span>
+<span class="type">Glide</span>.with(context)
+    .<span class="keyword">asBitmap</span>()                             <span class="comment">// 指定加载为 Bitmap 而非 Drawable</span>
+    .<span class="keyword">load</span>(file)
+    .<span class="keyword">into</span>(<span class="keyword">new</span> <span class="type">CustomTarget</span>&lt;<span class="type">Bitmap</span>&gt;() {
+        <span class="comment">// 图片加载成功回调</span>
+        <span class="annotation">@Override</span>
+        <span class="keyword">public void</span> onResourceReady(
+                <span class="annotation">@NonNull</span> <span class="type">Bitmap</span> resource,
+                <span class="annotation">@Nullable</span> <span class="type">Transition</span>&lt;? <span class="keyword">super</span> <span class="type">Drawable</span>&gt; transition) {
+            imageView.setImageBitmap(resource);  <span class="comment">// 设置到 ImageView</span>
+        }
+
+        <span class="comment">// Glide 释放资源时回调（Fragment销毁/缓存淘汰）</span>
+        <span class="annotation">@Override</span>
+        <span class="keyword">public void</span> onLoadCleared(<span class="annotation">@Nullable</span> <span class="type">Drawable</span> placeholder) {
+            <span class="comment">// 关键：必须在此处清除 ImageView 对 Bitmap 的引用</span>
+            <span class="comment">// 否则 Fragment 已销毁但 Bitmap 仍被 ImageView 持有，导致内存泄漏</span>
+            imageView.setImageDrawable(placeholder);
+        }
+    });</pre>
+
+    <h3>2.3 ViewPager 适配器完整实现</h3>
+    <p>核心要点：<code>instantiateItem</code> 中用 Glide 加载，<code>destroyItem</code> 中用 <code>Glide.clear()</code> 清理。</p>
+    <pre>
+<span class="comment">/**
+ * ViewPager 图片翻页适配器
+ * 每页展示一张本地图片，Glide 自动管理加载和释放
+ */</span>
+<span class="keyword">public class</span> <span class="type">ImagePagerAdapter</span> <span class="keyword">extends</span> <span class="type">PagerAdapter</span> {
+
+    <span class="keyword">private</span> <span class="type">List</span>&lt;<span class="type">File</span>&gt; imageFiles;  <span class="comment">// 本地图片文件列表</span>
+    <span class="keyword">private</span> <span class="type">Context</span> context;          <span class="comment">// 上下文，用于 Glide.with()</span>
+
+    <span class="comment">// 构造方法，传入上下文和图片文件列表</span>
+    <span class="keyword">public</span> <span class="type">ImagePagerAdapter</span>(<span class="type">Context</span> context, <span class="type">List</span>&lt;<span class="type">File</span>&gt; imageFiles) {
+        <span class="keyword">this</span>.context = context;
+        <span class="keyword">this</span>.imageFiles = imageFiles;
+    }
+
+    <span class="comment">// 返回页面总数</span>
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> getCount() {
+        <span class="keyword">return</span> imageFiles.size();
+    }
+
+    <span class="comment">// 判断当前 View 是否与返回的 Object 是同一个对象</span>
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> isViewFromObject(<span class="annotation">@NonNull</span> <span class="type">View</span> view,
+                                     <span class="annotation">@NonNull</span> <span class="type">Object</span> object) {
+        <span class="keyword">return</span> view == object;
+    }
+
+    <span class="comment">/**
+     * 实例化指定位置的页面
+     * Glide 在此处加载图片，生命周期绑定 context
+     */</span>
+    <span class="annotation">@NonNull</span>
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> <span class="type">Object</span> instantiateItem(<span class="annotation">@NonNull</span> <span class="type">ViewGroup</span> container, <span class="keyword">int</span> position) {
+        <span class="comment">// 创建 ImageView，设置填充父布局和缩放模式</span>
+        <span class="type">ImageView</span> imageView = <span class="keyword">new</span> <span class="type">ImageView</span>(context);
+        imageView.setScaleType(<span class="type">ImageView</span>.ScaleType.CENTER_CROP);
+
+        <span class="comment">// 用 Glide 加载本地图片文件</span>
+        <span class="comment">// Glide.with(context)：传入 Activity/Fragment 可自动绑定生命周期</span>
+        <span class="type">Glide</span>.with(context)
+            .<span class="keyword">load</span>(imageFiles.get(position))   <span class="comment">// 加载本地 File 对象</span>
+            .placeholder(R.drawable.loading)     <span class="comment">// 加载中占位图</span>
+            .into(imageView);
+
+        <span class="comment">// 把 ImageView 添加到 ViewPager 容器</span>
+        container.addView(imageView,
+            <span class="keyword">new</span> <span class="type">ViewGroup</span>.<span class="type">LayoutParams</span>(
+                <span class="type">ViewGroup</span>.LayoutParams.MATCH_PARENT,
+                <span class="type">ViewGroup</span>.LayoutParams.MATCH_PARENT));
+
+        <span class="keyword">return</span> imageView;  <span class="comment">// 返回当前页面的 View，用于 isViewFromObject 判断</span>
+    }
+
+    <span class="comment">/**
+     * 销毁指定位置的页面
+     * 关键：必须调用 Glide.clear() 取消加载并释放 Bitmap
+     * 否则页面切走后 Bitmap 仍被 Glide 持有，导致 OOM
+     */</span>
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> destroyItem(<span class="annotation">@NonNull</span> <span class="type">ViewGroup</span> container, <span class="keyword">int</span> position,
+                            <span class="annotation">@NonNull</span> <span class="type">Object</span> object) {
+        <span class="type">View</span> view = (<span class="type">View</span>) object;
+        <span class="comment">// 关键行：取消该 View 上的 Glide 请求，释放关联的 Bitmap</span>
+        <span class="type">Glide</span>.with(context).clear(view);
+        <span class="comment">// 从容器中移除该 View</span>
+        container.removeView(view);
+    }
+}</pre>
+
+    <h3>2.4 Activity/Fragment 中使用</h3>
+    <pre>
+<span class="comment">/**
+ * 在 Activity 中设置 ViewPager
+ * 图片来源：应用私有目录下的 images 文件夹
+ */</span>
+<span class="annotation">@Override</span>
+<span class="keyword">protected void</span> onCreate(<span class="annotation">@Nullable</span> <span class="type">Bundle</span> savedInstanceState) {
+    <span class="keyword">super</span>.onCreate(savedInstanceState);
+    setContentView(R.layout.activity_main);
+
+    <span class="comment">// 获取图片文件夹中的所有 jpg 和 png 文件</span>
+    <span class="type">File</span> folder = <span class="keyword">new</span> <span class="type">File</span>(getFilesDir(), <span class="string">"images"</span>);
+    <span class="type">File</span>[] files = folder.listFiles((dir, name) ->
+        name.endsWith(<span class="string">".jpg"</span>) || name.endsWith(<span class="string">".png"</span>));
+
+    <span class="keyword">if</span> (files == <span class="keyword">null</span>) {
+        <span class="keyword">return</span>;  <span class="comment">// 文件夹不存在或为空时直接返回</span>
+    }
+
+    <span class="comment">// 转换为 List 并传给适配器</span>
+    <span class="type">List</span>&lt;<span class="type">File</span>&gt; fileList = <span class="type">Arrays</span>.asList(files);
+    <span class="type">ImagePagerAdapter</span> adapter = <span class="keyword">new</span> <span class="type">ImagePagerAdapter</span>(<span class="keyword">this</span>, fileList);
+
+    <span class="comment">// 设置 ViewPager 适配器</span>
+    <span class="type">ViewPager</span> viewPager = findViewById(R.id.viewPager);
+    viewPager.setAdapter(adapter);
+}</pre>
+</div>
+
+<!-- 加载动画 -->
+<div class="card">
+    <h2>3. 加载动画（Placeholder）</h2>
+
+    <h3>3.1 静态占位图</h3>
+    <pre>
+<span class="type">Glide</span>.with(context)
+    .<span class="keyword">load</span>(file)
+    .placeholder(R.drawable.loading_animation)  <span class="comment">// 加载完成前显示此 Drawable</span>
+    .into(imageView);</pre>
+
+    <h3>3.2 帧动画（AnimationDrawable）</h3>
+    <p>在 <code>res/drawable/loading_animation.xml</code> 中定义：</p>
+    <pre>
+<span class="comment">&lt;!-- 帧动画资源文件 --&gt;</span>
+<span class="tag">&lt;animation-list</span>
+    <span class="keyword">xmlns:android</span>=<span class="string">"http://schemas.android.com/apk/res/android"</span>
+    <span class="keyword">android:oneshot</span>=<span class="string">"false"</span>&gt;  <span class="comment">&lt;!-- false 表示循环播放 --&gt;</span>
+    <span class="tag">&lt;item</span> <span class="keyword">android:drawable</span>=<span class="string">"@drawable/frame1"</span>
+          <span class="keyword">android:duration</span>=<span class="string">"100"</span> <span class="tag">/&gt;</span>  <span class="comment">&lt;!-- 每帧显示 100ms --&gt;</span>
+    <span class="tag">&lt;item</span> <span class="keyword">android:drawable</span>=<span class="string">"@drawable/frame2"</span>
+          <span class="keyword">android:duration</span>=<span class="string">"100"</span> <span class="tag">/&gt;</span>
+    <span class="tag">&lt;item</span> <span class="keyword">android:drawable</span>=<span class="string">"@drawable/frame3"</span>
+          <span class="keyword">android:duration</span>=<span class="string">"100"</span> <span class="tag">/&gt;</span>
+<span class="tag">&lt;/animation-list&gt;</span></pre>
+
+    <p>注意：AnimationDrawable 在加载完成后会被替换，不会残留动画。</p>
+
+    <h3>3.3 搭配 Listener 手动控制 Loading</h3>
+    <p>适用于使用 Lottie / ProgressBar 等自定义加载动画：</p>
+    <pre>
+<span class="comment">/**
+ * 加载前显示 ProgressBar，加载完成或失败后隐藏
+ * 注意：placeholder 只显示静态 Drawable，复杂动画需要手动控制
+ */</span>
+<span class="type">Glide</span>.with(context)
+    .<span class="keyword">load</span>(file)
+    .placeholder(<span class="keyword">new</span> <span class="type">ColorDrawable</span>(<span class="type">Color</span>.TRANSPARENT))
+    .<span class="keyword">listener</span>(<span class="keyword">new</span> <span class="type">RequestListener</span>&lt;<span class="type">Drawable</span>&gt;() {
+
+        <span class="comment">/**
+         * 加载失败时回调
+         * @return true 表示已处理，不再回调 into 中的 Target
+         */</span>
+        <span class="annotation">@Override</span>
+        <span class="keyword">public boolean</span> onLoadFailed(<span class="annotation">@Nullable</span> <span class="type">GlideException</span> e,
+                <span class="type">Object</span> model, <span class="type">Target</span>&lt;<span class="type">Drawable</span>&gt; target,
+                <span class="keyword">boolean</span> isFirstResource) {
+            hideLoading();  <span class="comment">// 隐藏加载动画</span>
+            <span class="keyword">return false</span>;   <span class="comment">// 交给 Glide 继续处理（显示 error）</span>
+        }
+
+        <span class="comment">/**
+         * 图片加载成功时回调
+         * @return true 表示已处理，不再回调 into 中的 Target
+         */</span>
+        <span class="annotation">@Override</span>
+        <span class="keyword">public boolean</span> onResourceReady(<span class="type">Drawable</span> resource,
+                <span class="type">Object</span> model, <span class="type">Target</span>&lt;<span class="type">Drawable</span>&gt; target,
+                <span class="type">DataSource</span> dataSource, <span class="keyword">boolean</span> isFirstResource) {
+            hideLoading();  <span class="comment">// 隐藏加载动画</span>
+            <span class="keyword">return false</span>;   <span class="comment">// 交给 Glide 显示图片</span>
+        }
+    })
+    .into(imageView);</pre>
+</div>
+
+<!-- 常见问题 -->
+<div class="card">
+    <h2>4. 常见问题</h2>
+
+    <div class="note">
+        <strong>Q：Glide 一定要 load(url) 吗？本地图片怎么加载？</strong><br>
+        A：不是。<code>load()</code> 是重载方法，支持：<code>File</code>、<code>Integer(resId)</code>、<code>Uri</code>、<code>byte[]</code>、<code>String(路径)</code>。<br>
+        加载本地图片直接传 <code>new File(path)</code> 即可。
+    </div>
+
+    <div class="note">
+        <strong>Q：LRU 淘汰后滑回去会重新加载吗？</strong><br>
+        A：会。淘汰的是<strong>内存缓存</strong>，磁盘缓存还在。滑回时从磁盘解码重新放入内存缓存，无需下载，对开发者透明。
+    </div>
+
+    <div class="note">
+        <strong>Q：destroyItem 中不调用 Glide.clear() 会怎样？</strong><br>
+        A：Glide 的 RequestManager 仍持有该 View 的 Target 引用，关联的 Bitmap 无法被回收。页面切走后 Bitmap 内存泄漏，最终 OOM。
+    </div>
+
+    <div class="note">
+        <strong>Q：非 ViewPager 场景，只在 Activity 中 Glide 加载一张图，需要调 clear() 吗？</strong><br>
+        A：<strong>不需要。</strong>Glide.with(activity) 绑定了 Activity 生命周期，onDestroy 时自动释放所有资源。手动调 clear() 反而多余。<br>
+        需要调 clear() 的场景只有 ViewPager/RecyclerView 这类<strong>页面复用</strong>场景——页面滑走时 Activity 还没销毁，必须主动解除 Glide 与 View 的绑定，否则 Bitmap 泄漏。
+    </div>
+</div>
+
+<p style="text-align:center; color:#999; margin: 40px 0;">— Glide + ViewPager 总结完毕 —</p>
+
+</body>
+</html>

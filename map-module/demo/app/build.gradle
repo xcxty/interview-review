@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.mapdemo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.mapdemo"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+
+    // 高德地图 3D SDK (此处使用 9.x 最新版本)
+    implementation 'com.amap.api:3dmap:9.8.0'
+
+    // protobuf (如需)
+    // implementation 'com.google.protobuf:protobuf-java:3.25.0'
+}

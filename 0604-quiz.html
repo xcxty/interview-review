@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>笔试高频题 · 交互式刷题</title>
+<style>
+:root {
+    --bg: #f5f5f0;
+    --surface: #fff;
+    --text: #2c2c2a;
+    --text-dim: #6b6b63;
+    --accent: #6c5ce7;
+    --correct: #00a86b;
+    --wrong: #d63031;
+    --code-bg: #f0efe9;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    padding: 1rem;
+}
+.container { max-width: 780px; margin: 0 auto; }
+
+.header {
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+}
+.header h1 { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.header p { color: var(--text-dim); font-size: .9rem; margin-top: .2rem; }
+
+.progress-bar {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    justify-content: center;
+    margin: 1rem 0 1.2rem;
+    font-size: .85rem;
+    color: var(--text-dim);
+}
+.progress-track {
+    flex: 1; max-width: 400px; height: 6px;
+    background: #e0ddd8; border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: var(--accent); border-radius: 4px;
+    transition: width .3s;
+}
+.progress-text { font-weight: 600; white-space: nowrap; }
+
+.score-summary {
+    display: flex; gap: 1.5rem; justify-content: center;
+    font-size: .85rem; color: var(--text-dim); margin-bottom: 1rem;
+}
+.score-summary span { font-weight: 700; }
+.score-correct { color: var(--correct); }
+.score-wrong { color: var(--wrong); }
+
+#quiz-area {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.6rem 1.8rem;
+    border: 1px solid #e0ddd8;
+    min-height: 320px;
+}
+#quiz-area .q-tag {
+    font-size: .7rem; font-weight: 600;
+    padding: .15rem .55rem; border-radius: 30px;
+    display: inline-block; margin-bottom: .6rem;
+}
+.tag-java { background: #e8e6f7; color: var(--accent); }
+.tag-android { background: #d5f0e6; color: #1a8a6a; }
+.tag-net { background: #fde8d0; color: #b85c00; }
+.tag-algo { background: #fce4ec; color: #c62828; }
+
+#quiz-area .q-number {
+    font-size: .8rem; color: var(--text-dim); margin-bottom: .3rem;
+}
+#quiz-area .q-text {
+    font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem;
+    line-height: 1.7;
+}
+#quiz-area .q-text code {
+    background: var(--code-bg); padding: .12rem .4rem;
+    border-radius: 4px; font-size: .88em;
+    font-family: "SF Mono", "Consolas", monospace;
+}
+
+.options { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.options li {
+    background: #f8f8f4; border: 2px solid #edebe6;
+    border-radius: 8px; padding: .6rem .8rem; cursor: pointer;
+    transition: all .15s; font-size: .92rem;
+    display: flex; align-items: center; gap: .5rem;
+}
+.options li:hover:not(.disabled) { border-color: #ccc8c0; background: #f3f3ef; }
+.options li .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    font-size: .8rem; flex-shrink: 0;
+}
+.options li.selected {
+    border-color: var(--accent); background: rgba(108,92,231,.08);
+}
+.options li.correct {
+    border-color: var(--correct); background: rgba(0,168,107,.1);
+}
+.options li.correct .opt-letter { background: var(--correct); }
+.options li.wrong {
+    border-color: var(--wrong); background: rgba(214,48,49,.08);
+}
+.options li.wrong .opt-letter { background: var(--wrong); }
+.options li.disabled { cursor: default; opacity: .85; }
+.options li.show-correct {
+    border-color: var(--correct); background: rgba(0,168,107,.06);
+}
+.options li.show-correct .opt-letter { background: var(--correct); }
+
+.index-toggle {
+    text-align: center; margin-bottom: .8rem;
+}
+.index-toggle button {
+    background: none; border: 1px dashed var(--text-dim);
+    color: var(--text-dim); padding: .3rem 1rem; border-radius: 20px;
+    font-size: .8rem; cursor: pointer; transition: all .15s;
+}
+.index-toggle button:hover { border-color: var(--accent); color: var(--accent); }
+.index-panel {
+    display: none; flex-wrap: wrap; gap: .35rem;
+    background: var(--surface); border: 1px solid #e0ddd8;
+    border-radius: 10px; padding: .7rem .9rem;
+    margin-bottom: 1rem; justify-content: center;
+}
+.index-panel.show { display: flex; }
+.idx-num {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 600; cursor: pointer;
+    border: 2px solid #e0ddd8; background: #f8f8f4;
+    color: var(--text-dim); transition: all .12s;
+    text-decoration: none;
+}
+.idx-num:hover { border-color: var(--accent); background: rgba(108,92,231,.08); }
+.idx-num.current { border-color: var(--accent); background: var(--accent); color: #fff; }
+.idx-num.correct { border-color: var(--correct); background: rgba(0,168,107,.1); color: var(--correct); }
+.idx-num.wrong { border-color: var(--wrong); background: rgba(214,48,49,.08); color: var(--wrong); }
+
+.btn-row {
+    display: flex; gap: .8rem; margin-top: 1.2rem;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: .55rem 1.4rem; border: none; border-radius: 8px;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #5a4bd1; }
+.btn-primary:disabled { background: #b8b0e0; cursor: not-allowed; }
+.btn-outline {
+    background: transparent; color: var(--accent);
+    border: 2px solid var(--accent);
+}
+.btn-outline:hover { background: var(--accent); color: #fff; }
+.btn-next { background: var(--correct); color: #fff; }
+.btn-next:hover { background: #00955e; }
+.btn-restart { background: #555; color: #fff; }
+.btn-restart:hover { background: #444; }
+
+.result-box {
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    font-size: .9rem;
+    line-height: 1.7;
+    display: none;
+}
+.result-box.show { display: block; }
+.result-correct {
+    background: rgba(0,168,107,.08);
+    border-left: 4px solid var(--correct);
+}
+.result-wrong {
+    background: rgba(214,48,49,.08);
+    border-left: 4px solid var(--wrong);
+}
+.result-box .r-title { font-weight: 700; margin-bottom: .2rem; }
+.result-box .r-exp { color: var(--text-dim); }
+
+#result-screen {
+    text-align: center; padding: 2rem 1rem; display: none;
+}
+#result-screen .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 1rem auto; font-size: 2.2rem; font-weight: 700;
+}
+.score-pass { background: rgba(0,168,107,.1); color: var(--correct); }
+.score-fail { background: rgba(214,48,49,.08); color: var(--wrong); }
+#result-screen .detail-row { display: flex; gap: 2rem; justify-content: center; font-size: 1rem; margin: 1rem 0; }
+#result-screen .detail-row span { font-weight: 700; }
+#result-screen .detail-correct { color: var(--correct); }
+#result-screen .detail-wrong { color: var(--wrong); }
+
+@media (max-width: 600px) {
+    body { padding: .6rem; }
+    #quiz-area { padding: 1.2rem 1rem; }
+    .btn { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>📝 笔试高频题 · 刷题模式</h1>
+    <p>共 62 题 · 选择答案后点击"确认答案"查看解析</p>
+</div>
+
+<div class="progress-bar">
+    <span class="progress-text" id="progressText">0 / 62</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="score-summary">
+    <div>✅ 正确 <span class="score-correct" id="correctCount">0</span></div>
+    <div>❌ 错误 <span class="score-wrong" id="wrongCount">0</span></div>
+</div>
+
+<div class="index-toggle">
+    <button onclick="toggleIndex()">📋 题号索引</button>
+</div>
+<div class="index-panel" id="indexPanel"></div>
+
+<div id="quiz-area"></div>
+
+<div id="result-screen">
+    <h2 style="color:var(--accent);">🎉 完成！</h2>
+    <div class="score-circle" id="scoreCircle">0%</div>
+    <div class="detail-row">
+        <div>正确 <span class="detail-correct" id="finalCorrect">0</span></div>
+        <div>错误 <span class="detail-wrong" id="finalWrong">0</span></div>
+    </div>
+    <p style="color:var(--text-dim);" id="finalMsg"></p>
+    <div style="display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="jumpTo(0)">返回浏览</button>
+        <button class="btn btn-restart" onclick="restart()">重新开始</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+const questions = [
+    // ========== Java 基础 (1-22) ==========
+    {
+        id: 1, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'Java 中 ArrayList 和 LinkedList 的主要区别是？',
+        opts: ['LinkedList 占用内存比 ArrayList 小', 'ArrayList 是线程安全的，LinkedList 不是', 'ArrayList 随机访问快，LinkedList 增删（非首尾）相对快', 'LinkedList 底层是数组实现的'],
+        ans: 2,
+        exp: 'C 正确。ArrayList 底层是数组，get(i) 为 O(1)；LinkedList 底层是双向链表，get(i) 为 O(n)。LinkedList 非首尾增删只需改指针 O(1)，ArrayList 需要 System.arraycopy 移动元素 O(n)。LinkedList 每个节点存前驱+后继指针，内存占用更大。两者都非线程安全。'
+    },
+    {
+        id: 2, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'LinkedList 的内存占用比 ArrayList 大还是小？',
+        opts: ['更大', '更小', '一样', '取决于 JVM 版本'],
+        ans: 0,
+        exp: 'A 正确。LinkedList 每个节点需要存储 data + prev（前驱指针）+ next（后继指针），是双向链表结构。ArrayList 底层是连续数组，只存数据本身（少量预留容量）。因此 LinkedList 内存占用更大。'
+    },
+    {
+        id: 3, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '想要线程安全的 List，应该使用哪个？',
+        opts: ['ArrayList', 'LinkedList', 'CopyOnWriteArrayList', '以上都可以加 synchronized 关键字'],
+        ans: 2,
+        exp: 'C 正确。ArrayList 和 LinkedList 都是非线程安全的。CopyOnWriteArrayList 是 JUC 包下的线程安全 List，或用 Collections.synchronizedList() 包装。'
+    },
+    {
+        id: 4, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'ArrayList 的 get(i) 方法的时间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 0,
+        exp: 'A 正确。ArrayList 底层是数组，内存连续，通过下标可以直接计算出内存地址，随机访问时间为常数 O(1)。'
+    },
+    {
+        id: 5, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'LinkedList 的 get(i) 方法的时间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 2,
+        exp: 'C 正确。LinkedList 底层是双向链表，要获取第 i 个元素需要从头部或尾部遍历到目标位置，平均 O(n)。'
+    },
+    {
+        id: 6, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'ArrayList 在中间位置插入一个元素的时间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 2,
+        exp: 'C 正确。ArrayList 中间插入时，需要将该位置之后的所有元素向后移动一位（通过 System.arraycopy），平均 O(n)。'
+    },
+    {
+        id: 7, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'LinkedList 在中间位置插入一个元素的时间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 0,
+        exp: 'A 正确。LinkedList 在中间插入只需要修改前后节点的指针指向新节点，不需要移动元素，O(1)。但前提是你已经持有该位置的节点引用。'
+    },
+    {
+        id: 8, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'CPU 缓存预取对以下哪种数据结构遍历最有利？',
+        opts: ['链表（LinkedList）', '数组（Array）', '二叉树', '哈希表'],
+        ans: 1,
+        exp: 'B 正确。数组内存连续，CPU 从内存读当前数据时会一并把相邻内存预取到高速缓存中。链表节点分散，无法预取，每次访问都可能缓存未命中。'
+    },
+    {
+        id: 9, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'LinkedList 的每个节点包含哪些部分？',
+        opts: ['data + next', 'data + prev + next', 'data + left + right', 'key + value + hash'],
+        ans: 1,
+        exp: 'B 正确。双向链表的节点包含 data（数据）、prev（前驱指针，指向前一个节点）、next（后继指针，指向后一个节点）。'
+    },
+    {
+        id: 10, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '堆（Heap）和栈（Stack）在内存管理上的主要区别是？',
+        opts: ['栈中的数据生命周期比堆中的长', '栈由开发人员手动申请和释放', '栈用于存储局部变量和方法调用，堆用于存储对象实例', '栈的存储空间通常远大于堆'],
+        ans: 2,
+        exp: 'C 正确。每个线程有独立的虚拟机栈，存储局部变量、操作数栈、方法出口等。所有线程共享堆，存储对象实例和数组。栈空间远小于堆空间，由 JVM 自动分配释放。'
+    },
+    {
+        id: 11, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '关于栈空间和堆空间的大小，说法正确的是？',
+        opts: ['栈空间远大于堆空间', '堆空间远大于栈空间', '两者大小一样', '栈空间默认 512MB'],
+        ans: 1,
+        exp: 'B 正确。栈空间通常只有几百 KB ~ 几 MB（通过 -Xss 设置，默认约 1MB），堆可配置到 GB 级别（-Xms/-Xmx）。栈远小于堆。'
+    },
+    {
+        id: 12, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '-Xss JVM 参数的作用是？',
+        opts: ['设置堆的初始大小', '设置堆的最大大小', '设置每个线程栈的大小', '设置元空间大小'],
+        ans: 2,
+        exp: 'C 正确。-Xss 设置每个线程栈的大小（默认约 1MB）。-Xms 设置堆初始大小，-Xmx 设置堆最大大小。'
+    },
+    {
+        id: 13, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'GC 是什么的缩写？',
+        opts: ['Garbage Collector', 'Global Cache', 'General Computing', 'Graphic Controller'],
+        ans: 0,
+        exp: 'A 正确。GC = Garbage Collection（垃圾回收），JVM 自动回收不再被引用的堆内存对象，开发者不需要手动 free/delete。'
+    },
+    {
+        id: 14, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'String s1 = "abc"; String s2 = "abc"; 则 s1 == s2 的结果是？',
+        opts: ['true，指向常量池中同一个对象', '编译报错', 'false，== 比较的是内存地址', '不确定，取决于 JVM 版本'],
+        ans: 0,
+        exp: 'A 正确。字符串字面量 "abc" 在类加载时放入字符串常量池，s1 和 s2 都指向常量池中的同一个对象，因此 == 比较地址为 true。如果是 new String("abc") 则在堆上创建新对象，== 为 false。'
+    },
+    {
+        id: 15, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'String 中 == 和 equals() 的区别是？',
+        opts: ['== 比较内容，equals 比较地址', '== 比较地址，equals 比较内容（String 已重写）', '两者都比较地址', '两者都比较内容'],
+        ans: 1,
+        exp: 'B 正确。== 比较的是内存地址（是否同一个对象），equals() 比较的是内容（字符序列是否相同）。String 类重写了 equals() 来比较字符内容。'
+    },
+    {
+        id: 16, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'new String("abc") 会创建几个对象？',
+        opts: ['1 个，只在堆上创建', '2 个，常量池中一个 + 堆上一个', '不一定，取决于常量池中是否已有 "abc"', '0 个，复用已有对象'],
+        ans: 2,
+        exp: 'C 正确。如果常量池中已有 "abc"（之前出现过该字面量），则只在堆上创建 1 个对象；如果常量池中没有，则先在常量池中创建，再在堆上创建，共 2 个。'
+    },
+    {
+        id: 17, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'Java 7+ 中字符串常量池位于哪里？',
+        opts: ['永久代 (PermGen)', '堆 (Heap)', '元空间 (Metaspace)', '栈 (Stack)'],
+        ans: 1,
+        exp: 'B 正确。Java 7 中将字符串常量池从永久代移到了堆中。Java 8+ 用元空间取代了永久代，但常量池仍在堆中。'
+    },
+    {
+        id: 18, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'HashMap 链表转红黑树的条件是？',
+        opts: ['链表长度 ≥ 8', '链表长度 ≥ 8 且数组长度 ≥ 64', '链表长度 ≥ 16', '链表长度 ≥ 8 或数组长度 ≥ 64'],
+        ans: 1,
+        exp: 'B 正确。链表长度 ≥ 8 且数组长度 ≥ 64 时，链表 → 红黑树（查询 O(log n)）。如果数组 < 64，则先扩容（resize）让链表变短，而不是树化。'
+    },
+    {
+        id: 19, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'HashMap 的默认负载因子 (load factor) 是多少？',
+        opts: ['0.5', '0.75', '1.0', '0.25'],
+        ans: 1,
+        exp: 'B 正确。默认负载因子 0.75 是时间与空间的平衡选择：太高（如 1）则冲突增多，太低（如 0.5）则浪费空间。扩容阈值 = 数组长度 × 负载因子。'
+    },
+    {
+        id: 20, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '为什么 HashMap 树化要同时要求数组长度 ≥ 64？',
+        opts: ['数组太小说明冲突概率低', '数组太小时应该扩容(resize)来分散节点', 'JDK 团队随便定的', '因为红黑树最小需要64个节点'],
+        ans: 1,
+        exp: 'B 正确。如果数组 < 64，冲突的根本原因是数组太小，应该先扩容（扩大为 2 倍）让 hash 重新分布来减少冲突，而不是用树化这种"治标不治本"的方案。'
+    },
+    {
+        id: 21, tag: 'Java 基础', tagClass: 'tag-java',
+        q: '红黑树的查询时间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 1,
+        exp: 'B 正确。红黑树是一种自平衡二叉查找树，增删查都是 O(log n)。相比链表的 O(n)，数据量大时快很多。'
+    },
+    {
+        id: 22, tag: 'Java 基础', tagClass: 'tag-java',
+        q: 'HashMap 扩容时数组扩大为原来的多少倍？',
+        opts: ['1.5 倍', '2 倍', '3 倍', '取决于当前容量'],
+        ans: 1,
+        exp: 'B 正确。HashMap 扩容时数组扩大为原来的 2 倍，所有元素重新计算下标放入新数组。扩容后数据更分散，冲突减少。'
+    },
+
+    // ========== Android 核心 (23-42) ==========
+    {
+        id: 23, tag: 'Android', tagClass: 'tag-android',
+        q: '下列关于 ConstraintLayout Guideline 的描述正确的是？',
+        opts: ['它主要用于辅助定位，可以在运行时通过代码动态移动位置', '它会增加布局嵌套层级', '它是可见的辅助线，可以设置背景颜色', '它只能设置垂直方向'],
+        ans: 0,
+        exp: 'A 正确。Guideline 是虚拟辅助线（不可见），可通过 setGuidelineBegin/setGuidelineEnd/setGuidelinePercent 动态改变位置。它是轻量级的，不会增加嵌套层级，支持 vertical 和 horizontal 两种方向。'
+    },
+    {
+        id: 24, tag: 'Android', tagClass: 'tag-android',
+        q: 'RecyclerView 的缓存有几级？',
+        opts: ['1 级', '2 级', '4 级', '3 级'],
+        ans: 2,
+        exp: 'C 正确。4 级缓存：① Scrap（脏视图）→ ② Cache（缓存池，默认2个）→ ③ ViewCacheExtension（自定义）→ ④ RecycledViewPool（回收池，按 viewType 分类）。'
+    },
+    {
+        id: 25, tag: 'Android', tagClass: 'tag-android',
+        q: 'RecyclerView 中复用 ViewHolder 时，不需要重新 bind 的是？',
+        opts: ['Scrap 和 Cache', '只有 Scrap', 'RecycledViewPool', '所有复用都需要重新 bind'],
+        ans: 0,
+        exp: 'A 正确。从 Scrap 或 Cache 复用的 ViewHolder 还保留着之前绑定的数据，无需重新 bind。从 RecycledViewPool 取出时需要重新 bind。'
+    },
+    {
+        id: 26, tag: 'Android', tagClass: 'tag-android',
+        q: 'Activity 有几种启动模式（LaunchMode）？',
+        opts: ['2 种', '3 种', '4 种', '5 种'],
+        ans: 2,
+        exp: 'C 正确。4 种：standard（默认）、singleTop（栈顶复用）、singleTask（栈内唯一+清除上方）、singleInstance（独占任务栈）。'
+    },
+    {
+        id: 27, tag: 'Android', tagClass: 'tag-android',
+        q: '以下关于 SingleTop 的说法正确的是？',
+        opts: ['栈顶则复用（回调 onNewIntent），不在栈顶则创建新实例', '栈内唯一，有则清除上方 Activity', '独占一个任务栈', '每次启动都创建新实例'],
+        ans: 0,
+        exp: 'A 正确。SingleTop：如果该 Activity 已在栈顶 → 复用并回调 onNewIntent()；不在栈顶 → 创建新实例。SingleTask 才是"栈内唯一+清除上方"。'
+    },
+    {
+        id: 28, tag: 'Android', tagClass: 'tag-android',
+        q: 'SingleTask 启动模式的典型应用场景是？',
+        opts: ['消息通知详情页', '应用首页/主页面', '登录页面', '广告页'],
+        ans: 1,
+        exp: 'B 正确。SingleTask 常用于应用首页/主页。从通知或外部链接跳转回来时，确保首页在最上层，并清除首页之上的所有 Activity。'
+    },
+    {
+        id: 29, tag: 'Android', tagClass: 'tag-android',
+        q: 'taskAffinity 在 Android 中表示什么？',
+        opts: ['Activity 的任务栈优先级', 'Activity 的"任务栈偏好"，决定放入哪个栈', 'Activity 的进程亲和性', 'Activity 的动画效果'],
+        ans: 1,
+        exp: 'B 正确。taskAffinity 声明 Activity 希望被放入哪个任务栈。SingleTask 按 taskAffinity 查找栈。不设置时默认使用应用包名。'
+    },
+    {
+        id: 30, tag: 'Android', tagClass: 'tag-android',
+        q: 'Android 触摸事件分发涉及的核心方法有几个？分别是什么？',
+        opts: ['2 个：dispatchTouchEvent、onTouchEvent', '3 个：dispatchTouchEvent、onInterceptTouchEvent、onTouchEvent', '2 个：onTouch、onClick', '4 个：加上 onTouch'],
+        ans: 1,
+        exp: 'B 正确。三个核心方法：dispatchTouchEvent()（事件分发入口）、onInterceptTouchEvent()（拦截器，只有 ViewGroup 有）、onTouchEvent()（事件消费/处理）。'
+    },
+    {
+        id: 31, tag: 'Android', tagClass: 'tag-android',
+        q: '关于 onInterceptTouchEvent() 说法正确的是？',
+        opts: ['所有 View 都有此方法', '只有 ViewGroup 有此方法', '返回 false 表示拦截事件', '它在 onTouchEvent 之后调用'],
+        ans: 1,
+        exp: 'B 正确。onInterceptTouchEvent() 只有 ViewGroup 有，普通 View（如 TextView、Button）没有子 View，不需要拦截。返回 true 表示拦截事件不再往下传。'
+    },
+    {
+        id: 32, tag: 'Android', tagClass: 'tag-android',
+        q: '一次完整的触摸事件序列由什么组成？',
+        opts: ['1 个 DOWN + 1 个 UP', '1 个 DOWN + 0~N 个 MOVE + 1 个 UP', '1 个 DOWN + N 个 MOVE', 'N 个 MOVE + 1 个 UP'],
+        ans: 1,
+        exp: 'B 正确。事件序列 = 1 个 ACTION_DOWN + 0~N 个 ACTION_MOVE + 1 个 ACTION_UP。系统保证同一序列发给同一个 View。'
+    },
+    {
+        id: 33, tag: 'Android', tagClass: 'tag-android',
+        q: 'View 的绘制流程三个阶段依次是？',
+        opts: ['Layout → Measure → Draw', 'Measure → Layout → Draw', 'Draw → Measure → Layout', 'Measure → Draw → Layout'],
+        ans: 1,
+        exp: 'B 正确。三个阶段：① Measure（测量，确定宽高）→ ② Layout（布局，确定位置 left/top/right/bottom）→ ③ Draw（绘制，Canvas 画内容）。'
+    },
+    {
+        id: 34, tag: 'Android', tagClass: 'tag-android',
+        q: 'invalidate() 会触发 View 绘制流程的哪些阶段？',
+        opts: ['只触发 Draw', '触发 Measure + Draw', '触发 Measure + Layout + Draw', '什么都不触发'],
+        ans: 0,
+        exp: 'A 正确。invalidate() 只触发 Draw 阶段（重绘 onDraw），不会重新 measure 和 layout。适用于内容变化但大小/位置不变时（如文字颜色、进度条更新）。'
+    },
+    {
+        id: 35, tag: 'Android', tagClass: 'tag-android',
+        q: 'requestLayout() 会触发 View 绘制流程的哪些阶段？',
+        opts: ['只触发 Draw', '触发 Measure + Layout', '触发 Measure + Layout + Draw 全流程', '什么都不触发'],
+        ans: 2,
+        exp: 'C 正确。requestLayout() 触发 Measure → Layout → Draw 全流程。当 View 的尺寸、位置或约束变化时使用（如文本变长需要重新测量宽度）。'
+    },
+    {
+        id: 36, tag: 'Android', tagClass: 'tag-android',
+        q: 'View 绘制中 MeasureSpec 的三种模式是？',
+        opts: ['EXACTLY、AT_MOST、UNSPECIFIED', 'FILL、WRAP、MATCH', 'FIXED、AUTO、FLEX', 'MIN、MAX、WRAP'],
+        ans: 0,
+        exp: 'A 正确。三种模式：EXACTLY（确定大小，如 match_parent）、AT_MOST（最大不超过，如 wrap_content）、UNSPECIFIED（无限制，如 ScrollView 内部）。'
+    },
+    {
+        id: 37, tag: 'Android', tagClass: 'tag-android',
+        q: '单例持有了 Activity 的 Context 为什么会导致内存泄漏？',
+        opts: ['单例是局部变量会回收', '单例是静态的，生命周期 = 应用进程，持有了 Activity 引用导致 Activity 无法被 GC', '因为 Context 不是静态的', '因为单例没有使用 WeakReference'],
+        ans: 1,
+        exp: 'B 正确。单例是静态的，生命周期与应用进程一致。如果它持有了 Activity 的 Context（短生命周期对象），Activity 销毁后仍被单例引用，无法 GC。应使用 Application Context 或 WeakReference。'
+    },
+    {
+        id: 38, tag: 'Android', tagClass: 'tag-android',
+        q: '静态内部类 Handler 为什么可能造成内存泄漏？',
+        opts: ['Handler 发送的延迟消息还在 MessageQueue 中时，内部类持有外部 Activity 引用', '因为 Handler 是静态的', '因为 Message 是静态的', '以上都不是'],
+        ans: 0,
+        exp: 'A 正确。非静态匿名 Handler 持有外部 Activity 的引用。Activity 退出时如果延迟消息仍在 MessageQueue 中，Handler 未被回收 → Activity 无法 GC。应在 onDestroy 中 removeCallbacksAndMessages(null)。'
+    },
+    {
+        id: 39, tag: 'Android', tagClass: 'tag-android',
+        q: 'WeakReference（弱引用）的特点是什么？',
+        opts: ['被弱引用引用的对象永远不会被回收', '只要 GC 发生，被弱引用引用的对象就会被回收', '弱引用比强引用优先级高', '弱引用只能用于 Activity'],
+        ans: 1,
+        exp: 'B 正确。WeakReference 引用的对象，只要 GC 发生（不管内存够不够），就会被回收。常用于解决内存泄漏：让长生命周期对象通过 WeakReference 持有短生命周期对象。'
+    },
+    {
+        id: 40, tag: 'Android', tagClass: 'tag-android',
+        q: 'LeakCanary 检测内存泄漏的基本原理是？',
+        opts: ['扫描所有堆内存', '对象 onDestroy 后用 WeakReference 引用，GC 后检查是否被放入 ReferenceQueue', '通过日志分析', '通过反射获取所有对象'],
+        ans: 1,
+        exp: 'B 正确。LeakCanary 在 Activity/Fragment onDestroy 后用 WeakReference 引用该对象，等待 GC。如果 WeakReference 没有被放入 ReferenceQueue（对象未被回收），说明存在泄漏，然后 dump heap 分析引用链。'
+    },
+    {
+        id: 41, tag: 'Android', tagClass: 'tag-android',
+        q: 'View 的 onTouch 和 onTouchEvent 的执行顺序是？',
+        opts: ['先执行 onTouchEvent，后执行 onTouch', '先执行 onTouch，返回 false 才执行 onTouchEvent', '两者同时执行', '只执行其中一个'],
+        ans: 1,
+        exp: 'B 正确。View.dispatchTouchEvent 内部先执行 onTouch()（OnTouchListener），如果 onTouch 返回 true 则不再执行 onTouchEvent()；返回 false 则继续执行 onTouchEvent()。onTouch 优先级更高。'
+    },
+    {
+        id: 42, tag: 'Android', tagClass: 'tag-android',
+        q: '事件不消费时（onTouchEvent 返回 false），会发生什么？',
+        opts: ['事件丢弃', '事件向上回传给父 View 的 onTouchEvent', '事件重新从 Activity 分发', '程序崩溃'],
+        ans: 1,
+        exp: 'B 正确。如果某个 View 的 onTouchEvent 返回 false（不消费），事件向上回传给父 ViewGroup 的 onTouchEvent。最终如果顶层也不消费，Activity 的 onTouchEvent 会处理。'
+    },
+
+    // ========== 计算机网络 (43-47) ==========
+    {
+        id: 43, tag: '计算机网络', tagClass: 'tag-net',
+        q: 'TCP 三次握手中第三次握手的主要作用是？',
+        opts: ['建立连接', '告知客户端服务器在线', '防止历史连接请求干扰', '传输首个业务数据'],
+        ans: 2,
+        exp: 'C 正确。防止失效的 SYN 报文建立错误连接。如果客户端发过延迟的旧 SYN，服务端返回 SYN+ACK 后，客户端发现 ack 号不对 → 发送 RST 重置连接。两次握手无法区分新旧请求。'
+    },
+    {
+        id: 44, tag: '计算机网络', tagClass: 'tag-net',
+        q: '为什么 TCP 两次握手不够？',
+        opts: ['因为握手次数必须为奇数', '服务端收到 SYN 后无法区分是新的合法请求还是延迟的旧请求', '因为需要三次确认才算可靠', '两次握手速度太慢'],
+        ans: 1,
+        exp: 'B 正确。两次握手时，服务端收到 SYN 就分配资源并认为连接已建立，无法区分"新的合法请求"还是"延迟的旧请求"，导致服务端资源浪费。第三次握手让客户端有机会拒绝旧的连接请求（发送 RST）。'
+    },
+    {
+        id: 45, tag: '计算机网络', tagClass: 'tag-net',
+        q: 'TCP 报文头部的 SYN 标志位的作用是？',
+        opts: ['确认收到数据', '发起连接', '强制断开连接', '结束连接'],
+        ans: 1,
+        exp: 'B 正确。SYN（Synchronize）用于发起连接。ACK 用于确认收到数据，RST 用于强制断开连接，FIN 用于正常结束连接。'
+    },
+    {
+        id: 46, tag: '计算机网络', tagClass: 'tag-net',
+        q: '三次握手中客户端发送 ACK 时携带的 ack 号是？',
+        opts: ['服务端发来的 seq 值', '服务端发来的 seq + 1', '客户端自己的 seq + 1', '随机数'],
+        ans: 1,
+        exp: 'B 正确。客户端收到服务端的 SYN+ACK（seq = y）后，发送 ACK（ack = y+1）。ack 号表示期望对方下次发送的 seq，同时隐含确认 y 及之前的数据都收到了。'
+    },
+    {
+        id: 47, tag: '计算机网络', tagClass: 'tag-net',
+        q: 'TCP 三次握手中，第二步服务端发送的报文标志位是？',
+        opts: ['SYN', 'ACK', 'SYN+ACK', 'SYN+RST'],
+        ans: 2,
+        exp: 'C 正确。第二步服务端回复 SYN+ACK，同时携带自己的 seq = y 和对客户端 seq = x 的确认 ack = x+1。'
+    },
+
+    // ========== 算法 (48-62) ==========
+    {
+        id: 48, tag: '算法', tagClass: 'tag-algo',
+        q: '下列排序算法中，最坏情况也是 O(n log n) 的是？',
+        opts: ['快速排序', '冒泡排序', '归并排序', '插入排序'],
+        ans: 2,
+        exp: 'C 正确。归并排序采用分治策略，无论数据分布如何，拆分 - 合并的层数固定为 log n，每层代价 O(n)，任何情况下都是 O(n log n)。快排最坏 O(n²)。'
+    },
+    {
+        id: 49, tag: '算法', tagClass: 'tag-algo',
+        q: '快速排序的最坏时间复杂度是？',
+        opts: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)'],
+        ans: 2,
+        exp: 'C 正确。当每次选的 pivot 都是当前子数组的最小或最大元素（如数组已有序且每次都选第一个元素作 pivot），分区极度不均，递归深度 = n，总 O(n²)。'
+    },
+    {
+        id: 50, tag: '算法', tagClass: 'tag-algo',
+        q: '归并排序的空间复杂度是？',
+        opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+        ans: 2,
+        exp: 'C 正确。归并排序不是原地排序，需要辅助数组合并，空间复杂度 O(n)。快速排序是原地排序（通过交换元素实现），空间复杂度 O(log n)~O(n)。'
+    },
+    {
+        id: 51, tag: '算法', tagClass: 'tag-algo',
+        q: '以下排序算法中，稳定排序是？',
+        opts: ['快速排序', '选择排序', '归并排序', '堆排序'],
+        ans: 2,
+        exp: 'C 正确。稳定排序指相等元素的相对顺序在排序前后保持一致。归并排序是稳定的（相等时取左半边的元素先放）；快速排序和选择排序不稳定（分区/交换可能打乱顺序）。'
+    },
+    {
+        id: 52, tag: '算法', tagClass: 'tag-algo',
+        q: '快速排序采用什么策略？',
+        opts: ['动态规划', '分治（Divide and Conquer）', '贪心', '回溯'],
+        ans: 1,
+        exp: 'B 正确。快排分三步：选 pivot → 分区（左边 ≤ pivot ≤ 右边）→ 递归处理左右子数组。分治策略的核心是"拆成小问题分别解决"。'
+    },
+    {
+        id: 53, tag: '算法', tagClass: 'tag-algo',
+        q: '下列哪种方法可以避免快速排序的最坏情况？',
+        opts: ['选第一个元素作 pivot', '三数取中法或随机选取 pivot', '先对数组排序', '用插入排序替换快排'],
+        ans: 1,
+        exp: 'B 正确。三数取中法（取 left/mid/right 的中位数作 pivot）或随机选取 pivot，能避免每次选到最小/最大元素导致的不均衡分区。选第一个/最后一个元素作 pivot 在有序数组下会触发最坏情况。'
+    },
+    {
+        id: 54, tag: '算法', tagClass: 'tag-algo',
+        q: '双重校验锁单例中 volatile 关键字的主要作用是？',
+        opts: ['保证线程互斥', '禁止指令重排序 + 保证可见性', '提高运行速度', '代替 synchronized'],
+        ans: 1,
+        exp: 'B 正确。volatile 两个作用：① 禁止指令重排序（new Singleton 的三步可能被重排为 1→3→2，导致其他线程拿到半初始化对象）；② 保证写 volatile 变量的值对其他线程立即可见。'
+    },
+    {
+        id: 55, tag: '算法', tagClass: 'tag-algo',
+        q: 'new Singleton() 在 JVM 中的三步操作允许重排序为以下哪种？',
+        opts: ['①→②→③（不允许重排）', '①→③→②', '②→①→③', '③→①→②'],
+        ans: 1,
+        exp: 'B 正确。new 操作的三步：①分配内存 → ②调用构造器初始化对象 → ③引用赋值。JVM 允许重排为 ①→③→②（引用先指向未初始化的内存），没有 volatile 时其他线程拿到半初始化对象会报 NPE。'
+    },
+    {
+        id: 56, tag: '算法', tagClass: 'tag-algo',
+        q: '双重校验锁单例中 synchronized(Singleton.class) 属于什么锁？',
+        opts: ['对象锁', '类锁（以 Class 对象为锁标志）', '偏向锁', '自旋锁'],
+        ans: 1,
+        exp: 'B 正确。synchronized(Singleton.class) 锁的是 JVM 中唯一的 Class&lt;Singleton&gt; 对象，是类级别锁。因为 getInstance() 是 static 方法，没有 this，所以用类锁实现所有线程的全局互斥。'
+    },
+    {
+        id: 57, tag: '算法', tagClass: 'tag-algo',
+        q: '饿汉式单例和懒汉式单例的主要区别是？',
+        opts: ['饿汉式线程不安全，懒汉式安全', '饿汉式类加载时创建实例，懒汉式首次调用时创建', '饿汉式需要 synchronized，懒汉式不需要', '没有区别'],
+        ans: 1,
+        exp: 'B 正确。饿汉式：类加载时就创建（private static final Singleton INSTANCE = new Singleton()），简单但应用可能根本不用此实例，浪费资源。懒汉式：首次调用 getInstance() 时才创建，节省资源但需要处理线程安全。'
+    },
+    {
+        id: 58, tag: '算法', tagClass: 'tag-algo',
+        q: '冒泡排序的优化方法是？',
+        opts: ['使用递归', '加 swapped 标记：如果一轮没有交换说明已有序，提前结束', '使用二分查找', '复制数组'],
+        ans: 1,
+        exp: 'B 正确。加 swapped 标志，每轮开始时置 false，有交换则置 true。如果一轮结束后 swapped 仍为 false，说明数组已有序，直接退出。优化后最好情况 O(n)。'
+    },
+    {
+        id: 59, tag: '算法', tagClass: 'tag-algo',
+        q: '插入排序在什么情况下效率最高？',
+        opts: ['数组完全逆序', '数组已基本有序', '数组中有大量重复元素', '数组长度很大'],
+        ans: 1,
+        exp: 'B 正确。插入排序在数组已基本有序时效率最高，最好情况 O(n)（内层 while 几乎不走）。这也是快排优化策略之一：当子数组规模较小时（如 < 10）切换为插入排序。'
+    },
+    {
+        id: 60, tag: '算法', tagClass: 'tag-algo',
+        q: '归并排序的合并过程中，比较两个有序数组的头部元素，取较小的放入辅助数组，这是什么策略？',
+        opts: ['双指针', '贪心', '动态规划', '回溯'],
+        ans: 0,
+        exp: 'A 正确。合并两个有序数组时用双指针（各指向头部），每次取较小的放入辅助数组，两个指针分别向后移动。这是标准的双指针归并策略。'
+    },
+    {
+        id: 61, tag: '算法', tagClass: 'tag-algo',
+        q: '数组原地删除指定字符（要求 O(n)、不生成新数组）常用的解题技巧是？',
+        opts: ['二分查找', '快慢双指针（write / read）', '哈希表', '递归'],
+        ans: 1,
+        exp: 'B 正确。快慢双指针（write / read）是数组原地删除问题的通用解法。快指针 read 遍历数组，遇到要保留的字符就赋值给 write 位置并 write++，遇到要删除的字符则跳过。'
+    },
+    {
+        id: 62, tag: '算法', tagClass: 'tag-algo',
+        q: '快慢双指针（write / read）删除数组元素的时间复杂度和空间复杂度是？',
+        opts: ['O(n²)，O(1)', 'O(n)，O(n)', 'O(n)，O(1)', 'O(log n)，O(1)'],
+        ans: 2,
+        exp: 'C 正确。一次遍历即可完成，时间复杂度 O(n)。原地修改，没有新数组，空间复杂度 O(1)。这是数组原地删除类问题的最优解。'
+    }
+];
+
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+let selected = -1;
+let records = []; // records[idx] = { selected, isCorrect } or undefined
+
+function render() {
+    const area = document.getElementById('quiz-area');
+    if (current >= questions.length) { showResult(); return; }
+
+    const q = questions[current];
+    const rec = records[current];
+    answered = !!rec;
+    selected = rec ? rec.selected : -1;
+    document.getElementById('progressText').textContent = `${current + 1} / ${questions.length}`;
+    document.getElementById('progressFill').style.width = `${((current) / questions.length) * 100}%`;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    let html = `
+        <span class="q-tag ${q.tagClass}">${q.tag}</span>
+        <div class="q-number">第 ${current + 1} 题（共 ${questions.length} 题）</div>
+        <div class="q-text">${q.q}</div>
+        <ul class="options" id="optList">`;
+    q.opts.forEach((o, i) => {
+        const cls = [];
+        if (rec) {
+            cls.push('disabled');
+            if (i === q.ans) cls.push('correct');
+            if (i === rec.selected && i !== q.ans) cls.push('wrong');
+            if (i === q.ans && rec.selected !== q.ans) cls.push('show-correct');
+            if (i === rec.selected) cls.push('selected');
+        }
+        html += `<li data-idx="${i}" class="${cls.join(' ')}" onclick="${rec ? '' : `select(${i})`}">
+            <span class="opt-letter">${letters[i]}</span> ${o}</li>`;
+    });
+
+    const showResult = rec != null;
+    html += `</ul>
+        <div class="btn-row">
+            <button class="btn btn-outline" id="btnPrev" onclick="prevQ()"${current === 0 ? ' style="display:none"' : ''}>← 上一题</button>
+            <button class="btn btn-primary" id="btnConfirm" onclick="confirm()" ${rec || selected === -1 ? 'disabled' : ''}>确认答案</button>
+            <button class="btn btn-next" id="btnNext" onclick="nextQ()" style="${showResult ? '' : 'display:none'}">下一题 →</button>
+        </div>
+        <div class="result-box ${showResult ? 'show' : ''}" id="resultBox">${showResult ? getResultHTML(rec) : ''}</div>`;
+    area.innerHTML = html;
+    document.getElementById('btnConfirm').textContent = '确认答案';
+    if (selected !== -1 && !rec) {
+        document.getElementById('btnConfirm').disabled = false;
+    }
+    rebuildIndex();
+}
+
+function getResultHTML(rec) {
+    const isCorrect = rec.isCorrect;
+    const q = questions[current];
+    const cls = isCorrect ? 'result-correct' : 'result-wrong';
+    const icon = isCorrect ? '✅' : '❌';
+    const label = isCorrect ? '正确！' : '错误！';
+    return `<div class="r-title" style="color:${isCorrect ? 'var(--correct)' : 'var(--wrong)'}">${icon} ${label}</div><div class="r-exp">${q.exp}</div>`;
+}
+
+function select(idx) {
+    const items = document.querySelectorAll('#optList li');
+    if (answered) {
+        // Re-selecting on answered question: modify mode — keep old record until confirm adjusts counts
+        items.forEach((li, i) => {
+            li.className = '';
+            li.classList.toggle('selected', i === idx);
+        });
+        selected = idx;
+        document.getElementById('btnConfirm').disabled = false;
+        document.getElementById('btnConfirm').textContent = '修改答案';
+        document.getElementById('resultBox').innerHTML = '';
+        document.getElementById('resultBox').classList.remove('show');
+        return;
+    }
+    items.forEach((li, i) => {
+        li.classList.toggle('selected', i === idx);
+    });
+    selected = idx;
+    document.getElementById('btnConfirm').disabled = false;
+}
+
+function confirm() {
+    if (selected === -1) return;
+    const q = questions[current];
+    const rec = records[current];
+    const isCorrect = selected === q.ans;
+
+    // Adjust counts if re-answering
+    if (rec) {
+        if (rec.isCorrect && !isCorrect) { correct--; wrong++; }
+        if (!rec.isCorrect && isCorrect) { correct++; wrong--; }
+    } else {
+        if (isCorrect) correct++; else wrong++;
+    }
+
+    // Store record
+    records[current] = { selected, isCorrect };
+
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+
+    saveState();
+    render();
+}
+
+function nextQ() {
+    if (current < questions.length - 1) {
+        current++;
+        render();
+    } else {
+        showResult();
+    }
+}
+
+function prevQ() {
+    if (current > 0) {
+        current--;
+        render();
+    }
+}
+
+function toggleIndex() {
+    document.getElementById('indexPanel').classList.toggle('show');
+}
+
+function rebuildIndex() {
+    const panel = document.getElementById('indexPanel');
+    let html = '';
+    for (let i = 0; i < questions.length; i++) {
+        const rec = records[i];
+        let cls = '';
+        if (i === current) cls = 'current';
+        else if (rec) cls = rec.isCorrect ? 'correct' : 'wrong';
+        html += `<a class="idx-num ${cls}" onclick="jumpTo(${i})">${i + 1}</a>`;
+    }
+    panel.innerHTML = html;
+}
+
+function jumpTo(idx) {
+    current = idx;
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    render();
+}
+
+function saveState() {
+    try {
+        localStorage.setItem('quiz_records', JSON.stringify(records));
+        localStorage.setItem('quiz_correct', correct);
+        localStorage.setItem('quiz_wrong', wrong);
+    } catch(e) {}
+}
+
+function loadState() {
+    try {
+        const r = localStorage.getItem('quiz_records');
+        const c = localStorage.getItem('quiz_correct');
+        const w = localStorage.getItem('quiz_wrong');
+        if (r) {
+            const parsed = JSON.parse(r);
+            // JSON.stringify converts undefined → null for sparse arrays; restore to undefined
+            records = parsed.map(v => v === null ? undefined : v);
+        }
+        if (c !== null) { correct = parseInt(c, 10); }
+        if (w !== null) { wrong = parseInt(w, 10); }
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('wrongCount').textContent = wrong;
+    } catch(e) {}
+}
+
+function showResult() {
+    const total = questions.length;
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('progressText').textContent = `${total} / ${total}`;
+    document.getElementById('progressFill').style.width = '100%';
+
+    const pct = Math.round((correct / total) * 100);
+    const circle = document.getElementById('scoreCircle');
+    circle.textContent = pct + '%';
+    circle.className = `score-circle ${pct >= 60 ? 'score-pass' : 'score-fail'}`;
+    document.getElementById('finalCorrect').textContent = correct;
+    document.getElementById('finalWrong').textContent = wrong;
+    document.getElementById('finalMsg').textContent =
+        pct >= 90 ? '优秀！基础非常扎实！' :
+        pct >= 70 ? '不错！继续巩固薄弱环节。' :
+        pct >= 60 ? '及格线附近，需要系统复习。' :
+        '需要花时间系统复习基础知识。';
+    rebuildIndex();
+}
+
+function restart() {
+    current = 0; correct = 0; wrong = 0; answered = false; selected = -1; records = [];
+    document.getElementById('correctCount').textContent = '0';
+    document.getElementById('wrongCount').textContent = '0';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    try { localStorage.removeItem('quiz_records'); localStorage.removeItem('quiz_correct'); localStorage.removeItem('quiz_wrong'); } catch(e) {}
+    render();
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>

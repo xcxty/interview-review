@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高德地图 + 百度地图 API 入门到精通</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; background: #f5f5f5; color: #333; padding: 20px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { text-align: center; font-size: 28px; margin: 30px 0; color: #f57c00; }
+h1 small { font-size: 14px; color: #999; display: block; margin-top: 6px; }
+.card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 14px 20px; font-size: 18px; font-weight: 600; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; }
+.card-header .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; color: #fff; }
+.tag-beginner { background: #4caf50; }
+.tag-intermediate { background: #ff9800; }
+.tag-advanced { background: #f44336; }
+.card-header .arrow { margin-left: auto; transition: transform .2s; font-size: 14px; color: #999; }
+.card-body { padding: 0 20px 20px; display: none; overflow-x: hidden; }
+.card.open .card-body { display: block; }
+.card.open .arrow { transform: rotate(90deg); }
+.code-block { background: #1e1e1e; color: #d4d4d4; padding: 14px 16px; border-radius: 6px; font-size: 13px; line-height: 1.6; overflow-x: auto; margin: 10px 0; }
+.code-block pre { overflow-x: auto; white-space: pre; }
+.code-block .comment { color: #6a9955; }
+.code-block .keyword { color: #569cd6; }
+.code-block .string { color: #ce9178; }
+.code-block .type { color: #4ec9b0; }
+.code-block .literal { color: #b5cea8; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+th, td { border: 1px solid #e0e0e0; padding: 8px 12px; text-align: left; font-size: 14px; word-break: break-word; }
+th { background: #fafafa; font-weight: 600; }
+td code { word-break: break-all; font-size: 12px; }
+.highlight { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 14px; margin: 10px 0; font-size: 14px; border-radius: 0 4px 4px 0; }
+.warn { background: #fce4ec; border-left: 4px solid #e53935; padding: 10px 14px; margin: 10px 0; font-size: 14px; border-radius: 0 4px 4px 0; }
+ul, ol { padding-left: 20px; font-size: 14px; line-height: 1.8; }
+p { font-size: 14px; line-height: 1.7; margin: 8px 0; }
+.split { display: flex; gap: 14px; flex-wrap: wrap; }
+.split > * { flex: 1; min-width: 280px; }
+.mention { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.mention.blue { background: #e3f2fd; color: #1565c0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🗺️ 高德地图 + 百度地图 API 入门到精通 <small>地图集成 | 自定义绘制 | 图层管理 | 可视化交互</small></h1>
+
+<!-- ============ 0: 选型 ============ -->
+<div class="card open">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 0. 高德 vs 百度 对比
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>维度</th><th>高德地图 <span class="mention">AMap</span></th><th>百度地图 <span class="mention blue">BMap</span></th></tr>
+<tr><td>坐标系</td><td><strong>GCJ-02</strong>（火星坐标）</td><td><strong>BD-09</strong>（百度坐标，在 GCJ-02 上二次加密）</td></tr>
+<tr><td>JS SDK</td><td>AMap 命名空间</td><td>BMap 命名空间</td></tr>
+<tr><td>Android SDK</td><td>3D/2D 地图包</td><td>地图 SDK + 定位/检索包</td></tr>
+<tr><td>自动唤起 App</td><td>URL Scheme：<code>androidamap://</code></td><td>URL Scheme：<code>baidumap://</code></td></tr>
+<tr><td>优势</td><td>高德内嵌于阿里系生态、POI 丰富</td><td>百度 AI 能力、全景图丰富</td></tr>
+<tr><td>适用场景</td><td>国内主流，电商/O2O/物流</td><td>需百度生态（如搜索、智能小程序）</td></tr>
+</table>
+<div class="highlight">
+<strong>坐标互转（重要！）：</strong> WGS-84（GPS 原生）→ GCJ-02（高德/谷歌中国）→ BD-09（百度）。<br>
+高德只认 GCJ-02，百度只认 BD-09。用错坐标会导致偏移 500m+。
+</div>
+</div>
+</div>
+
+<!-- ============ 1 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 1. 申请 Key &amp; 地图初始化
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 1. 引入 SDK</span>
+&lt;script src=<span class="string">"https://webapi.amap.com/maps?v=2.0&key=你的Key"</span>&gt;&lt;/script&gt;
+
+<span class="comment">// 2. HTML 容器</span>
+&lt;div id=<span class="string">"map"</span> style=<span class="string">"width:100%;height:500px"</span>&gt;&lt;/div&gt;
+
+<span class="comment">// 3. 初始化地图</span>
+<span class="type">const</span> map = <span class="keyword">new</span> AMap.Map(<span class="string">'map'</span>, {
+    zoom: 13,
+    center: [116.397428, 39.90923],  <span class="comment">// [经度, 纬度] GCJ-02</span>
+    layers: [AMap.createDefaultLayer()],
+    viewMode: <span class="string">'2D'</span>                 <span class="comment">// 默认2D，可选 '3D'</span>
+});</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 1. 引入 SDK</span>
+&lt;script src=<span class="string">"https://api.map.baidu.com/api?v=3.0&ak=你的AK"</span>&gt;&lt;/script&gt;
+
+<span class="comment">// 2. HTML 容器</span>
+&lt;div id=<span class="string">"map"</span> style=<span class="string">"width:100%;height:500px"</span>&gt;&lt;/div&gt;
+
+<span class="comment">// 3. 初始化地图</span>
+<span class="type">const</span> map = <span class="keyword">new</span> BMap.Map(<span class="string">'map'</span>);
+<span class="type">const</span> point = <span class="keyword">new</span> BMap.Point(116.404, 39.915);
+map.centerAndZoom(point, 15);
+map.enableScrollWheelZoom();          <span class="comment">// 滚轮缩放</span></pre>
+</div>
+</div>
+</div>
+
+<h4>Key 申请流程</h4>
+<table>
+<tr><th>平台</th><th>申请地址</th><th>Android 需配置</th></tr>
+<tr><td>高德</td><td>lbs.amap.com → 控制台 → 应用管理</td><td>SHA1 + PackageName（安全码 SHA1;包名）</td></tr>
+<tr><td>百度</td><td>lbsyun.baidu.com → 控制台 → 应用管理</td><td>SHA1 + PackageName</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 2. 基础地图控制
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 地图级别控制</span>
+map.setZoom(12);
+map.getZoom();
+
+<span class="comment">// 中心点</span>
+map.setCenter([116.3, 39.9]);
+map.getCenter();
+
+<span class="comment">// 缩放范围限制</span>
+map.setLimitBounds([
+    [116.0, 39.5],
+    [117.0, 40.5]
+]);
+
+<span class="comment">// 地图事件</span>
+map.on(<span class="string">'click'</span>, (e) => {
+    <span class="keyword">const</span> [lng, lat] = e.lnglat.toArray();
+});
+
+<span class="comment">// 控件</span>
+map.addControl(<span class="keyword">new</span> AMap.ToolBar());       <span class="comment">// 缩放/平移</span>
+map.addControl(<span class="keyword">new</span> AMap.Scale());         <span class="comment">// 比例尺</span>
+map.addControl(<span class="keyword">new</span> AMap.MapType());        <span class="comment">// 卫星/地图切换</span></pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 地图级别控制</span>
+map.setZoom(12);
+map.getZoom();
+
+<span class="comment">// 中心点</span>
+map.centerAndZoom(<span class="keyword">new</span> BMap.Point(116.3, 39.9), 12);
+map.getCenter();
+
+<span class="comment">// 缩放范围限制</span>
+map.setMinZoom(10);
+map.setMaxZoom(18);
+
+<span class="comment">// 地图事件</span>
+map.addEventListener(<span class="string">"click"</span>, (e) => {
+    <span class="keyword">const</span> { lng, lat } = e.point;
+});
+
+<span class="comment">// 控件</span>
+map.addControl(<span class="keyword">new</span> BMap.NavigationControl());  <span class="comment">// 缩放</span>
+map.addControl(<span class="keyword">new</span> BMap.ScaleControl());        <span class="comment">// 比例尺</span>
+map.addControl(<span class="keyword">new</span> BMap.MapTypeControl());       <span class="comment">// 地图类型</span>
+map.addControl(<span class="keyword">new</span> BMap.OverviewMapControl());   <span class="comment">// 缩略图</span></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-beginner">入门</span> 3. 标注 &amp; 信息窗口
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 单个标注</span>
+<span class="type">const</span> marker = <span class="keyword">new</span> AMap.Marker({
+    position: [116.397, 39.908],
+    title: <span class="string">'天安门'</span>,
+    label: { content: <span class="string">'天安门'</span>, offset: [0, -30] },
+    icon: <span class="keyword">new</span> AMap.Icon({
+        size: <span class="keyword">new</span> AMap.Size(32, 32),
+        image: <span class="string">'https://.../marker.png'</span>
+    })
+});
+map.add(marker);
+
+<span class="comment">// 信息窗口</span>
+<span class="type">const</span> info = <span class="keyword">new</span> AMap.InfoWindow({
+    content: <span class="string">'&lt;div&gt;天安门广场&lt;br&gt;地址：北京市东城区&lt;/div&gt;'</span>,
+    offset: <span class="keyword">new</span> AMap.Pixel(0, -30)
+});
+marker.on(<span class="string">'click'</span>, () => info.open(map, marker.getPosition()));
+
+<span class="comment">// 批量标注（数据量大时用 MassMarks）</span>
+<span class="type">const</span> mass = <span class="keyword">new</span> AMap.MassMarks(data, {
+    opacity: 0.8,
+    zIndex: 111,
+    cursor: <span class="string">'pointer'</span>
+});
+mass.setMap(map);</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 单个标注</span>
+<span class="type">const</span> point = <span class="keyword">new</span> BMap.Point(116.404, 39.915);
+<span class="type">const</span> marker = <span class="keyword">new</span> BMap.Marker(point);
+marker.setTitle(<span class="string">'天安门'</span>);
+marker.setLabel(<span class="keyword">new</span> BMap.Label(<span class="string">'天安门'</span>, {
+    offset: <span class="keyword">new</span> BMap.Size(0, -30)
+}));
+map.addOverlay(marker);
+
+<span class="comment">// 自定义图标</span>
+<span class="type">const</span> icon = <span class="keyword">new</span> BMap.Icon(<span class="string">'marker.png'</span>,
+    <span class="keyword">new</span> BMap.Size(32, 32));
+marker.setIcon(icon);
+
+<span class="comment">// 信息窗口</span>
+<span class="type">const</span> info = <span class="keyword">new</span> BMap.InfoWindow(
+    <span class="string">'&lt;div&gt;天安门广场&lt;br&gt;地址：北京市东城区&lt;/div&gt;'</span>,
+    { width: 200 }
+);
+marker.addEventListener(<span class="string">'click'</span>, () => map.openInfoWindow(info, point));
+
+<span class="comment">// 海量标注（点聚合）</span>
+<span class="type">const</span> mgr = <span class="keyword">new</span> BMap.PointCollection(points, {
+    shapeSize: 20, color: <span class="string">'#f00'</span>, size: 20
+});
+mgr.setMap(map);</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 4. 覆盖物：折线 &amp; 多边形 &amp; 圆
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 折线</span>
+<span class="type">const</span> polyline = <span class="keyword">new</span> AMap.Polyline({
+    path: [
+        [116.3689, 39.9133],
+        [116.3821, 39.9105],
+        [116.3982, 39.9116]
+    ],
+    strokeColor: <span class="string">'#3366FF'</span>,
+    strokeWeight: 4,
+    strokeStyle: <span class="string">'solid'</span>,
+    lineJoin: <span class="string">'round'</span>
+});
+map.add(polyline);
+
+<span class="comment">// 多边形</span>
+<span class="type">const</span> polygon = <span class="keyword">new</span> AMap.Polygon({
+    path: [<span class="comment">// 外环坐标数组</span>
+        [116.36, 39.91], [116.40, 39.91],
+        [116.40, 39.93], [116.36, 39.93]
+    ],
+    fillColor: <span class="string">'rgba(51,102,255,0.3)'</span>,
+    strokeColor: <span class="string">'#3366FF'</span>
+});
+map.add(polygon);
+
+<span class="comment">// 圆形</span>
+<span class="type">const</span> circle = <span class="keyword">new</span> AMap.Circle({
+    center: [116.39, 39.91],
+    radius: 500,
+    fillColor: <span class="string">'rgba(255,0,0,0.2)'</span>,
+    strokeColor: <span class="string">'#f00'</span>
+});
+map.add(circle);
+
+<span class="comment">// 编辑器（让用户拖拽编辑）</span>
+<span class="type">const</span> editor = <span class="keyword">new</span> AMap.PolyEditor(map, polygon);
+editor.open();</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 折线</span>
+<span class="type">const</span> polyline = <span class="keyword">new</span> BMap.Polyline([
+    <span class="keyword">new</span> BMap.Point(116.3689, 39.9133),
+    <span class="keyword">new</span> BMap.Point(116.3821, 39.9105),
+    <span class="keyword">new</span> BMap.Point(116.3982, 39.9116)
+], {
+    strokeColor: <span class="string">'#3366FF'</span>,
+    strokeWeight: 4,
+    strokeOpacity: 0.8
+});
+map.addOverlay(polyline);
+
+<span class="comment">// 多边形</span>
+<span class="type">const</span> polygon = <span class="keyword">new</span> BMap.Polygon([
+    <span class="keyword">new</span> BMap.Point(116.36, 39.91),
+    <span class="keyword">new</span> BMap.Point(116.40, 39.91),
+    <span class="keyword">new</span> BMap.Point(116.40, 39.93),
+    <span class="keyword">new</span> BMap.Point(116.36, 39.93)
+], {
+    fillColor: <span class="string">'rgba(51,102,255,0.3)'</span>,
+    strokeColor: <span class="string">'#3366FF'</span>
+});
+map.addOverlay(polygon);
+
+<span class="comment">// 圆形</span>
+<span class="type">const</span> circle = <span class="keyword">new</span> BMap.Circle(
+    <span class="keyword">new</span> BMap.Point(116.39, 39.91), 500,
+    { fillColor: <span class="string">'rgba(255,0,0,0.2)'</span>,
+      strokeColor: <span class="string">'#f00'</span> }
+);
+map.addOverlay(circle);
+
+<span class="comment">// 编辑折线</span>
+<span class="type">const</span> editor = <span class="keyword">new</span> BMap.PolylineEditor(map, polyline);
+editor.open();</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 5. 图层管理
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 内置图层类型</span>
+<span class="comment">// 默认图层（路网/卫星）</span>
+<span class="type">const</span> satellite = <span class="keyword">new</span> AMap.TileLayer.Satellite();
+satellite.setMap(map);              <span class="comment">// 添加到地图</span>
+
+<span class="comment">// 交通路况</span>
+<span class="type">const</span> traffic = <span class="keyword">new</span> AMap.TileLayer.Traffic();
+traffic.show();
+
+<span class="comment">// 热力图</span>
+<span class="type">const</span> heatmap = <span class="keyword">new</span> AMap.Heatmap(map, {
+    radius: 25,
+    opacity: [0, 0.8],
+    gradient: { 0.4: 'rgb(0,255,255)',
+                0.6: 'rgb(0,255,0)',
+                0.8: 'rgb(255,255,0)',
+                1.0: 'rgb(255,0,0)' }
+});
+heatmap.setDataSet({
+    data: heatmapData,              <span class="comment">// [{ lng, lat, count }]</span>
+    max: 100
+});
+
+<span class="comment">// 自定义图层（图片叠加）</span>
+<span class="type">const</span> imageLayer = <span class="keyword">new</span> AMap.ImageLayer({
+    bounds: <span class="keyword">new</span> AMap.Bounds(
+        [116.0, 39.5], [116.8, 40.2]),
+    image: <span class="string">'floorplan.png'</span>,
+    opacity: 0.7
+});
+map.add(imageLayer);
+
+<span class="comment">// 显示/隐藏所有覆盖物</span>
+map.setMapStyle(<span class="string">'amap://styles/light'</span>);  <span class="comment">// 切换样式</span></pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 内置图层</span>
+<span class="comment">// 卫星</span>
+map.setMapType(BMAP_SATELLITE_MAP);
+<span class="comment">// 路网</span>
+map.setMapType(BMAP_NORMAL_MAP);
+<span class="comment">// 混合</span>
+map.setMapType(BMAP_HYBRID_MAP);
+
+<span class="comment">// 交通路况</span>
+<span class="type">const</span> traffic = <span class="keyword">new</span> BMap.TrafficLayer();
+map.addTileLayer(traffic);
+
+<span class="comment">// 热力图</span>
+<span class="type">const</span> heatmap = <span class="keyword">new</span> BMap.HeatmapRenderer({
+    radius: 25,
+    opacity: 0.8,
+    gradient: { ... }
+});
+<span class="comment">// 加载数据</span>
+heatmap.setDataSet({ data: heatmapData, max: 100 });
+
+<span class="comment">// 自定义覆盖物图层</span>
+<span class="type">class</span> CustomLayer <span class="keyword">extends</span> BMap.Overlay {
+    initialize(map) { ... }
+    draw() { ... }
+}
+map.addOverlay(<span class="keyword">new</span> CustomLayer());
+
+<span class="comment">// 个性化地图（需密钥配置）</span>
+<span class="comment">// 在开发者后台设置样式ID</span>
+<span class="comment">// 加载时传入</span>
+<span class="type">const</span> map = <span class="keyword">new</span> BMap.Map(<span class="string">'map'</span>, {
+    mapStyle: { styleId: <span class="string">'你的styleId'</span> }
+});</pre>
+</div>
+</div>
+</div>
+
+<h4>图层管理核心概念</h4>
+<table>
+<tr><th>图层类型</th><th>说明</th><th>适用</th></tr>
+<tr><td><strong>底图层</strong></td><td>路网/卫星图，一般默认即加载</td><td>所有地图</td></tr>
+<tr><td><strong>覆盖图层</strong></td><td>标记、折线、多边形等覆盖物</td><td>业务数据展示</td></tr>
+<tr><td><strong>热力图</strong></td><td>密度分布可视化</td><td>人群/车辆/事件分布</td></tr>
+<tr><td><strong>路况图层</strong></td><td>实时交通流量</td><td>导航/出行</td></tr>
+<tr><td><strong>自定义图层</strong></td><td>图片/Canvas/Three.js 叠加</td><td>室内地图、数据大屏</td></tr>
+<tr><td><strong>点聚合</strong></td><td>海量点自动聚散</td><td>千/万级以上标注</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 6. POI 检索 &amp; 地理编码
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// POI 搜索</span>
+<span class="type">const</span> placeSearch = <span class="keyword">new</span> AMap.PlaceSearch({
+    city: <span class="string">'北京'</span>,
+    pageSize: 20,
+    type: <span class="string">'餐饮'</span>
+});
+placeSearch.search(<span class="string">'火锅'</span>, (status, result) => {
+    <span class="keyword">if</span> (status === <span class="string">'complete'</span>) {
+        result.poiList.pois.forEach(poi => {
+            <span class="keyword">const</span> { name, address, location } = poi;
+        });
+    }
+});
+
+<span class="comment">// 周边搜索</span>
+placeSearch.searchNearBy(<span class="string">'咖啡'</span>,
+    [116.39, 39.91], 1000);
+
+<span class="comment">// 地理编码（地址→坐标）</span>
+<span class="type">const</span> geocoder = <span class="keyword">new</span> AMap.Geocoder();
+geocoder.getLocation(<span class="string">'北京市东城区'</span>,
+    (status, result) => {
+        <span class="keyword">const</span> lnglat = result.geocodes[0].location;
+    });
+
+<span class="comment">// 逆地理编码（坐标→地址）</span>
+geocoder.getAddress([116.39, 39.91],
+    (status, result) => {
+        <span class="keyword">const</span> address = result.regeocode.formattedAddress;
+    });</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// POI 搜索</span>
+<span class="type">const</span> local = <span class="keyword">new</span> BMap.LocalSearch(map, {
+    pageCapacity: 20,
+    renderOptions: { autoViewport: <span class="literal">true</span> }
+});
+local.search(<span class="string">'火锅'</span>);
+local.setSearchCompleteCallback(results => {
+    results.forEach(poi => {
+        <span class="keyword">const</span> { title, address, point } = poi;
+    });
+});
+
+<span class="comment">// 周边搜索</span>
+local.searchNearby(<span class="string">'咖啡'</span>,
+    <span class="keyword">new</span> BMap.Point(116.39, 39.91), 1000);
+
+<span class="comment">// 地理编码</span>
+<span class="type">const</span> geocoder = <span class="keyword">new</span> BMap.Geocoder();
+geocoder.getPoint(<span class="string">'北京市东城区'</span>, (point) => {
+    <span class="comment">// point.lng, point.lat</span>
+});
+
+<span class="comment">// 逆地理编码</span>
+geocoder.getLocation(
+    <span class="keyword">new</span> BMap.Point(116.39, 39.91),
+    (result) => {
+        <span class="keyword">const</span> address = result.address;
+    });</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 7. 路线规划 &amp; 导航
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 驾车路线规划</span>
+<span class="type">const</span> driving = <span class="keyword">new</span> AMap.Driving({
+    policy: AMap.DrivingPolicy.LEAST_TIME
+});
+driving.search(
+    <span class="keyword">new</span> AMap.LngLat(116.39, 39.91),   <span class="comment">// 起点</span>
+    <span class="keyword">new</span> AMap.LngLat(116.42, 39.93),   <span class="comment">// 终点</span>
+    (status, result) => {
+        <span class="keyword">if</span> (status === <span class="string">'complete'</span>) {
+            <span class="comment">// 绘制路线</span>
+            <span class="type">const</span> route = result.routes[0];
+            <span class="type">const</span> path = route.steps.flatMap(
+                s => s.path.map(p => [p.lng, p.lat]));
+            <span class="keyword">new</span> AMap.Polyline({ path }).setMap(map);
+
+            <span class="comment">// 行程信息</span>
+            console.log(route.distance, route.time);
+        }
+    }
+);
+
+<span class="comment">// 步行/骑行</span>
+<span class="type">const</span> walking = <span class="keyword">new</span> AMap.Walking();
+walking.search(start, end, callback);
+
+<span class="comment">// 唤起高德App导航</span>
+<span class="keyword">const</span> url = <span class="string">`androidamap://navi?sourceApplication=myapp&poiname=f&lat=39.9&lon=116.4&dev=0&style=2`</span>;
+window.location.href = url;</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 驾车路线规划</span>
+<span class="type">const</span> driving = <span class="keyword">new</span> BMap.DrivingRoute(map, {
+    onSearchComplete: (result) => {
+        <span class="keyword">if</span> (driving.getStatus() === BMAP_STATUS_SUCCESS) {
+            <span class="type">const</span> plan = result.getPlan(0);
+            <span class="comment">// 获取路线点</span>
+            <span class="type">const</span> points = [];
+            plan.getRoute(i => {
+                points.push(...i.getPath());
+            });
+            <span class="comment">// 绘制</span>
+            <span class="keyword">new</span> BMap.Polyline(points).setMap(map);
+
+            <span class="comment">// 行程信息</span>
+            console.log(plan.getDistance(), plan.getDuration());
+        }
+    }
+});
+driving.search(
+    <span class="keyword">new</span> BMap.Point(116.39, 39.91),
+    <span class="keyword">new</span> BMap.Point(116.42, 39.93)
+);
+
+<span class="comment">// 步行</span>
+<span class="type">const</span> walk = <span class="keyword">new</span> BMap.WalkingRoute(map);
+walk.search(start, end);
+
+<span class="comment">// 唤起百度App导航</span>
+<span class="keyword">const</span> url = <span class="string">`baidumap://map/direction?origin=39.9,116.4&destination=39.93,116.42&coord_type=bd09ll&mode=driving`</span>;
+window.location.href = url;</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-intermediate">进阶</span> 8. 点聚合 &amp; 海量数据
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 1. 普通点聚合</span>
+<span class="type">const</span> clusterer = <span class="keyword">new</span> AMap.MarkerClusterer(map, markers, {
+    gridSize: 60,
+    minClusterSize: 2,
+    maxZoom: 16,
+    renderMarker(ctx) {               <span class="comment">// 自定义样式</span>
+        <span class="keyword">const</span> { count } = ctx.clusterData;
+        ctx.marker.setContent(
+            <span class="string">`&lt;div&gt;${count}个点&lt;/div&gt;`</span>);
+    }
+});
+
+<span class="comment">// 2. MassMarks（10万+ 数据级）</span>
+<span class="type">const</span> mass = <span class="keyword">new</span> AMap.MassMarks(data, {
+    opacity: 0.8,
+    cursor: <span class="string">'pointer'</span>,
+    style: [
+        { url: <span class="string">'dot.png'</span>, size: [8, 8], anchor: [4, 4] },
+        { url: <span class="string">'dot_active.png'</span>, size: [12, 12], anchor: [6, 6] }
+    ]
+});
+mass.setMap(map);
+mass.on(<span class="string">'click'</span>, (e) => {          <span class="comment">// 点击事件</span>
+    <span class="comment">// e.data 拿到对应数据</span>
+});</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 1. MarkerClusterer 点聚合</span>
+<span class="type">const</span> clusterer = <span class="keyword">new</span> BMapLib.MarkerClusterer(map, {
+    markers: markers,
+    gridSize: 60,
+    maxZoom: 16,
+    isAverangeCenter: <span class="literal">true</span>       <span class="comment">// 聚合点居中</span>
+});
+<span class="comment">// 需额外引用 MarkerClusterer.js</span>
+
+<span class="comment">// 2. PointCollection 海量点</span>
+<span class="type">const</span> points = rawData.map(d =>
+    <span class="keyword">new</span> BMap.Point(d.lng, d.lat));
+
+<span class="type">const</span> collection = <span class="keyword">new</span> BMap.PointCollection(points, {
+    color: <span class="string">'#e00'</span>,
+    size: 8,
+    opacity: 0.6,
+    shape: BMAP_POINT_SHAPE_CIRCLE
+});
+collection.setMap(map);
+
+<span class="comment">// 更新数据</span>
+collection.setPoints(newPoints);</pre>
+</div>
+</div>
+</div>
+
+<div class="highlight">
+<strong>海量数据性能建议：</strong><br>
+- ≤ 1k 个标准 Marker 没问题<br>
+- 1k~10k 用 点聚合（MarkerClusterer）<br>
+- 10k+ 用 海量点（高德 MassMarks / 百度 PointCollection）<br>
+- 100k+ 考虑 Canvas 自定义图层 + 按视野范围动态加载
+</div>
+</div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 9. 自定义绘制与可视化
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+
+<h4>高德 — AMap.CustomLayer（Canvas / Three.js）</h4>
+<div class="code-block">
+<pre><span class="comment">// Canvas 自定义图层</span>
+<span class="type">const</span> canvasLayer = <span class="keyword">new</span> AMap.CustomLayer(canvasEl, {
+    zooms: [3, 18],
+    alwaysRender: <span class="literal">true</span>
+});
+canvasLayer.render = <span class="keyword">function</span>() {
+    <span class="comment">// 获取当前视野范围</span>
+    <span class="type">const</span> bounds = map.getBounds();
+    <span class="type">const</span> zoom = map.getZoom();
+    <span class="comment">// Canvas 绘制逻辑</span>
+    <span class="type">const</span> ctx = canvasEl.getContext(<span class="string">'2d'</span>);
+    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    <span class="comment">// 将经纬度转为像素坐标</span>
+    data.forEach(d => {
+        <span class="type">const</span> pixel = map.lngLatToContainer(
+            <span class="keyword">new</span> AMap.LngLat(d.lng, d.lat));
+        ctx.beginPath();
+        ctx.arc(pixel.x, pixel.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+};
+canvasLayer.setMap(map);
+
+<span class="comment">// 结合 Three.js 3D 渲染</span>
+<span class="comment">// 高德 2.0 支持 ThreeLayer</span>
+<span class="type">const</span> threeLayer = <span class="keyword">new</span> AMap.ThreeLayer({
+    zIndex: 110
+});
+threeLayer.setMap(map);
+threeLayer.on(<span class="string">'complete'</span>, () => {
+    <span class="type">const</span> scene = threeLayer.getScene();
+    <span class="comment">// 添加 Three.js 物体...</span>
+});</pre>
+</div>
+
+<h4>百度 — 自定义覆盖物 + WebGL 图层</h4>
+<div class="code-block">
+<pre><span class="comment">// 自定义覆盖物</span>
+<span class="type">class</span> PriceOverlay <span class="keyword">extends</span> BMap.Overlay {
+    <span class="keyword">constructor</span>(point, price) {
+        <span class="keyword">super</span>();
+        <span class="keyword">this</span>._point = point;
+        <span class="keyword">this</span>._price = price;
+    }
+    initialize(map) {
+        <span class="keyword">this</span>._map = map;
+        <span class="keyword">this</span>._div = document.createElement(<span class="string">'div'</span>);
+        <span class="keyword">this</span>._div.style.cssText =
+            <span class="string">'position:absolute;background:#fff;'</span> +
+            <span class="string">'border:2px solid #f00;border-radius:8px;'</span> +
+            <span class="string">'padding:4px 10px;font-size:14px;'</span> +
+            <span class="string">'white-space:nowrap;'</span>;
+        <span class="keyword">this</span>._div.innerHTML =
+            <span class="string">`¥${this._price}`</span>;
+        map.getPanes().labelPane.appendChild(<span class="keyword">this</span>._div);
+        <span class="keyword">return</span> <span class="keyword">this</span>._div;
+    }
+    draw() {
+        <span class="type">const</span> pixel = <span class="keyword">this</span>._map.pointToOverlayPixel(<span class="keyword">this</span>._point);
+        <span class="keyword">this</span>._div.style.left = pixel.x + <span class="string">'px'</span>;
+        <span class="keyword">this</span>._div.style.top  = pixel.y + <span class="string">'px'</span>;
+    }
+}
+
+<span class="comment">// 使用</span>
+map.addOverlay(<span class="keyword">new</span> PriceOverlay(
+    <span class="keyword">new</span> BMap.Point(116.4, 39.91), <span class="string">'88.00'</span>));
+
+<span class="comment">// 百度 WebGL 图层（3D 渲染）</span>
+<span class="comment">// 需引入 Mapvgl</span>
+<span class="type">const</span> view = <span class="keyword">new</span> mapvgl.View({ map });
+<span class="type">const</span> layer = <span class="keyword">new</span> mapvgl.PointLayer({
+    blend: 'additive',
+    color: '#f00',
+    size: 10
+});
+layer.setData(data);</pre>
+</div>
+</div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 10. 动画 &amp; 轨迹回放
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 标记动画（跳动/弹跳）</span>
+marker.setAnimation(<span class="string">'AMAP_ANIMATION_BOUNCE'</span>);
+marker.setAnimation(<span class="string">'AMAP_ANIMATION_DROP'</span>);  <span class="comment">// 掉落</span>
+
+<span class="comment">// 标记移动动画</span>
+marker.moveTo([116.4, 39.92], {
+    duration: 2000,               <span class="comment">// 2秒</span>
+    delay: 100,
+    autoRotation: <span class="literal">true</span>
+});
+
+<span class="comment">// 轨迹回放（MoveLine）</span>
+<span class="type">const</span> line = <span class="keyword">new</span> AMap.MoveLine({
+    <span class="comment">// 轨迹点</span>
+    path: trajectoryPoints,
+    marker: <span class="keyword">new</span> AMap.Marker({
+        icon: <span class="string">'car.png'</span>,
+        offset: [-16, -16]
+    })
+});
+line.start();                     <span class="comment">// 开始回放</span>
+line.pause();                     <span class="comment">// 暂停</span>
+line.resume();                    <span class="comment">// 继续</span>
+line.stop();                      <span class="comment">// 停止</span>
+
+<span class="comment">// 视角动画</span>
+map.setZoomAndCenter(15, [116.4, 39.92], <span class="literal">true</span>, 1000);</pre>
+</div>
+</div>
+<div>
+<h4>百度 <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// 标记动画需手动实现 requestAnimationFrame</span>
+<span class="comment">// 移动标记</span>
+<span class="type">function</span> moveMarker(marker, target, duration) {
+    <span class="type">const</span> start = marker.getPosition();
+    <span class="type">const</span> startTime = performance.now();
+
+    <span class="type">function</span> animate(time) {
+        <span class="type">const</span> t = Math.min((time - startTime) / duration, 1);
+        <span class="type">const</span> lng = start.lng + (target.lng - start.lng) * t;
+        <span class="type">const</span> lat = start.lat + (target.lat - start.lat) * t;
+        marker.setPosition(<span class="keyword">new</span> BMap.Point(lng, lat));
+        <span class="keyword">if</span> (t &lt; 1) requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+}
+
+<span class="comment">// 视角动画</span>
+map.centerAndZoom(<span class="keyword">new</span> BMap.Point(116.4, 39.92), 16);
+map.panTo(<span class="keyword">new</span> BMap.Point(116.5, 39.9));  <span class="comment">// 平滑移动</span></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 11. 坐标转换（重中之重）
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="code-block">
+<pre><span class="comment">// WGS-84（GPS取的原始坐标）→ GCJ-02（高德/Google中国/腾讯）→ BD-09（百度）</span>
+<span class="comment">// 高德和百度都有转换 API，也可以用公式</span>
+
+<span class="comment">// 方案一：高德坐标转换</span>
+AMap.convertFrom(gpsLngLats, <span class="string">'gps'</span>, (status, result) => {
+    <span class="comment">// result.locations 转换后的 GCJ-02 坐标</span>
+});
+
+<span class="comment">// 方案二：百度坐标转换</span>
+<span class="type">const</span> convertor = <span class="keyword">new</span> BMap.Convertor();
+convertor.translate(gpsPoints, 1, 5,  <span class="comment">// 1(GPS)→5(百度)</span>
+    result => { } );
+
+<span class="comment">// 方案三：前端公式互转（推荐，避免网络请求）</span>
+<span class="comment">// WGS-84 → GCJ-02（近似公式）</span>
+<span class="keyword">function</span> wgs84ToGcj02(lng, lat) {
+    <span class="keyword">const</span> a = 6378245.0;
+    <span class="keyword">const</span> ee = 0.00669342162296594323;
+    <span class="keyword">let</span> dlat = transformLat(lng - 105.0, lat - 35.0);
+    <span class="keyword">let</span> dlng = transformLng(lng - 105.0, lat - 35.0);
+    <span class="keyword">let</span> radlat = lat / 180.0 * Math.PI;
+    <span class="keyword">let</span> magic = Math.sin(radlat);
+    magic = 1 - ee * magic * magic;
+    <span class="keyword">let</span> sqrtmagic = Math.sqrt(magic);
+    dlat = (dlat * 180.0) / ((a * (1 - ee)) / (magic * sqrtmagic) * Math.PI);
+    dlng = (dlng * 180.0) / (a / sqrtmagic * Math.cos(radlat) * Math.PI);
+    <span class="keyword">return</span> { lng: lng + dlng, lat: lat + dlat };
+}
+
+<span class="comment">// GCJ-02 → BD-09</span>
+<span class="keyword">function</span> gcj02ToBd09(lng, lat) {
+    <span class="keyword">const</span> x = lng, y = lat;
+    <span class="keyword">const</span> z = Math.sqrt(x*x + y*y) + 0.00002 * Math.sin(y * Math.PI);
+    <span class="keyword">const</span> theta = Math.atan2(y, x) + 0.000003 * Math.cos(x * Math.PI);
+    <span class="keyword">return</span> {
+        lng: z * Math.cos(theta) + 0.0065,
+        lat: z * Math.sin(theta) + 0.006
+    };
+}</pre>
+</div>
+
+<div class="warn">
+<strong>⚠️ 坐标错误后果：</strong>用 WGS-84 直接在高德/百度上显示会偏移 500m~1000m。定位、导航、POI 搜索全部不准。一定要确认坐标系。
+</div>
+
+<table>
+<tr><th>源坐标</th><th>目标平台</th><th>处理</th></tr>
+<tr><td>GPS 硬件（WGS-84）</td><td>高德</td><td>WGS-84 → GCJ-02</td></tr>
+<tr><td>GPS 硬件（WGS-84）</td><td>百度</td><td>WGS-84 → GCJ-02 → BD-09</td></tr>
+<tr><td>高德（GCJ-02）</td><td>百度</td><td>GCJ-02 → BD-09</td></tr>
+<tr><td>百度（BD-09）</td><td>高德</td><td>BD-09 → GCJ-02</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 12. Android 原生集成 &amp; 生命周期
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<div class="split">
+<div>
+<h4>高德 Android <span class="mention">AMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// build.gradle</span>
+implementation(<span class="string">'com.amap.api:3dmap:9.8.0'</span>)
+implementation(<span class="string">'com.amap.api:search:9.7.0'</span>)
+implementation(<span class="string">'com.amap.api:location:6.4.0'</span>)
+
+<span class="comment">// AndroidManifest.xml</span>
+&lt;meta-data
+    android:name=<span class="string">"com.amap.api.v2.apikey"</span>
+    android:value=<span class="string">"你的Key"</span>/&gt;
+
+<span class="comment">// Activity 中</span>
+<span class="keyword">public class</span> MapActivity <span class="keyword">extends</span> FragmentActivity {
+    <span class="keyword">private</span> MapView mapView;
+    <span class="keyword">private</span> AMap aMap;
+
+    @Override
+    <span class="keyword">protected void</span> onCreate(Bundle savedInstanceState) {
+        <span class="keyword">super</span>.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_map);
+
+        mapView = findViewById(R.id.map);
+        mapView.onCreate(savedInstanceState);    <span class="comment">// 必须</span>
+        aMap = mapView.getMap();
+    }
+
+    <span class="comment">// 生命周期绑定（必须！否则泄漏）</span>
+    @Override <span class="keyword">protected void</span> onResume()  { mapView.onResume(); }
+    @Override <span class="keyword">protected void</span> onPause()   { mapView.onPause(); }
+    @Override <span class="keyword">protected void</span> onDestroy() { mapView.onDestroy(); }
+    @Override <span class="keyword">protected void</span> onSaveInstanceState(Bundle out) {
+        <span class="keyword">super</span>.onSaveInstanceState(out);
+        mapView.onSaveInstanceState(out);
+    }
+}</pre>
+</div>
+</div>
+<div>
+<h4>百度 Android <span class="mention blue">BMap</span></h4>
+<div class="code-block">
+<pre><span class="comment">// build.gradle</span>
+implementation(<span class="string">'com.baidu.lbsyun:BaiduMapSDK:7.6.0'</span>)
+implementation(<span class="string">'com.baidu.lbsyun:BaiduMapSDK_Location:9.3.0'</span>)
+
+<span class="comment">// AndroidManifest.xml</span>
+&lt;meta-data
+    android:name=<span class="string">"com.baidu.lbsapi.API_KEY"</span>
+    android:value=<span class="string">"你的AK"</span>/&gt;
+
+<span class="comment">// Activity 中</span>
+<span class="keyword">public class</span> MapActivity <span class="keyword">extends</span> Activity {
+    <span class="keyword">private</span> MapView mapView;
+    <span class="keyword">private</span> BaiduMap baiduMap;
+
+    @Override
+    <span class="keyword">protected void</span> onCreate(Bundle savedInstanceState) {
+        <span class="keyword">super</span>.onCreate(savedInstanceState);
+        SDKInitializer.initialize(getApplicationContext());  <span class="comment">// 全局初始化</span>
+        setContentView(R.layout.activity_map);
+
+        mapView = findViewById(R.id.map);
+        baiduMap = mapView.getMap();
+    }
+
+    @Override <span class="keyword">protected void</span> onResume()  { mapView.onResume(); }
+    @Override <span class="keyword">protected void</span> onPause()   { mapView.onPause(); }
+    @Override <span class="keyword">protected void</span> onDestroy() { mapView.onDestroy(); }
+}</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 13 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 13. 常见问题 &amp; 最佳实践
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+<table>
+<tr><th>⚠️ 问题</th><th>✅ 解法</th></tr>
+<tr><td>地图白屏</td><td>检查 Key 是否正确 + SHA1/包名是否匹配 + 网络是否通</td></tr>
+<tr><td>坐标偏移 500 米+</td><td>坐标系未转换，GPS→GCJ-02（高德）→BD-09（百度）</td></tr>
+<tr><td>Android 地图闪退</td><td>检查.so 架构（arm64-v8a / armeabi-v7a），高德/百度需分别下载对应包</td></tr>
+<tr><td>标注太多卡顿</td><td>用 MassMarks / PointCollection / 点聚合 / 按视野加载</td></tr>
+<tr><td>地图泄漏</td><td>Activity/Fragment 生命周期必须调用对应 onResume/onPause/onDestroy</td></tr>
+<tr><td>自定义覆盖物不随地图移动</td><td>确保在 draw() 中根据最新地图 pixel 更新位置</td></tr>
+<tr><td>定位在室内不准</td><td>混合定位（GPS + 基站 + Wi-Fi），高德/百度定位 SDK 默认已做</td></tr>
+<tr><td>JS SDK 跨域</td><td>后端代理接口，不要浏览器直接调地图 API（Key 会暴露）</td></tr>
+<tr><td>Token 过期</td><td>高德/百度服务端 API 需要定期更新 token（服务端维护）</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔥 地图开发最佳实践总结：</strong><br>
+① <strong>Key 安全</strong> — Web Key 做域名白名单，Android Key 做包名+SHA1 锁定<br>
+② <strong>生命周期</strong> — Android 端必须绑定 Activity/Fragment 生命周期<br>
+③ <strong>数据分层</strong> — 底图固定，业务覆盖物分层管理（显示/隐藏/清除按层操作）<br>
+④ <strong>性能优先</strong> — 海量数据用专业渲染方案，不要用标准 Marker<br>
+⑤ <strong>坐标系</strong> — 统一在后端/前端做一次转换，不要各处分散<br>
+⑥ <strong>缓存策略</strong> — 底图瓦片 SDK 自带缓存，POI 结果建议本地缓存<br>
+⑦ <strong>降级方案</strong> — 地图加载失败时，显示静态图/文字地址，不要留白
+</div>
+</div>
+</div>
+
+<!-- ============ 14 ============ -->
+<div class="card">
+<div class="card-header" onclick="toggle(this)">
+<span class="tag tag-advanced">精通</span> 14. 可视化交互场景示例
+<span class="arrow">▶</span>
+</div>
+<div class="card-body">
+
+<h4>场景 1：出租车轨迹回放（高德）</h4>
+<div class="code-block">
+<pre><span class="comment">// 每3秒请求最新位置，平滑移动标记</span>
+setInterval(() => {
+    api.getLatestPosition(carId).then(data => {
+        marker.moveTo([data.lng, data.lat], {
+            duration: 2000,
+            autoRotation: <span class="literal">true</span>     <span class="comment">// 车头朝向</span>
+        });
+    });
+}, 3000);</pre>
+</div>
+
+<h4>场景 2：电子围栏告警（百度）</h4>
+<div class="code-block">
+<pre><span class="comment">// 圆形围栏</span>
+<span class="type">const</span> fence = <span class="keyword">new</span> BMap.Circle(center, 500);
+map.addOverlay(fence);
+
+<span class="comment">// 判断位置是否在围栏内</span>
+<span class="keyword">function</span> isInsideFence(point) {
+    <span class="keyword">const</span> distance = map.getDistance(point, center);
+    <span class="keyword">return</span> distance &lt;= 500;
+}
+
+<span class="comment">// 进入/离开通知</span>
+<span class="keyword">let</span> wasInside = <span class="literal">false</span>;
+setInterval(() => {
+    <span class="type">const</span> nowInside = isInsideFence(currentPos);
+    <span class="keyword">if</span> (nowInside && !wasInside) alert(<span class="string">'车辆已进入围栏'</span>);
+    <span class="keyword">if</span> (!nowInside && wasInside) alert(<span class="string">'车辆已离开围栏'</span>);
+    wasInside = nowInside;
+}, 5000);</pre>
+</div>
+
+<h4>场景 3：热力图展示人群密度</h4>
+<div class="code-block">
+<pre><span class="comment">// 高德 Heatmap</span>
+heatmap.setDataSet({
+    data: heatData,     <span class="comment">// [{ lng, lat, count }]</span>
+    max: 100
+});
+
+<span class="comment">// 着色器颜色定义（从冷到暖）</span>
+<span class="comment">// 0.0~0.3 蓝/青（人少）</span>
+<span class="comment">// 0.3~0.6 黄/橙（中等）</span>
+<span class="comment">// 0.6~1.0 红/紫（密集）</span>
+
+<span class="comment">// 动态更新（每10秒刷新）</span>
+setInterval(() => {
+    heatmap.setDataSet(fetchNewData());
+}, 10000);</pre>
+</div>
+
+<h4>场景 4：区域内 POI 统计（网格聚合）</h4>
+<div class="code-block">
+<pre><span class="comment">// 将地图按经纬度切网格，统计每格 POI 数量</span>
+<span class="keyword">function</span> gridAggregate(pois, gridSize = 0.01) {
+    <span class="type">const</span> grid = {};
+    pois.forEach(poi => {
+        <span class="type">const</span> key = `${Math.floor(poi.lng/gridSize)},${Math.floor(poi.lat/gridSize)}`;
+        grid[key] = (grid[key] || 0) + 1;
+    });
+    <span class="comment">// 每个网格绘制带数字的网格矩形</span>
+    Object.entries(grid).forEach(([key, count]) => {
+        <span class="keyword">const</span> [gx, gy] = key.split(<span class="string">','</span>).map(Number);
+        <span class="keyword">new</span> AMap.Polygon({
+            path: gridRect(gx * gridSize, gy * gridSize, gridSize),
+            fillColor: countToColor(count),
+            label: { content: String(count) }
+        }).setMap(map);
+    });
+}</pre>
+</div>
+</div>
+</div>
+
+<br>
+<p style="text-align:center; color:#999; font-size:13px;">地图开发的核心在于：选对 SDK + 管好图层 + 用好数据 + 盯住坐标。</p>
+
+</div>
+
+<script>
+function toggle(header) {
+  header.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>
